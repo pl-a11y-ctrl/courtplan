@@ -5,7 +5,7 @@
 var HUDREADY=false;
 const HUD_KEY='courtplan.hud';
 const HAREA={tafel:{name:'Taktiktafel',tools:TOOLS,bar:'#tools',side:'#side-tafel'},video:{name:'Video',tools:VTOOLS,bar:'#vtools',side:'#side-video'}};
-const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung']],
+const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien']],
  video:[['feld','Feld'],['szene','Szene'],['darstellung','Darstellung'],['spielzug','Spielzug und Tafel'],['export','Speichern'],['video','Video']]};
 // id, name, light, dark, text on light, text on dark: each pair checked for 4.5:1 text and 3:1 against the surfaces
 const ACCENTS=[['orange','Orange','#c04a1a','#f0874f','#ffffff','#1a0b02'],['blau','Blau','#1f5fbf','#7fb0f5','#ffffff','#0b1526'],['petrol','Petrol','#11707a','#4fc3c9','#ffffff','#04191b'],

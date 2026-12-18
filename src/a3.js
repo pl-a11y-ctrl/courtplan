@@ -351,14 +351,14 @@ function handleMarkup(l,T,k=ctmPpu(svg)){
 function drawLayer(pos,alpha){
  if(VX){vDraw(pos,alpha);return}
  const f=fr(),T=tokMap(f);
- let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing});
+ let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing,court:B.court});
  if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
  if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:6.6}"/>`;
  if(!playing&&tool==='sel'){const l=f.lines.find(x=>x.id===selId);if(l)h+=handleMarkup(l,T)}
  gL.innerHTML=h;
 }
 let rafId=0;function reqDraw(){if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;drawLayer()})}
-function renderBoard(full){if(VX){vRender(full);return}drawCourt();drawLayer();renderFrames();renderSel();renderBoardInfo();if(full)fillForm();syncUndo();saveDraft()}
+function renderBoard(full){if(VX){vRender(full);return}drawCourt();drawLayer();renderFrames();renderSel();renderGuides();renderBoardInfo();if(full)fillForm();syncUndo();saveDraft()}
 // ---------- the hint for the chosen tool: over the court for a few seconds, only when the tool changes
 const HINT_MS=4000;
 function hintFlash(el,html){
@@ -388,8 +388,15 @@ function renderFrames(){
 function markFrame(){
  $$('.fth[data-fi]').forEach(b=>b.setAttribute('aria-current',+b.dataset.fi===B.cur));
  $('#f-count').innerHTML=`<span class="fcw">Schritt </span>${B.cur+1} von ${B.frames.length}`;
- $('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
+ renderGuides();$('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
 }
+// the guides of the shown step in the side panel; "Für alle Schritte übernehmen" only while the steps differ
+function renderGuides(){
+ const f=fr();if(!f)return;const g=guidesOf(f),k=g.join();
+ $$('#guides [data-g]').forEach(x=>{const on=g.includes(x.dataset.g);if(x.checked!==on)x.checked=on});
+ $('#g-all').disabled=B.frames.length<2||B.frames.every(x=>guidesOf(x).join()===k);
+}
+function setGuides(f,g){if(g.length)f.guides=GUIDES.map(x=>x[0]).filter(id=>g.includes(id));else delete f.guides}
 function resetPlayBtn(){$('#f-play').innerHTML=ic('play')+'Abspielen'}
 function gotoFrame(i){if(i<0||i>=B.frames.length)return;stopAnim();B.cur=i;selId=null;drawLayer();markFrame();renderSel();saveDraft()}
 function playBoard(){

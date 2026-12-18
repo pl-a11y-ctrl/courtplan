@@ -26,7 +26,7 @@ function renderLive(){
  if(LV.stop){LV.stop();LV.stop=null}
  const box=$('#l-diag');box.hidden=!it;
  if(it){const dg=normDiagram(it.diagram),c=dg.court,sv=$('#l-svg');
-  sv.setAttribute('viewBox',vb(c));sv.innerHTML=courtMarkup(c)+layerMarkup(dg.frames[0]);
+  sv.setAttribute('viewBox',vb(c));sv.innerHTML=courtMarkup(c)+layerMarkup(dg.frames[0],{court:c});
   $('#l-dplay').hidden=dg.frames.length<2;$('#l-dplay').textContent='Ablauf abspielen';
   $('#l-pts').innerHTML=ptsArr(it.points).map(x=>`<li>${esc(x)}</li>`).join('')}
  $('#l-steps').innerHTML=bl.map((x,i)=>`<i class="${i<LV.i?'done':i===LV.i?'cur':''}" style="flex:${Math.max(1,num(x.minutes))}" title="${esc(x.title)}"></i>`).join('');
@@ -48,7 +48,7 @@ $('#l-dplay').addEventListener('click',()=>{
  const p=planById(LV.p),b=p&&blocksOf(p)[LV.i],it=b&&b.itemId&&findItem(b.itemId);if(!it)return;
  if(LV.stop){LV.stop();LV.stop=null;$('#l-dplay').textContent='Ablauf abspielen';return}
  const dg=normDiagram(it.diagram),c=dg.court,sv=$('#l-svg'),court=courtMarkup(c);$('#l-dplay').textContent='Stopp';
- LV.stop=animate(dg,0,(i,pos,alpha)=>{sv.innerHTML=court+layerMarkup(dg.frames[i],{pos,alpha})},()=>{LV.stop=null;$('#l-dplay').textContent='Noch einmal'});
+ LV.stop=animate(dg,0,(i,pos,alpha)=>{sv.innerHTML=court+layerMarkup(dg.frames[i],{pos,alpha,court:c})},()=>{LV.stop=null;$('#l-dplay').textContent='Noch einmal'});
 });
 
 // ---------- wiring
@@ -68,6 +68,12 @@ $('#pre-o').insertAdjacentHTML('beforeend',Object.keys(OFF).map(k=>`<option>${k}
 $('#pre-d').insertAdjacentHTML('beforeend',Object.keys(DEF).map(k=>`<option>${k}</option>`).join(''));
 $('#pre-o').addEventListener('change',e=>{applyOff(e.target.value);e.target.value=''});
 $('#pre-d').addEventListener('change',e=>{applyDef(e.target.value);e.target.value=''});
+$('#guides').insertAdjacentHTML('beforeend',GUIDES.map(([id,n])=>`<label class="chk"><input type="checkbox" data-g="${id}"> ${n}</label>`).join(''));
+$('#guides').addEventListener('change',e=>{const id=e.target.dataset.g;if(!id)return;const on=e.target.checked;stopAnim();
+ mutate(()=>{const f=fr(),g=guidesOf(f).filter(x=>x!==id);if(on)g.push(id);setGuides(f,g)});
+ if(id==='bk'&&on&&!fr().tokens.some(t=>t.t==='b'))toast('Die Ball-Korb-Linie erscheint, sobald ein Ball auf dem Feld liegt')});
+$('#g-all').addEventListener('click',()=>{const g=guidesOf(fr());stopAnim();mutate(()=>{for(const f of B.frames)setGuides(f,g)});
+ toast(g.length?'Hilfslinien in allen Schritten wie hier':'Hilfslinien in allen Schritten aus',{label:'Rückgängig',fn:doUndo})});
 fillCats();
 $('#f-level').innerHTML=LEVELS.map(c=>`<option>${c}</option>`).join('');
 {const sb=$('#selbody');let before=null;
