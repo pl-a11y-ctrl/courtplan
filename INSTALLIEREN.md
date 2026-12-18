@@ -80,7 +80,7 @@ Nach dem ersten Öffnen liegen alle Teile der App auf dem Gerät: Seite, Schrift
 
 Jede Änderung, die auf GitHub im Zweig `main` landet, baut GitHub automatisch neu (`sh build.sh`) und stellt sie unter der Adresse oben online (`.github/workflows/pages.yml`).
 
-Die Mac-App zeigt diese Adresse in einem eigenen Fenster und bekommt die Änderungen deshalb von selbst. Nur wenn sich am Mac-Fenster selbst etwas ändert (Ordner `mac/`), braucht es eine neue Courtplan.dmg: Dafür ein Tag wie `mac-v1.0.1` pushen. GitHub baut die App dann auf einem Mac, prüft sie und stellt sie unter „Releases“ bereit (`.github/workflows/mac.yml`).
+Die Mac-App zeigt diese Adresse in einem eigenen Fenster und bekommt die Änderungen deshalb von selbst. Nur wenn sich am Mac-Fenster selbst etwas ändert (Ordner `mac/`), braucht es eine neue Courtplan.dmg: Dafür in `mac/package.json` die Versionsnummer erhöhen (z. B. 1.0.1) und pushen. GitHub baut die App dann auf einem Mac, prüft sie und stellt sie unter „Releases“ bereit (`.github/workflows/mac.yml`).
 
 ## Abhakliste für echte Geräte
 

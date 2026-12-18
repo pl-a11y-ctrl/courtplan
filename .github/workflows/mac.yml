@@ -1,10 +1,10 @@
-# Builds the Mac app (mac/) on a Mac, checks it, and offers Courtplan.dmg under Releases.
-# Start it with a tag:  git tag mac-v1.0.1 && git push origin mac-v1.0.1
-# (by hand under Actions -> Mac-App -> Run workflow, it builds and checks without a release)
+# Builds the Mac app (mac/) on a Mac and checks it, on every push to main that changes mac/.
+# A new version number in mac/package.json makes a release: tag mac-v<version> with Courtplan.dmg.
 name: Mac-App
 on:
   push:
-    tags: ['mac-v*']
+    branches: [main]
+    paths: ['mac/**', '.github/workflows/mac.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,9 +41,18 @@ jobs:
           cache: npm
           cache-dependency-path: mac/package-lock.json
       - run: npm ci
-      - name: Version from the tag
-        if: startsWith(github.ref, 'refs/tags/mac-v')
-        run: npm pkg set version="${GITHUB_REF_NAME#mac-v}"
+      - name: Version, and whether it is new
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "mac-v$V" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "new=false" >> "$GITHUB_OUTPUT"; echo "mac-v$V exists already: build and check only"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"; echo "mac-v$V is new: it becomes a release"
+          fi
       - name: Package (Apple Silicon and Intel in one app)
         run: npm run pack
       - name: Sign for this computer only (no Apple developer account)
@@ -74,11 +83,14 @@ jobs:
           name: Courtplan-dmg
           path: mac/out/Courtplan.dmg
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/mac-v')
+        if: github.ref == 'refs/heads/main' && steps.v.outputs.new == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: mac-v${{ steps.v.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
           files: mac/out/Courtplan.dmg
-          name: Courtplan für den Mac ${{ github.ref_name }}
+          name: Courtplan für den Mac ${{ steps.v.outputs.version }}
           body: |
             Courtplan als eigene App für den Mac (Apple Silicon und Intel, ab macOS 13).
 

@@ -18,7 +18,7 @@ Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist
 
 ## Mac-App
 
-Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adresse oben, mit deutschem Menü, Offline-Seite für den allerersten Start und eigenem Symbol (`mac/icon.js` zeichnet `mac/icon.icns`). Ein Tag `mac-v*` startet `.github/workflows/mac.yml`: GitHub baut die App auf einem Mac für Apple Silicon und Intel, signiert sie ohne Apple-Konto nur für den Rechner (ad hoc), prüft sie mit `mac/test.js` und hängt `Courtplan.dmg` an ein Release.
+Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adresse oben, mit deutschem Menü, Offline-Seite für den allerersten Start und eigenem Symbol (`mac/icon.js` zeichnet `mac/icon.icns`). Jeder Push auf `main`, der `mac/` ändert, startet `.github/workflows/mac.yml`: GitHub baut die App auf einem Mac für Apple Silicon und Intel, signiert sie ohne Apple-Konto nur für den Rechner (ad hoc) und prüft sie mit `mac/test.js`. Ist die Versionsnummer in `mac/package.json` neu, entsteht ein Release `mac-v<Version>` mit `Courtplan.dmg`.
 
 ```bash
 cd mac && npm ci && npm start
