@@ -33,6 +33,12 @@ const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirec
   const got=[];for(const w of want){try{const l=await document.fonts.load(w,'Aä');got.push(w+':'+l.filter(x=>x.status==='loaded').length)}catch(e){got.push(w+':error')}}return got});
  ok(f.every(x=>/:[1-9]/.test(x)),'app offline: all six font styles load from the app '+JSON.stringify(f));
  ok(!net.length,'app: no request leaves the device '+net.slice(0,3).join(' '));
+ // the bar at the top has no Video tab for now; the video area itself still opens at #video
+ const nav=await p.$$eval('.nav a',l=>l.map(a=>a.textContent.trim()+' '+a.getAttribute('href')));
+ ok(nav.join('|')==='Taktiktafel #tafel|Bibliothek #bibliothek|Training #training','app: the bar has Taktiktafel, Bibliothek and Training, no Video '+JSON.stringify(nav));
+ await p.evaluate(()=>{location.hash='video'});await p.waitForTimeout(400);
+ const vd=await p.evaluate(()=>({on:document.querySelector('#v-video').classList.contains('on'),file:!!document.querySelector('#v-file'),vis:document.querySelector('#v-video').getBoundingClientRect().height>0}));
+ ok(vd.on&&vd.file&&vd.vis,'app: #video still opens the video area '+JSON.stringify(vd));
  ok(!errs.length,'app: no page errors '+errs.join(' | '));
  await br.close();
  console.log(fails?`${fails} BUILD CHECKS FAILED`:'ALL BUILD CHECKS PASSED');process.exit(fails?1:0);

@@ -91,6 +91,6 @@ Safari auf iPhone und iPad lässt sich nicht automatisch prüfen. Bitte einmal v
 - [ ] **Notch und Home-Leiste:** Nichts liegt unter der Uhrzeit oben oder unter dem Strich unten, auch nicht quer.
 - [ ] **Drehen:** hochkant → quer → hochkant, auch mit offenem Speichern-Fenster. Alles bleibt bedienbar, der Entwurf bleibt.
 - [ ] **Export am Computer, Import auf dem Handy:** Die Bibliothek ist danach auf beiden gleich.
-- [ ] **Video öffnen:** Ein Video aus den eigenen Dateien öffnen und darauf zeichnen.
+- [ ] **Video öffnen:** Ein Video aus den eigenen Dateien öffnen und darauf zeichnen. Der Bereich hat vorerst keinen Reiter oben; er öffnet sich über die Adresse mit `#video` am Ende (https://pl-a11y-ctrl.github.io/courtplan/#video).
 - [ ] **Mac-App:** Courtplan.dmg laden, in Programme ziehen, mit „Dennoch öffnen“ starten. Das Fenster heißt Courtplan, das Symbol im Dock ist der Ball. Mit WLAN aus startet die App erneut.
 - [ ] **Zurück-Taste (Android):** Ein offenes Fenster oder Menü schließt sich zuerst, erst dann wechselt der Bereich.
