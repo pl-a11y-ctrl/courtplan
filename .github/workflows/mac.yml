@@ -20,7 +20,8 @@ jobs:
           path: dist
   mac:
     needs: web
-    runs-on: macos-latest
+    # an Intel Mac: GitHub often has no free Apple-silicon Mac (macos-latest); the app is still built for both
+    runs-on: macos-26-intel
     timeout-minutes: 40
     permissions:
       contents: write
