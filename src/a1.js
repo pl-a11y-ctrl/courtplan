@@ -58,6 +58,7 @@ const I={
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
  zone:'<path d="M5 17l3-11 11 3-2 9z" fill="currentColor" fill-opacity=".3"/>',
  grp:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+ shield:'<path d="M12 3.5l7 2.8v5.1c0 4.3-2.9 7.7-7 9.1-4.1-1.4-7-4.8-7-9.1V6.3z"/><path d="M9 12.2l2.1 2.1 4-4.1"/>',
  upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
  download:'<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
  share:'<path d="M12 14.5V3.5M8 7.5l4-4 4 4"/><path d="M8.5 10H5.5v10.5h13V10h-3"/>',

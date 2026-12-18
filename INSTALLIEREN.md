@@ -68,6 +68,18 @@ Ist Courtplan schon installiert, verschwindet der Eintrag „App installieren“
 
 Die Claude-Version bleibt, wie sie ist, und speichert weiter in deinem Claude-Konto.
 
+## Datenschutz
+
+In der App steht dieser Hinweis auch: oben auf „Auf diesem Gerät gespeichert“ tippen, dann auf **Datenschutz**.
+
+- **Deine Inhalte bleiben auf dem Gerät.** Spielzüge, Übungen, Trainingspläne, Video-Zeichnungen und deine Ansicht liegen nur im Speicher des Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.
+- **Videos** öffnest du nur auf deinem Gerät, sie werden nie hochgeladen.
+- **Beim Laden der App** kommen die Programmdateien von GitHub Pages. GitHub sieht dabei wie jeder Webserver deine IP-Adresse und deinen Browser, aber keine Inhalte aus Courtplan ([Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), englisch). Danach läuft die App auch ohne Internet. Eine Schutzregel im Browser (Content-Security-Policy) sorgt dafür, dass die App nichts von anderen Adressen lädt und nichts an andere Adressen schickt.
+- **Export-Dateien** enthalten alles außer den Videos, als lesbaren Text. Wer eine Datei bekommt, kann alles darin lesen. Gib sie nur an Leute weiter, die es sehen sollen.
+- **Alles löschen:** im Browser und bei der App auf dem Handy in den Einstellungen die Website-Daten von `pl-a11y-ctrl.github.io` löschen (iPhone und iPad: Einstellungen → Apps → Safari → Erweitert → Websitedaten). In der Mac-App: Courtplan beenden und den Ordner `~/Library/Application Support/Courtplan` in den Papierkorb legen. Exportiere vorher, was du behalten willst.
+- **Im Verein:** Trägst du Namen von Spieler:innen ein, gilt für den Verein die DSGVO. Nimm lieber Vornamen, Nummern oder Positionen und schreib keine Gesundheitsangaben in Notizen.
+- **Claude-Version:** Dort speichert Claude deine Einträge in deinem Claude-Konto, und die Schriften kommen von Google Fonts.
+
 ## Updates
 
 Wenn eine neue Version online ist, lädt die App sie im Hintergrund. Unten erscheint dann **„Neue Version bereit“** mit dem Knopf **„Neu laden“**. Die App lädt nie von selbst mitten in der Arbeit neu. Ein offener Entwurf auf der Tafel bleibt beim Neuladen erhalten. „Später“ blendet den Hinweis aus. Spätestens wenn du die App ganz schließt und wieder startest, läuft die neue Version.
@@ -93,4 +105,5 @@ Safari auf iPhone und iPad lässt sich nicht automatisch prüfen. Bitte einmal v
 - [ ] **Export am Computer, Import auf dem Handy:** Die Bibliothek ist danach auf beiden gleich.
 - [ ] **Video öffnen:** Ein Video aus den eigenen Dateien öffnen und darauf zeichnen. Der Bereich hat vorerst keinen Reiter oben; er öffnet sich über die Adresse mit `#video` am Ende (https://pl-a11y-ctrl.github.io/courtplan/#video).
 - [ ] **Mac-App:** Courtplan.dmg laden, in Programme ziehen, mit „Dennoch öffnen“ starten. Das Fenster heißt Courtplan, das Symbol im Dock ist der Ball. Mit WLAN aus startet die App erneut.
+- [ ] **Schutzregel und Datenschutz (Safari, iPhone und iPad):** Nach dem Update laufen Tafel, Bibliothek, Training, Export und ein Video wie vorher. Oben auf „Auf diesem Gerät gespeichert“ → **Datenschutz** zeigt den Hinweis, „Zurück“ führt ins Speicher-Fenster.
 - [ ] **Zurück-Taste (Android):** Ein offenes Fenster oder Menü schließt sich zuerst, erst dann wechselt der Bereich.

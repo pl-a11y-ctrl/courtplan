@@ -179,7 +179,7 @@ $('#upd-go').addEventListener('click',updGo);
 $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 // the back button (Android, browser): opening a window, a sheet, a menu or the settings adds a history entry with the same
 // address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
-const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
+const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
  {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()}];
 let laySkip=0;
@@ -193,7 +193,7 @@ function layInit(){
  // the layers step through history in place: the browser must not scroll back to a position it kept for the entry
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  const mo=new MutationObserver(laySync);
- for(const s of ['#dlg','#savedlg','#iodlg','#instdlg'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
+ for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
  for(const s of ['#tmore','#hud','#live'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{

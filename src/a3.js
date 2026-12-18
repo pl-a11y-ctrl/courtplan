@@ -247,10 +247,14 @@ function ioOpen(mode,x){
 }
 ioDlg.addEventListener('click',e=>{if(e.target===ioDlg){ioDlg.close();return}const b=e.target.closest('button');if(!b)return;
  if(b.id==='io-x'||b.id==='io-cancel')ioDlg.close();
+ else if(b.id==='io-ds')$('#dsdlg').showModal();
  else if(b.id==='io-exp')expAll();
  else if(b.id==='io-imp')impPick();
  else if((b.id==='io-ok'||b.id==='io-copy')&&IO.data){const d=IO.data;IO.data=null;ioDlg.close();impApply(d,b.id==='io-copy'?'copy':'merge')}});
 ioDlg.addEventListener('close',()=>{IO.data=null});
+// the privacy notice: opened from the storage window, which stays open beneath it; one text for each build
+{const d=$('#dsdlg');d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#ds-x,[data-close-ds]'))d.close()});
+ $$('[data-only]',d).forEach(el=>{el.hidden=el.dataset.only!==APP_MODE})}
 $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';impFile(f)});
 {const s=$('#status');s.addEventListener('click',()=>ioOpen('status'));s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ioOpen('status')}})}
 // a file dropped on the library is imported; a JSON file dropped anywhere else that nobody takes is imported as well,
@@ -269,7 +273,7 @@ const ptsArr=p=>(Array.isArray(p)?p:String(p||'').split('\n')).map(s=>String(s).
 // ---------- board
 const TOOLS=[['sel','Auswählen','v'],['o','Angreifer:in','a'],['d','Verteidiger:in','d'],['b','Ball','b'],['k','Hütchen','h'],['c','Trainer:in','t'],'|',['move','Laufweg','l'],['dribble','Dribbling','r'],['pass','Pass','p'],['screen','Block','s'],['handoff','Übergabe','u'],['shot','Wurf','w'],['free','Freihand','f']];
 const HINT={sel:'Figuren ziehen, Linien antippen. Am + in der Mitte ziehen biegt die Linie, Doppeltipp auf einen Punkt nimmt ihn wieder weg.',o:'Aufs Feld tippen: Angreifer:innen 1 bis 5 setzen.',d:'Aufs Feld tippen: Verteidiger:innen X1 bis X5 setzen.',b:'Aufs Feld oder an eine Figur tippen, um einen Ball zu setzen.',k:'Aufs Feld tippen, um ein Hütchen zu setzen.',c:'Aufs Feld tippen, um die Trainerin zu setzen.',
- move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab. Auf ihrem Laufweg rastet die Übergabe ein, dort bekommt sie den Ball im Vorbeilaufen.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen.'};
+ move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab. Auf ihrem Laufweg rastet die Übergabe ein, dort bekommt sie den Ball im Vorbeilaufen.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen. Am Ende kurz still halten: Der Strich wird gerade.'};
 const TOKEN_T=new Set(['o','d','b','k','c']);
 const META0=()=>({title:'',kind:'play',cat:'Angriff Mann-Mann',level:'U14',players:'5',minutes:10,desc:'',points:''});
 const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,sampleOf:null,meta:META0()});
@@ -584,8 +588,16 @@ const draftPts=d=>d.anchor?[d.anchor,...d.pts.slice(1)]:d.pts;
 const wobble=p=>Math.max(3,10/ppu(p)),canBow=k=>k!=='free'&&k!=='handoff'&&k!=='shot';
 function previewPts(d){const p=draftPts(d);if(d.k==='free')return p;const a=p[0],e=lastPt(p);
  return canBow(d.k)?bowPts(a,e,bowOf(d.pts,wobble(d.pts[0]))):[a,e]}
+// freehand: held still for a moment, the stroke becomes a straight line from its start to the finger, and until it is
+// lifted that line follows the finger. "Still" allows the wobble of a resting finger (8 px, whatever the zoom).
+const HOLD_MS=500,stillR=p=>8/(ppu(p)||1);
+function holdArm(d,q){clearTimeout(d.tm);d.at=q;d.tm=setTimeout(()=>{
+ if(draft!==d||d.straight||plen(d.pts)<4)return;
+ d.straight=true;d.pts=[d.pts[0],d.cur||lastPt(d.pts)];
+ try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}
+ drawLayer()},HOLD_MS)}
 function finishLine(d){
- let raw=d.pts;const a=d.anchor||raw[0],end=lastPt(raw);
+ clearTimeout(d.tm);let raw=d.pts;const a=d.anchor||raw[0],end=lastPt(raw);
  if(raw.length<2||(d.k==='free'?plen(draftPts(d)):dist(a,end))<4||(d.from!=null&&dist(end,a)<5.5)){drawLayer();return}
  // an arrow goes from start to end, straight or as one gentle bow; fine-tuning comes afterwards at the "+"
  const pts=d.k==='free'?rdp(raw,.6).slice():[raw[0],end];if(d.anchor)pts[0]=a;
@@ -642,7 +654,8 @@ function onDown(e){
  }
  // line tools: start at the figure under the finger, at the end of another line, or at the nearest figure
  draft={id:'l'+uid(),k:tool,pts:[clampP(p)]};
- if(tool!=='free'){
+ if(tool==='free')holdArm(draft,draft.pts[0]);
+ else{
   const under=tk&&f.tokens.find(x=>x.id===tk.dataset.tk);let from=null,chain=null;
   if(under&&PEOPLE(under))from=under;
   else if(under&&under.t==='b'&&under.holder)from=f.tokens.find(x=>x.id===under.holder)||null;
@@ -665,7 +678,10 @@ function onMove(e){
   reride(a.rd);drag.m=true;reqDraw()}
  else if(drag&&drag.h!=null){const q=clampP(p).map(R);drag.l.pts[drag.h]=q;for(const m of drag.kids)m.pts[0]=q.slice();for(const m of drag.leads)m.pts[m.pts.length-1]=q.slice();reride(drag.rd);drag.m=true;reqDraw()}
  else if(drag&&drag.l){const dx=p[0]-drag.p0[0],dy=p[1]-drag.p0[1];drag.l.pts=drag.orig.map(q=>[R(q[0]+dx),R(q[1]+dy)]);reride(drag.rd);drag.m=true;reqDraw()}
- else if(draft){const q=clampP(p);if(dist(q,lastPt(draft.pts))<1.2)return;
+ else if(draft){const q=clampP(p);
+  if(draft.k==='free'){if(draft.straight){draft.pts[1]=q;reqDraw();return}
+   draft.cur=q;if(dist(q,draft.at)>stillR(q))holdArm(draft,q)}
+  if(dist(q,lastPt(draft.pts))<1.2)return;
   draft.pts.push(q);
   draft.tg=endTarget(draft.k,q,draft.from);
   reqDraw()}

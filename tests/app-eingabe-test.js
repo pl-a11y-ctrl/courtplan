@@ -137,6 +137,49 @@ async function pens(br){
  await ctx.close();
 }
 
+// 4b. freehand: a stroke held still for a moment before lifting becomes a straight line from its start; until lifted,
+// that line follows the mouse, pen or finger. Drawn and lifted without holding, the stroke stays as it was drawn.
+async function holdStraight(br){
+ const {ctx,p,errs,cdp}=await open(br,1366,860,true);
+ await p.keyboard.press('f');await p.waitForTimeout(100);
+ // the newest line on the court, in court units, as saved
+ const last=async()=>{await p.waitForTimeout(450);return p.evaluate(()=>{const b=JSON.parse(localStorage.getItem('courtplan.board')||'null'),f=b&&b.frames[b.cur],l=f&&f.lines[f.lines.length-1];return l?{k:l.k,pts:l.pts,n:f.lines.length}:null})}
+ const toCourt=q=>p.evaluate(q=>{const pt=new DOMPoint(q.x,q.y).matrixTransform(document.querySelector('#board').getScreenCTM().inverse());return [pt.x,pt.y]},q);
+ const wave=(a,i,n,w)=>({x:Math.round(a.x+w*i/n),y:Math.round(a.y+Math.sin(i/n*Math.PI*3)*40)});
+ const d=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ // mouse: a wave, then held still, then lifted
+ let a=await at(p,.25,.45);await p.mouse.move(a.x,a.y);await p.mouse.down();
+ for(let i=1;i<=16;i++){const q=wave(a,i,16,300);await p.mouse.move(q.x,q.y)}
+ let e=wave(a,16,16,300);await p.waitForTimeout(800);await p.mouse.up();
+ let l=await last(),A=await toCourt(a),E=await toCourt(e);
+ ok(l&&l.k==='free'&&l.pts.length===2&&d(l.pts[0],A)<1.5&&d(l.pts[1],E)<1.5,'hold: mouse – a wave held still at its end becomes a straight line from start to end ('+(l&&l.pts.length)+' points)');
+ // mouse: the same wave lifted at once stays a wave
+ a=await at(p,.25,.7);await p.mouse.move(a.x,a.y);await p.mouse.down();
+ for(let i=1;i<=16;i++){const q=wave(a,i,16,300);await p.mouse.move(q.x,q.y)}
+ await p.mouse.up();l=await last();
+ ok(l&&l.k==='free'&&l.pts.length>4,'hold: mouse – lifted at once, the wave stays as drawn ('+(l&&l.pts.length)+' points)');
+ // pen: held still in the middle, then moved on – the straight line follows to where the pen is lifted
+ const n0=l?l.n:0;a=await at(p,.3,.25);await pen(cdp,'mousePressed',a);
+ for(let i=1;i<=10;i++){const q=wave(a,i,10,200);await pen(cdp,'mouseMoved',q)}
+ await p.waitForTimeout(800);e={x:a.x+350,y:a.y+120};
+ for(let i=1;i<=8;i++){const q=wave(a,10,10,200);await pen(cdp,'mouseMoved',{x:Math.round(q.x+(e.x-q.x)*i/8),y:Math.round(q.y+(e.y-q.y)*i/8)})}
+ await pen(cdp,'mouseReleased',e);l=await last();A=await toCourt(a);E=await toCourt(e);
+ ok(l&&l.n===n0+1&&l.pts.length===2&&d(l.pts[0],A)<1.5&&d(l.pts[1],E)<1.5,'hold: pen – after holding, the straight line follows the pen to where it is lifted ('+(l&&l.pts.length)+' points)');
+ // finger: a wave, held still, lifted
+ a=await at(p,.55,.25);await touch(cdp,'touchStart',a);
+ for(let i=1;i<=12;i++)await touch(cdp,'touchMove',wave(a,i,12,200));
+ e=wave(a,12,12,200);await p.waitForTimeout(800);await touch(cdp,'touchEnd',e);
+ l=await last();A=await toCourt(a);E=await toCourt(e);
+ ok(l&&l.pts.length===2&&d(l.pts[0],A)<1.5&&d(l.pts[1],E)<1.5,'hold: finger – a wave held still becomes a straight line ('+(l&&l.pts.length)+' points)');
+ // holding at the very start draws nothing: a tap held still is no line
+ const n1=l?l.n:0;a=await at(p,.5,.85);await p.mouse.move(a.x,a.y);await p.mouse.down();await p.waitForTimeout(800);await p.mouse.up();l=await last();
+ ok(l&&l.n===n1,'hold: pressing and holding without drawing adds no line ('+n1+'→'+(l&&l.n)+')');
+ // the hint of the freehand tool says so
+ ok(/gerade/.test(await txt(p,'#hint')),'hold: the freehand hint tells about holding still ('+await txt(p,'#hint')+')');
+ ok(!errs.length,'hold: no page errors '+errs.join(' | '));
+ await ctx.close();
+}
+
 // 5. turning a phone: open menus close, the save window stays usable (Review Focus 4)
 async function turning(br){
  const {ctx,p,errs}=await open(br,390,844,true);
@@ -160,7 +203,7 @@ async function turning(br){
 
 (async()=>{
  const br=await chromium.launch();
- try{for(const f of [basics,tablet,phoneSide,pens,turning]){try{await f(br)}catch(e){ok(false,f.name+': '+e.message.split('\n')[0])}}}
+ try{for(const f of [basics,tablet,phoneSide,pens,holdStraight,turning]){try{await f(br)}catch(e){ok(false,f.name+': '+e.message.split('\n')[0])}}}
  finally{await br.close()}
  console.log(fails?fails+' FAILED':'ALL INPUT CHECKS PASSED');process.exit(fails?1:0);
 })();

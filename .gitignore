@@ -5,6 +5,7 @@ mac/out/
 # stays on this computer: pictures, videos, tools
 screenshots/
 tests/real/
+PROMPT-*.md
 node_modules/
 .superpowers/
 *.log

@@ -16,6 +16,8 @@ sh build.sh
 
 Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist/` (die App mit Manifest, Service Worker, Symbolen und eigenen Schriften). Bei jedem Push auf `main` baut GitHub die App neu und veröffentlicht `dist/` auf GitHub Pages (`.github/workflows/pages.yml`).
 
+`build.sh` schreibt in `dist/index.html` eine Content-Security-Policy mit der SHA-256-Prüfsumme des Programms (dafür braucht es `openssl`). Der Browser führt dann nur dieses eine Skript aus, lädt nichts von anderen Adressen und schickt nichts dorthin. Die Claude-Version bekommt keine eigene Regel, weil Claude eine um das Artefakt legt. Was die App speichert und wer davon erfährt, steht im Datenschutzhinweis (in der App unter Speicher → Datenschutz und in [`INSTALLIEREN.md`](INSTALLIEREN.md#datenschutz)).
+
 ## Mac-App
 
 Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adresse oben, mit deutschem Menü, Offline-Seite für den allerersten Start und eigenem Symbol (`mac/icon.js` zeichnet `mac/icon.icns`). Jeder Push auf `main`, der `mac/` ändert, startet `.github/workflows/mac.yml`: GitHub baut die App auf einem Mac für Apple Silicon und Intel, signiert sie ohne Apple-Konto nur für den Rechner (ad hoc) und prüft sie mit `mac/test.js`. Ist die Versionsnummer in `mac/package.json` neu, entsteht ein Release `mac-v<Version>` mit `Courtplan.dmg`.
@@ -37,6 +39,9 @@ node tests/geraete-test.js
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
+- `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
+- `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel
+- `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

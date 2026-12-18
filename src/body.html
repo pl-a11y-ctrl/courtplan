@@ -187,10 +187,24 @@
   <div id="io-prev" hidden><p class="iosum" id="io-sum"></p><p class="info" id="io-what"></p><p class="info" id="io-skip" hidden></p><p class="info">„Übernehmen“: Neue Einträge kommen dazu. Ist ein Eintrag schon da, gewinnt der neuere Stand.</p></div>
   <p class="ioerr" id="io-msg" role="alert" hidden></p>
  </div>
- <div class="mf" id="io-fs"><span></span><div class="row"><button class="btn" id="io-imp" data-ic="upload">Importieren</button><button class="btn pri" id="io-exp" data-ic="download">Exportieren</button></div></div>
+ <div class="mf" id="io-fs"><button class="btn ghost" id="io-ds" data-ic="shield">Datenschutz</button><div class="row"><button class="btn" id="io-imp" data-ic="upload">Importieren</button><button class="btn pri" id="io-exp" data-ic="download">Exportieren</button></div></div>
  <div class="mf" id="io-fp" hidden><button class="btn ghost" id="io-cancel">Abbrechen</button><div class="row"><button class="btn" id="io-copy">Alles als Kopie hinzufügen</button><button class="btn pri" id="io-ok">Übernehmen</button></div></div>
 </dialog>
 <input type="file" id="imp-file" accept=".json,application/json" hidden>
+<dialog id="dsdlg" aria-labelledby="ds-h">
+ <div class="mh"><div><h2 id="ds-h">Datenschutz</h2><p class="info">Was Courtplan speichert und wer davon erfährt</p></div><button class="btn icon ghost" id="ds-x" data-ic="x" aria-label="Schließen"></button></div>
+ <div class="mb ds">
+  <section data-only="app"><h3>Deine Inhalte bleiben auf diesem Gerät</h3><p>Spielzüge, Übungen, Trainingspläne, Video-Zeichnungen und deine Ansicht liegen nur im Speicher dieses Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.</p></section>
+  <section data-only="claude"><h3>Deine Einträge liegen in deinem Claude-Konto</h3><p>In dieser Version speichert Claude Spielzüge, Übungen, Trainingspläne und Video-Zeichnungen in deinem Claude-Konto, damit du sie auf deinen Geräten hast. Dafür gelten die Datenschutzhinweise von Anthropic. Die Schriften kommen von Google Fonts; Google sieht dabei deine IP-Adresse.</p></section>
+  <section><h3>Videos</h3><p>Videos öffnest du nur auf deinem Gerät, sie werden nie hochgeladen. Gespeichert werden nur deine Zeichnungen, die Szenen und die Feld-Erkennung.</p></section>
+  <section data-only="app"><h3>Beim Laden der App</h3><p>Die Programmdateien kommen von GitHub Pages. GitHub sieht dabei wie jeder Webserver deine IP-Adresse und deinen Browser, aber keine Inhalte aus Courtplan. Danach läuft die App auch ohne Internet. Sie lädt nichts von anderen Adressen und kann nichts an andere Adressen schicken.</p></section>
+  <section><h3>Export-Dateien</h3><p>Eine Export-Datei enthält alles außer den Videos, als lesbaren Text. Wer sie bekommt, kann alles darin lesen. Gib sie nur an Leute weiter, die es sehen sollen.</p></section>
+  <section data-only="app"><h3>Alles löschen</h3><p>Im Browser und bei der App auf dem Handy: in den Einstellungen die <span class="nw">Website-Daten</span> von <span class="nw">pl-a11y-ctrl.github.io</span> löschen. In der Mac-App: Courtplan beenden und den Ordner <span class="nw">~/Library/Application Support/Courtplan</span> in den Papierkorb legen. Exportiere vorher, was du behalten willst.</p></section>
+  <section data-only="claude"><h3>Löschen</h3><p>Einträge löschst du in der Bibliothek oder im Trainingsplan; damit sind sie auch aus deinem Claude-Konto entfernt.</p></section>
+  <section><h3>Im Verein</h3><p>Trägst du Namen von Spieler:innen ein, gilt für den Verein die DSGVO. Nimm lieber Vornamen, Nummern oder Positionen und schreib keine Gesundheitsangaben in Notizen.</p></section>
+ </div>
+ <div class="mf"><span class="info">Stand: Dezember 2026</span><button class="btn" data-close-ds>Zurück</button></div>
+</dialog>
 <dialog id="savedlg" aria-labelledby="save-h">
  <div class="mh"><div><h2 id="save-h">In der Bibliothek speichern</h2><p class="info" id="ed-info">Neuer Entwurf</p></div><button class="btn icon ghost" id="save-x" data-ic="x" aria-label="Schließen"></button></div>
  <div class="mb sv">
