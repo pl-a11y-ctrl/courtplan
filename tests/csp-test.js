@@ -4,7 +4,7 @@
 // export, a video from the device with the court finder's worker) and must not hit it once; and code smuggled into
 // the page is refused. Serves dist/ on http://localhost with a small Node server. Build first with ./build.sh.
 // Ends with ALL CSP CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json',
  '.png':'image/png','.css':'text/css','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
@@ -52,7 +52,7 @@ async function makeVideo(br){
 
 (async()=>{
  staticChecks();
- const {s,url}=await serve(DIST),br=await chromium.launch(),video=await makeVideo(br);
+ const {s,url}=await serve(DIST),br=introSeen(await chromium.launch()),video=await makeVideo(br);
  const ctx=await br.newContext({viewport:{width:1366,height:860},acceptDownloads:true});
  // every refusal of the policy, as the page reports it
  await ctx.addInitScript(()=>{window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push(e.effectiveDirective+' '+String(e.blockedURI||'').slice(0,60)),true)});

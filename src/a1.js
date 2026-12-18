@@ -13,6 +13,8 @@ const parseDate=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new D
 const fmtDate=(s,o={weekday:'short',day:'2-digit',month:'2-digit'})=>{const d=parseDate(s);return d?new Intl.DateTimeFormat('de-DE',o).format(d):'Ohne Datum'};
 const toMin=s=>{const m=/^(\d\d?):(\d\d)/.exec(s||'');return m?(+m[1])*60+(+m[2]):18*60};
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
+// the app's keys in localStorage as the page found them, before this start writes any (a7.js tells a first start by them)
+const LS_FOUND=(()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('courtplan.'))}catch(e){return null}})();
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function toast(msg,act){
  const t=$('#toast');

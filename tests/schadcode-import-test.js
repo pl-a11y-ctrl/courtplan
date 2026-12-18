@@ -3,7 +3,7 @@
 // text from it: import preview, library, entry, board, training plan, item picker, live mode and video list.
 // The page runs with its Content-Security-Policy switched off, so this checks the escaping on its own: the policy
 // is a second wall, not the first. Ends with ALL IMPORT CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),http=require('http'),fs=require('fs'),path=require('path');
 const DIST=path.join(__dirname,'..','dist');
 const T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.png':'image/png','.woff2':'font/woff2','.txt':'text/plain'};
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
@@ -22,7 +22,7 @@ const srv=http.createServer((q,r)=>{const f=path.join(DIST,decodeURIComponent(q.
 
 srv.listen(0,'127.0.0.1',async()=>{
  const URL='http://127.0.0.1:'+srv.address().port+'/';
- const br=await chromium.launch(),ctx=await br.newContext({viewport:{width:1280,height:900},bypassCSP:true,serviceWorkers:'block'}),p=await ctx.newPage(),errs=[];
+ const br=introSeen(await chromium.launch()),ctx=await br.newContext({viewport:{width:1280,height:900},bypassCSP:true,serviceWorkers:'block'}),p=await ctx.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  const go=async h=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(500)};
  // nothing ran, no element came from the file, and the view shows the payload as text

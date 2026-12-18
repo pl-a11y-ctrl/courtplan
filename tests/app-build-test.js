@@ -1,6 +1,6 @@
 // node tests/app-build-test.js – the two outputs of ./build.sh: index.html for Claude (as before) and dist/ for the
 // installable app (own fonts, no Claude parts). Ends with ALL BUILD CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),path=require('path'),fs=require('fs');
 const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist');
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const scripts=h=>(h.match(/<script>([\s\S]*?)<\/script>/g)||[]).join('\n');
@@ -25,7 +25,7 @@ const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirec
  for(const f of ['fonts/fonts.css','fonts/OFL.txt'])ok(files.includes(f),'dist/'+f);
  ok(files.filter(f=>f.endsWith('.woff2')).length>=12,'six font styles in latin and latin-ext ('+files.filter(f=>f.endsWith('.woff2')).length+')');
  // offline: nothing but local files may load, and the fonts still show
- const br=await chromium.launch(),ctx=await br.newContext(),p=await ctx.newPage(),errs=[],net=[];
+ const br=introSeen(await chromium.launch()),ctx=await br.newContext(),p=await ctx.newPage(),errs=[],net=[];
  p.on('pageerror',e=>errs.push(e.message));
  await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:')||u.startsWith('blob:'))return r.continue();net.push(u);return r.abort()});
  await p.goto('file://'+app+'#tafel');await p.waitForTimeout(800);

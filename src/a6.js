@@ -114,6 +114,7 @@ $('#tr').addEventListener('input',e=>{
 $('#tr').addEventListener('focusout',()=>{setTimeout(()=>{const ed=$('#p-ed');if(edDirty&&ed&&!ed.contains(document.activeElement)){edDirty=false;renderEditor()}},0)});
 // keyboard
 document.addEventListener('keydown',e=>{
+ if($('#intro').open)return;
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
  if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
  if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
@@ -179,7 +180,7 @@ $('#upd-go').addEventListener('click',updGo);
 $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 // the back button (Android, browser): opening a window, a sheet, a menu or the settings adds a history entry with the same
 // address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
-const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
+const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
  {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()}];
 let laySkip=0;
@@ -193,7 +194,7 @@ function layInit(){
  // the layers step through history in place: the browser must not scroll back to a position it kept for the entry
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  const mo=new MutationObserver(laySync);
- for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
+ for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
  for(const s of ['#tmore','#hud','#live'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{
@@ -205,14 +206,17 @@ function layInit(){
 // a .json file opened with the installed app (Chrome and Edge on computers) goes to the import preview
 function fileLaunch(){
  if(!('launchQueue' in window))return;
- launchQueue.setConsumer(async p=>{const h=p&&p.files&&p.files[0];if(!h)return;try{const f=await h.getFile();location.hash='bibliothek';impFile(f)}catch(e){}});
+ launchQueue.setConsumer(async p=>{const h=p&&p.files&&p.files[0];if(!h)return;IN.file=true;
+  // the introduction gives way; its layer leaves the history before the address changes
+  if($('#intro').open){introClose();await new Promise(r=>setTimeout(r,60))}
+  try{const f=await h.getFile();location.hash='bibliothek';impFile(f)}catch(e){}});
 }
 function start(data){
  B=validBoard(data&&data.board)||validBoard(ls.get('courtplan.board',null))||boardFromItem(SAMPLES.find(s=>s.id==='s-horns'),false);
  icons();setTool('sel',true);resetPlayBtn();
  const go=()=>{addEventListener('hashchange',route);route()};
  // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
- if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch()});return}
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();introMaybe()});return}
  setStatus('connecting');go();
  try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
  connect();

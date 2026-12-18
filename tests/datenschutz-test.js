@@ -3,7 +3,7 @@
 // delete everything, names in a club. Closing it leaves the storage window open. On a phone it fits the screen and
 // scrolls. In the Claude build the same place says the entries are kept in the Claude account. Serves dist/ and the
 // Claude build on http://localhost. Build first with ./build.sh. Ends with ALL PRIVACY CHECKS PASSED, or exit 1.
-const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const {chromium,devices}=require('playwright'),introSeen=require('./intro-seen'),http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.join(__dirname,'..');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json',
  '.png':'image/png','.css':'text/css','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
@@ -30,7 +30,7 @@ async function open(p){
 }
 
 (async()=>{
- const {s,url}=await serve(),br=await chromium.launch();
+ const {s,url}=await serve(),br=introSeen(await chromium.launch());
  try{
   // 1. the app on a computer
   {const ctx=await br.newContext({viewport:{width:1366,height:860},serviceWorkers:'block'}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
