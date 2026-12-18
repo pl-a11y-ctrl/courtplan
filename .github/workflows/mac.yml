@@ -1,0 +1,90 @@
+# Builds the Mac app (mac/) on a Mac, checks it, and offers Courtplan.dmg under Releases.
+# Start it with a tag:  git tag mac-v1.0.1 && git push origin mac-v1.0.1
+# (by hand under Actions -> Mac-App -> Run workflow, it builds and checks without a release)
+name: Mac-App
+on:
+  push:
+    tags: ['mac-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+  mac:
+    needs: web
+    runs-on: macos-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: mac
+    env:
+      APP: out/Courtplan-darwin-universal/Courtplan.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mac/package-lock.json
+      - run: npm ci
+      - name: Version from the tag
+        if: startsWith(github.ref, 'refs/tags/mac-v')
+        run: npm pkg set version="${GITHUB_REF_NAME#mac-v}"
+      - name: Package (Apple Silicon and Intel in one app)
+        run: npm run pack
+      - name: Sign for this computer only (no Apple developer account)
+        run: |
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          A=$(lipo -archs "$APP/Contents/MacOS/Courtplan"); echo "$A"
+          case "$A" in *x86_64*) ;; *) exit 1;; esac
+          case "$A" in *arm64*) ;; *) exit 1;; esac
+      - name: Check the packaged app
+        run: node test.js --app "$APP/Contents/MacOS/Courtplan"
+      - name: Disk image
+        run: |
+          mkdir -p out/dmg
+          ditto "$APP" out/dmg/Courtplan.app
+          ln -s /Applications out/dmg/Programme
+          for i in 1 2 3; do
+            hdiutil create -volname Courtplan -srcfolder out/dmg -ov -format ULMO out/Courtplan.dmg && break
+            sleep 10
+          done
+          hdiutil verify out/Courtplan.dmg
+          hdiutil attach -nobrowse -readonly -mountpoint "$RUNNER_TEMP/cp" out/Courtplan.dmg
+          codesign --verify --deep --strict "$RUNNER_TEMP/cp/Courtplan.app"
+          hdiutil detach "$RUNNER_TEMP/cp"
+          ls -l out/Courtplan.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Courtplan-dmg
+          path: mac/out/Courtplan.dmg
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/mac-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: mac/out/Courtplan.dmg
+          name: Courtplan für den Mac ${{ github.ref_name }}
+          body: |
+            Courtplan als eigene App für den Mac (Apple Silicon und Intel, ab macOS 13).
+
+            1. **Courtplan.dmg** laden und öffnen, dann **Courtplan** auf **Programme** ziehen.
+            2. Courtplan in „Programme“ öffnen. macOS meldet beim ersten Mal, dass die App nicht überprüft werden kann: **Systemeinstellungen → Datenschutz & Sicherheit**, ganz unten **„Dennoch öffnen“**, und bestätigen. Das ist nur einmal nötig.
+            3. Der erste Start braucht Internet. Danach startet Courtplan auch ohne.
+
+            Neue Versionen von Courtplan kommen von selbst über die Website; diese Datei braucht es nur einmal.
+            Die Daten der Mac-App sind getrennt von Courtplan im Browser: einmal in der Bibliothek exportieren und in der App importieren.

@@ -1,0 +1,18 @@
+{
+  "name": "courtplan",
+  "productName": "Courtplan",
+  "version": "1.0.0",
+  "description": "Courtplan für den Mac: Taktiktafel, Bibliothek, Training und Video im eigenen Fenster",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-packager . Courtplan --platform=darwin --arch=universal --icon=icon.icns --out=out --overwrite --app-bundle-id=io.github.pl-a11y-ctrl.courtplan --app-category-type=public.app-category.sports --app-copyright=Courtplan --ignore=^/out --ignore=^/test.js --ignore=^/icon.js --ignore=^/icon.icns --ignore=^/node_modules",
+    "test": "node test.js"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.8.2",
+    "playwright-core": "1.63.0"
+  }
+}

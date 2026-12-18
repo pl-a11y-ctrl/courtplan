@@ -25,7 +25,23 @@ In Courtplan zeigt **Ansicht anpassen → App installieren** dieselben Schritte 
 2. In Courtplan **Ansicht anpassen → App installieren** anklicken. Alternativ: In der Adressleiste rechts auf das Symbol **„Installieren“** klicken.
 3. Courtplan liegt danach im Startmenü bzw. im Programme-Ordner und öffnet sich in einem eigenen Fenster.
 
-### Mac (Safari)
+### Mac: eigene App (empfohlen)
+Courtplan gibt es für den Mac als richtige App zum Herunterladen, ohne Browser. Sie läuft auf Macs mit Apple-Chip und mit Intel-Prozessor, ab macOS 13 (Ventura).
+
+1. **Courtplan.dmg** laden: https://github.com/pl-a11y-ctrl/courtplan/releases/latest/download/Courtplan.dmg
+2. Die Datei öffnen (Doppelklick) und im Fenster **Courtplan** auf den Ordner **Programme** ziehen. Danach das Fenster schließen und „Courtplan“ in der Seitenleiste des Finders auswerfen.
+3. Courtplan in **Programme** (oder über Launchpad/Spotlight) öffnen.
+4. Beim ersten Öffnen meldet macOS, dass Courtplan nicht überprüft werden kann, weil die App nicht bei Apple registriert ist. Dann auf **„Fertig“** klicken, **Systemeinstellungen → Datenschutz & Sicherheit** öffnen, ganz nach unten scrollen und bei Courtplan **„Dennoch öffnen“** anklicken, mit dem Passwort oder Touch ID bestätigen und noch einmal **„Dennoch öffnen“** wählen. Das ist nur einmal nötig.
+   Auf macOS 13 und 14 geht es auch so: Courtplan in Programme mit **Rechtsklick → „Öffnen“** starten und bestätigen.
+5. Damit Courtplan im Dock bleibt: Rechtsklick auf das Symbol im Dock → **Optionen → „Im Dock behalten“**.
+
+Gut zu wissen:
+- Der **erste Start braucht Internet**: Die App lädt Courtplan einmal von der Adresse oben und hält es dann auf dem Mac bereit. Danach startet sie auch ohne Internet.
+- **Neue Versionen** kommen von selbst, genau wie bei der Website (siehe „Updates“). Die Datei Courtplan.dmg brauchst du nur einmal.
+- Die App hat **eigene Daten**, getrennt von Courtplan in Safari oder Chrome. Wer Courtplan vorher im Browser benutzt hat, exportiert dort einmal alles und importiert die Datei in der App (siehe „Deine Daten“).
+- Entfernen: Courtplan aus **Programme** in den Papierkorb ziehen. Die Daten liegen dann noch unter `~/Library/Application Support/Courtplan` und können mit weg.
+
+### Mac ohne Download (Safari)
 1. Die Adresse in **Safari** öffnen.
 2. Menü **Ablage → „Zum Dock hinzufügen …“** wählen.
 
@@ -64,6 +80,8 @@ Nach dem ersten Öffnen liegen alle Teile der App auf dem Gerät: Seite, Schrift
 
 Jede Änderung, die auf GitHub im Zweig `main` landet, baut GitHub automatisch neu (`sh build.sh`) und stellt sie unter der Adresse oben online (`.github/workflows/pages.yml`).
 
+Die Mac-App zeigt diese Adresse in einem eigenen Fenster und bekommt die Änderungen deshalb von selbst. Nur wenn sich am Mac-Fenster selbst etwas ändert (Ordner `mac/`), braucht es eine neue Courtplan.dmg: Dafür ein Tag wie `mac-v1.0.1` pushen. GitHub baut die App dann auf einem Mac, prüft sie und stellt sie unter „Releases“ bereit (`.github/workflows/mac.yml`).
+
 ## Abhakliste für echte Geräte
 
 Safari auf iPhone und iPad lässt sich nicht automatisch prüfen. Bitte einmal von Hand durchgehen:
@@ -74,4 +92,5 @@ Safari auf iPhone und iPad lässt sich nicht automatisch prüfen. Bitte einmal v
 - [ ] **Drehen:** hochkant → quer → hochkant, auch mit offenem Speichern-Fenster. Alles bleibt bedienbar, der Entwurf bleibt.
 - [ ] **Export am Computer, Import auf dem Handy:** Die Bibliothek ist danach auf beiden gleich.
 - [ ] **Video öffnen:** Ein Video aus den eigenen Dateien öffnen und darauf zeichnen.
+- [ ] **Mac-App:** Courtplan.dmg laden, in Programme ziehen, mit „Dennoch öffnen“ starten. Das Fenster heißt Courtplan, das Symbol im Dock ist der Ball. Mit WLAN aus startet die App erneut.
 - [ ] **Zurück-Taste (Android):** Ein offenes Fenster oder Menü schließt sich zuerst, erst dann wechselt der Bereich.

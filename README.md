@@ -4,6 +4,8 @@ Taktiktafel, Bibliothek, Trainingspläne und Video-Zeichnungen für Basketball. 
 
 **App:** https://pl-a11y-ctrl.github.io/courtplan/
 
+**Mac-App:** [Courtplan.dmg](https://github.com/pl-a11y-ctrl/courtplan/releases/latest/download/Courtplan.dmg) (Apple Silicon und Intel, ab macOS 13)
+
 Installieren und Daten übertragen: [`INSTALLIEREN.md`](INSTALLIEREN.md)
 
 ## Bauen
@@ -13,6 +15,14 @@ sh build.sh
 ```
 
 Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist/` (die App mit Manifest, Service Worker, Symbolen und eigenen Schriften). Bei jedem Push auf `main` baut GitHub die App neu und veröffentlicht `dist/` auf GitHub Pages (`.github/workflows/pages.yml`).
+
+## Mac-App
+
+Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adresse oben, mit deutschem Menü, Offline-Seite für den allerersten Start und eigenem Symbol (`mac/icon.js` zeichnet `mac/icon.icns`). Ein Tag `mac-v*` startet `.github/workflows/mac.yml`: GitHub baut die App auf einem Mac für Apple Silicon und Intel, signiert sie ohne Apple-Konto nur für den Rechner (ad hoc), prüft sie mit `mac/test.js` und hängt `Courtplan.dmg` an ein Release.
+
+```bash
+cd mac && npm ci && npm start
+```
 
 ## Prüfen
 
@@ -25,5 +35,6 @@ node tests/geraete-test.js
 - `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
+- `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.
