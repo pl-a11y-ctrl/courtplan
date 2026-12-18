@@ -35,6 +35,7 @@ node tests/geraete-test.js
 - `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
+- `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

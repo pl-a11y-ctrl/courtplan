@@ -116,6 +116,9 @@ function sub(d,s0,s1){
  out.push(w.at(s1).slice(0,2));return out;
 }
 function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+// the point of a path nearest to p: how far away, and how far along the path (arc length)
+function along(d,p){let b={dd:Infinity,s:0},c=0;for(let i=1;i<d.length;i++){const a=d[i-1],q=d[i],dx=q[0]-a[0],dy=q[1]-a[1],L2=dx*dx+dy*dy,L=Math.sqrt(L2);
+ const u=L2?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2)):0,dd=Math.hypot(p[0]-a[0]-u*dx,p[1]-a[1]-u*dy);if(dd<b.dd)b={dd,s:c+u*L};c+=L}return b}
 function polyDist(p,pts){let m=Infinity;for(let i=0;i<pts.length-1;i++)m=Math.min(m,segDist(p,pts[i],pts[i+1]));return pts.length===1?dist(p,pts[0]):m}
 function rdp(pts,eps){
  if(pts.length<3)return pts;
@@ -143,13 +146,14 @@ function bowPts(a,e,b){if(!b)return [a,e];const c=dist(a,e)||1,ux=(e[0]-a[0])/c,
 const P=d=>'M'+d.map(p=>R(p[0])+' '+R(p[1])).join('L');
 const F2=n=>Math.round(n*100)/100;
 const ease=u=>u<.5?2*u*u:1-((2-2*u)**2)/2;
+const unease=v=>v<.5?Math.sqrt(v/2):1-Math.sqrt(2*(1-v))/2;
 
 // ---------- symbols: one set of rules for drawing, editing, steps and animation
 const PEOPLE=t=>!!t&&(t.t==='o'||t.t==='d'||t.t==='c');
 const TRAD=t=>t.t==='b'?2.2:t.t==='k'?3.2:4.3;
 const tokPos=t=>[num(t.x),num(t.y)];
 const atTok=(p,t)=>!!t&&!!p&&dist(p,tokPos(t))<.6;
-const GAP=.8,BOFF=[3.6,-3.6],BESIDE=9.2,PAUSE=300;
+const GAP=.8,BOFF=[3.6,-3.6],BESIDE=9.2,PAUSE=300,CATCH=6;
 const LK=[['move','Laufweg'],['dribble','Dribbling'],['pass','Pass'],['screen','Block'],['handoff','Übergabe'],['shot','Wurf'],['free','Freihand']];
 const LKN=Object.fromEntries(LK);
 const ACT=new Set(['move','dribble','pass','screen','handoff','shot']);
@@ -418,7 +422,7 @@ function simulate(f){
    let d=rawPath(l);if(l.to!=null&&PEOPLE(T.get(l.to)))d=trimEnd(d,Math.min(BESIDE,plen(d)-.5));
    const w=walker(d);if(w.L<.3)continue;
    const s0=Math.max(t0,lastEnd(p.id)),dt=Math.max(800,Math.min(1300,650+6*w.L)),q=cur[p.id];
-   trk[p.id].segs.push({t0:s0,t1:s0+dt,w,o0:[q[0]-d[0][0],q[1]-d[0][1]],e:lastPt(d).slice()});
+   trk[p.id].segs.push({t0:s0,t1:s0+dt,w,d,k:l.k,o0:[q[0]-d[0][0],q[1]-d[0][1]],e:lastPt(d).slice()});
    cur[p.id]=lastPt(d).slice();end=Math.max(end,s0+dt)}
   // hand-off: the receiver comes to the giver
   for(const l of G){if(l.k!=='handoff')continue;const g=T.get(l.from),r=T.get(l.to);if(!PEOPLE(g)||!PEOPLE(r)||g===r)continue;
@@ -428,7 +432,11 @@ function simulate(f){
   // the ball: passes, hand-offs, shots; a lead pass arrives together with the receiver. Where it can be told who is
   // meant, the ball changes hands: a pass that ends near a team mate (where she stands after her own run) goes to her,
   // a pass that starts at the player with the ball is hers, a loose ball lying by the passer is taken along, and
-  // passes of one group that build on each other are taken in the order that works
+  // passes of one group that build on each other are taken in the order that works.
+  // A pass that ends on a team mate's run (Laufweg) of this group is caught there: when she gets to that point (or, if
+  // the ball cannot be there so early, a little further on her run), and from then on the ball moves with her.
+  const catchOn=(rs,e)=>{let best=null;for(const r of rs)for(const s of trk[r.id].segs){if(s.k!=='move'||s.t0<t0||!s.d)continue;
+   const a=along(s.d,e);if(a.dd<=CATCH&&(!best||a.dd<best.dd))best={r,dd:a.dd,tc:s.t0+unease(Math.min(1,a.s/s.w.L))*(s.t1-s.t0)}}return best};
   let todo=G.filter(l=>BALLK.has(l.k));
   for(let round=0;round<4&&todo.length;round++){const left=[];
   for(const l of todo){
@@ -438,18 +446,21 @@ function simulate(f){
     if(!b){const hb=balls.find(x=>hold[x.id]&&dist(cur[hold[x.id]],d[0])<6);if(hb){b=hb;g=T.get(hold[hb.id])}}}
    if(!b){left.push(l);continue}
    let r=l.k!=='shot'&&l.to!=null?T.get(l.to):null;if(!(PEOPLE(r)&&r!==g))r=null;
+   const ca=l.k==='pass'?catchOn(r?[r]:toks.filter(t=>PEOPLE(t)&&t!==g&&t.t===(g?g.t:'o')),lastPt(d)):null;if(ca)r=ca.r;
    if(!r&&l.k!=='shot'){const e=lastPt(d),team=g?g.t:'o';let bd=12;
     for(const t of toks){if(!PEOPLE(t)||t===g||t.t!==team)continue;const dd=dist(cur[t.id],e);if(dd<bd){bd=dd;r=t}}}
-   const rec=r;
-   const tg=rec?[cur[rec.id][0]+BOFF[0],cur[rec.id][1]+BOFF[1]]:lastPt(d).slice();
+   const rec=r,hand=q=>[q[0]+BOFF[0],q[1]+BOFF[1]];
    const fd=l.k==='pass'?500:l.k==='shot'?700:350,ph=BT[b.id];
    let s0=t0;
-   if(rec&&(l.k==='handoff'||trk[rec.id].segs.some(s=>s.t1>t0)))s0=Math.max(t0,lastEnd(rec.id)-(l.k==='handoff'?0:fd));
+   if(ca)s0=Math.max(t0,ca.tc-fd);
+   else if(rec&&(l.k==='handoff'||trk[rec.id].segs.some(s=>s.t1>t0)))s0=Math.max(t0,lastEnd(rec.id)-(l.k==='handoff'?0:fd));
    s0=Math.max(s0,ph[ph.length-1].t0);
-   const a=ballAt(b.id,s0),e=lastPt(d);
-   ph.push({t0:s0,t1:s0+fd,fly:1,w:walker(d),o0:[a[0]-d[0][0],a[1]-d[0][1]],o1:[tg[0]-e[0],tg[1]-e[1]]});
-   ph.push(rec?{t0:s0+fd,h:rec.id,off:BOFF.slice()}:{t0:s0+fd,p:tg});
-   hold[b.id]=rec?rec.id:null;cur[b.id]=tg;end=Math.max(end,s0+fd)}
+   const a=ballAt(b.id,s0),e=lastPt(d),t1=s0+fd;
+   // caught on the run: into her hands where she is when the ball arrives; else where she ends up, or the end of the line
+   const tg=ca?hand(at(rec.id,t1)):rec?hand(cur[rec.id]):lastPt(d).slice();
+   ph.push({t0:s0,t1,fly:1,w:walker(d),o0:[a[0]-d[0][0],a[1]-d[0][1]],o1:[tg[0]-e[0],tg[1]-e[1]]});
+   ph.push(rec?{t0:t1,h:rec.id,off:BOFF.slice()}:{t0:t1,p:tg});
+   hold[b.id]=rec?rec.id:null;cur[b.id]=rec?hand(cur[rec.id]):tg;end=Math.max(end,t1)}
   if(left.length===todo.length)break;todo=left}
   groups.push({o,t0,t1:end,ids:G.map(l=>l.id)});t=end>t0?end+PAUSE:t0;
  }
