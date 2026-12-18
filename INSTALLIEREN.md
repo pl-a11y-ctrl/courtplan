@@ -60,16 +60,9 @@ Wenn eine neue Version online ist, lädt die App sie im Hintergrund. Unten ersch
 
 Nach dem ersten Öffnen liegen alle Teile der App auf dem Gerät: Seite, Schriften und Symbole. Tafel, Bibliothek, Training und Video funktionieren ohne Internet. Videos aus deinen eigenen Dateien öffnen sich auch offline.
 
-## Veröffentlichen (einmalig, für dich)
+## Neue Versionen
 
-1. Auf GitHub ein Repository anlegen und den Projektordner hochladen. Persönliche Daten liegen nie im Repository, nur auf deinen Geräten.
-2. Im kostenlosen GitHub-Konto muss das Repository für GitHub Pages **öffentlich** sein. Der Code ist dann für alle lesbar.
-3. Auf GitHub im Repository: **Settings → Pages → Build and deployment → Source: „GitHub Actions“**.
-4. Ab jetzt baut GitHub bei jedem Hochladen auf den Hauptzweig die App neu (`sh build.sh`) und veröffentlicht den Ordner `dist/`. Das macht die Datei `.github/workflows/pages.yml`.
-5. Die Adresse steht danach unter **Settings → Pages** und im Reiter **Actions** beim letzten Lauf.
-
-### Ohne GitHub
-Der Inhalt der Datei `courtplan-app.zip` (entpackt) bzw. des Ordners `dist/` läuft auf jedem Webspace mit einer **https**-Adresse. Lade alle Dateien so hoch, dass `index.html` und `sw.js` im selben Ordner liegen. Ohne https lässt sich die App nicht installieren und läuft nicht offline.
+Jede Änderung, die auf GitHub im Zweig `main` landet, baut GitHub automatisch neu (`sh build.sh`) und stellt sie unter der Adresse oben online (`.github/workflows/pages.yml`).
 
 ## Abhakliste für echte Geräte
 

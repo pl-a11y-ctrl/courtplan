@@ -4,8 +4,7 @@ Taktiktafel, Bibliothek, Trainingspläne und Video-Zeichnungen für Basketball. 
 
 **App:** https://pl-a11y-ctrl.github.io/courtplan/
 
-- Installieren und Daten übertragen: [`INSTALLIEREN.md`](INSTALLIEREN.md)
-- Was die App kann und wie sie gebaut ist: [`PLAN.md`](PLAN.md) und die Berichte `AENDERUNGEN-*.md`
+Installieren und Daten übertragen: [`INSTALLIEREN.md`](INSTALLIEREN.md)
 
 ## Bauen
 
@@ -17,10 +16,14 @@ Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist
 
 ## Prüfen
 
-Die Prüfprogramme in `tests/` laufen mit Node und Playwright (Chromium), zum Beispiel:
+Die Prüfprogramme in `tests/` laufen mit Node und Playwright (Chromium), nach `sh build.sh`, zum Beispiel:
 
 ```bash
 node tests/geraete-test.js
 ```
+
+- `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
+- `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
+- `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.
