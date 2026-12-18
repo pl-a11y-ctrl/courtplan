@@ -188,7 +188,7 @@ function vDraw(){
   h+=vSvg(G,k);const f=fr(),C=G.C,T=f?tokMap(f):new Map(),sc=G.s/.7;
   if(draft&&draft.pts.length>1&&f){const pp=previewPts(draft),g=lineShapes({...draft,pts:pp,curved:pp.length>2},T,sc,1,VRAD);
    if(g){const col=VCOL[vColOf({k:draft.k,c:'o'},draft.from!=null?T.get(draft.from):null)],d=pd(g.polys.flatMap(p=>vProj(C,p,true)),true);h+=`<path class="vo" d="${d}"/><path class="vf" d="${d}" fill="${col}" stroke="${col}"/>`}}
-  if(draft&&draft.tg)h+=`<path class="vsnap" d="${pd(vProj(C,circ(draft.tg.pos,draft.tg.basket?4:6.8),true),true)}"/>`;
+  if(draft&&draft.tg)h+=`<path class="vsnap" d="${pd(vProj(C,circ(draft.tg.pos,draft.tg.basket?4:draft.tg.run?2.6:6.8),true),true)}"/>`;
   if(VS.drag&&VS.drag.k==='zone'&&VS.drag.pts.length>1)h+=`<path class="vz" d="${pd(vProj(C,VS.drag.pts,true),true)}" fill="${VCOL.b}" stroke="${VCOL.b}"/>`;
   h+='</g>';
   if(!playing&&tool==='sel'&&f){const l=f.lines.find(x=>x.id===selId);if(l&&!l.zone)h+=vHandleSvg(l,T,C,k)}
@@ -213,7 +213,7 @@ function vMini(){
  if(cur&&onAt(cur,t)){
   const T=tokMap(cur);h+=layerMarkup(cur,{sel:selId,badges:!playing});
   if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
-  if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:6.6}"/>`;
+  if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:draft.tg.run?2.6:6.6}"/>`;
   if(VS.drag&&VS.drag.k==='zone'&&VS.drag.pts.length>1)h+=`<path class="ln" style="color:${VCOL.b}" d="${P(VS.drag.pts)}Z"/>`;
   if(!playing&&tool==='sel'){const l=cur.lines.find(x=>x.id===selId);if(l&&!l.zone)h+=handleMarkup(l,T,ctmPpu(vbd))}
  }

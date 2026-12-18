@@ -269,7 +269,7 @@ const ptsArr=p=>(Array.isArray(p)?p:String(p||'').split('\n')).map(s=>String(s).
 // ---------- board
 const TOOLS=[['sel','Auswählen','v'],['o','Angreifer:in','a'],['d','Verteidiger:in','d'],['b','Ball','b'],['k','Hütchen','h'],['c','Trainer:in','t'],'|',['move','Laufweg','l'],['dribble','Dribbling','r'],['pass','Pass','p'],['screen','Block','s'],['handoff','Übergabe','u'],['shot','Wurf','w'],['free','Freihand','f']];
 const HINT={sel:'Figuren ziehen, Linien antippen. Am + in der Mitte ziehen biegt die Linie, Doppeltipp auf einen Punkt nimmt ihn wieder weg.',o:'Aufs Feld tippen: Angreifer:innen 1 bis 5 setzen.',d:'Aufs Feld tippen: Verteidiger:innen X1 bis X5 setzen.',b:'Aufs Feld oder an eine Figur tippen, um einen Ball zu setzen.',k:'Aufs Feld tippen, um ein Hütchen zu setzen.',c:'Aufs Feld tippen, um die Trainerin zu setzen.',
- move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen.'};
+ move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab. Auf ihrem Laufweg rastet die Übergabe ein, dort bekommt sie den Ball im Vorbeilaufen.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen.'};
 const TOKEN_T=new Set(['o','d','b','k','c']);
 const META0=()=>({title:'',kind:'play',cat:'Angriff Mann-Mann',level:'U14',players:'5',minutes:10,desc:'',points:''});
 const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,sampleOf:null,meta:META0()});
@@ -349,7 +349,7 @@ function drawLayer(pos,alpha){
  const f=fr(),T=tokMap(f);
  let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing});
  if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
- if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:6.6}"/>`;
+ if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:draft.tg.run?2.6:6.6}"/>`;
  if(!playing&&tool==='sel'){const l=f.lines.find(x=>x.id===selId);if(l)h+=handleMarkup(l,T)}
  gL.innerHTML=h;
 }
@@ -438,9 +438,10 @@ function setKind(l,v){mutate(()=>{
  const ft=fr().tokens.find(x=>x.id===l.from);
  if(v==='free')l.c=l.c==='d'?'d':'f';else if(l.c==='f'||l.c==='s')l.c=ft&&ft.t==='d'?'d':'o';
 })}
-function setCurve(l,on){mutate(()=>{
+function setCurve(l,on){mutate(()=>{const rs=riders(l);
  if(on){if(l.pts.length<3){const a=l.pts[0],b=lastPt(l.pts),L=dist(a,b)||1,k=L*.14;l.pts=[a,[R((a[0]+b[0])/2-(b[1]-a[1])/L*k),R((a[1]+b[1])/2+(b[0]-a[0])/L*k)],b]}if(l.k==='pass')l.curved=true}
- else{l.pts=[l.pts[0],lastPt(l.pts)];delete l.curved}})}
+ else{l.pts=[l.pts[0],lastPt(l.pts)];delete l.curved}
+ reride(rs)})}
 function reverseLine(l){if(l.k==='shot'||l.k==='free')return;mutate(()=>{
  l.pts.reverse();const a=l.from,b=l.to;delete l.from;delete l.to;if(b!=null)l.from=b;if(a!=null)l.to=a;
  const ft=fr().tokens.find(x=>x.id===l.from);if(ft)l.c=ft.t==='d'?'d':'o'})}
@@ -448,11 +449,11 @@ function insertPoint(l,p){
  if(l.k==='handoff'||l.k==='shot'){toast('Übergabe und Wurf bleiben gerade Linien');return}
  if(l.k==='free')return;
  let bi=0,bd=Infinity;for(let i=0;i<l.pts.length-1;i++){const dd=segDist(p,l.pts[i],l.pts[i+1]);if(dd<bd){bd=dd;bi=i}}
- mutate(()=>{l.pts.splice(bi+1,0,[R(p[0]),R(p[1])]);if(l.k==='pass')l.curved=true});
+ mutate(()=>{const rs=riders(l);l.pts.splice(bi+1,0,[R(p[0]),R(p[1])]);if(l.k==='pass')l.curved=true;reride(rs)});
  lastTap={t:performance.now(),k:'ins',p};   // the next tap grabs the new handle, it does not remove it
  toast('Knickpunkt eingefügt. Doppeltipp auf den Griff entfernt ihn.');
 }
-function removePoint(l,i){mutate(()=>{l.pts.splice(i,1);if(l.k==='pass'&&l.pts.length<3)delete l.curved})}
+function removePoint(l,i){mutate(()=>{const rs=riders(l);l.pts.splice(i,1);if(l.k==='pass'&&l.pts.length<3)delete l.curved;reride(rs)})}
 function setBall(t,on){const f=fr();mutate(()=>{
  const mine=f.tokens.filter(b=>b.t==='b'&&b.holder===t.id);
  if(!on){mine.forEach(b=>{b.holder=null;b.x=R(b.x+2);b.y=R(b.y-2)});return}
@@ -513,12 +514,34 @@ const personAt=(p,r,ex)=>nearestTok(p,r,t=>PEOPLE(t)&&t.id!==ex);
 // end of another player's line: a second action can start there
 function chainAt(p,r,ex){let best=null,bd=sr(r,p);for(const m of fr().lines){if(m.id===ex||!MOVERS.has(m.k)||m.from==null)continue;const dd=dist(lastPt(m.pts),p);if(dd<=bd){bd=dd;best=m}}return best}
 function runEndAt(p,r,ex){let best=null,bd=sr(r,p);for(const m of fr().lines){if(!RUNS.has(m.k)||m.from==null||m.from===ex)continue;const dd=dist(lastPt(m.pts),p);if(dd<=bd){bd=dd;best=m}}return best}
+// the point of a run (Laufweg) nearest to p, on the part she really runs: past her figure, and short of a figure she runs to
+function runPoint(m,p,T=tokMap(fr())){
+ const d=rawPath(m),w=walker(d),a=along(d,p),tk=T.get(m.from),tt=m.to!=null?T.get(m.to):null;
+ const lo=tk&&atTok(m.pts[0],tk)?TRAD(tk)+GAP:0,hi=PEOPLE(tt)?w.L-Math.min(BESIDE,w.L-.5):w.L;if(hi<=lo)return null;
+ const q=w.at(Math.max(lo,Math.min(hi,a.s))).slice(0,2).map(R);return {pos:q,dd:dist(q,p)};
+}
+// a team mate's run near p: a hand-off placed there snaps onto it
+function runAt(p,r,ex){
+ const f=fr(),T=tokMap(f),g=T.get(ex);let best=null,bd=sr(r,p);
+ for(const m of f.lines){if(m.k!=='move'||m.from==null||m.from===ex)continue;const tk=T.get(m.from);if(!PEOPLE(tk)||(g&&tk.t!==g.t))continue;
+  const q=runPoint(m,p,T);if(q&&q.dd<=bd){bd=q.dd;best={l:m,tok:tk,...q}}}
+ return best;
+}
+// hand-offs placed on a run stay on it while the run changes: at the point of the run nearest to where they were
+function riders(m){
+ if(!m||m.k!=='move'||m.from==null)return [];const T=tokMap(fr());
+ return fr().lines.filter(l=>l.k==='handoff'&&l.to===m.from&&!atTok(lastPt(l.pts),T.get(m.from))&&dist(lastPt(l.pts),m.pts[0])>.6&&along(rawPath(m),lastPt(l.pts)).dd<.6)
+  .map(l=>({l,m,e:lastPt(l.pts).slice()}));
+}
+function reride(rs){const T=tokMap(fr());for(const x of rs){const q=runPoint(x.m,x.e,T);if(q)x.l.pts[x.l.pts.length-1]=q.pos}}
 // what the end of a line would dock to
 function endTarget(k,p,from){
  if(k==='free')return null;
  if(k==='shot'){let b=BASKETS[B.court][0];for(const x of BASKETS[B.court])if(dist(x,p)<dist(b,p))b=x;return {pos:b.slice(),basket:true}}
  const t=personAt(p,k==='pass'||k==='handoff'?7:4.5,from);
  if(k==='pass'){const m=runEndAt(p,7,from);if(m&&(!t||dist(lastPt(m.pts),p)<dist(tokPos(t),p))){const tk=fr().tokens.find(x=>x.id===m.from);if(tk)return {tok:tk,pos:lastPt(m.pts).slice(),lead:true}}}
+ // a hand-off on a team mate's run snaps onto it (on the figure itself it stays a hand-off to her)
+ if(k==='handoff'){const m=runAt(p,7,from),td=t?dist(tokPos(t),p):Infinity;if(m&&(!t||td>TRAD(t)+GAP)&&m.dd<td)return {tok:m.tok,pos:m.pos,run:m.l}}
  return t?{tok:t,pos:tokPos(t)}:null;
 }
 function setStart(l,p){
@@ -532,7 +555,7 @@ function setStart(l,p){
 function setEnd(l,p){
  const n=l.pts.length-1,q=[R(p[0]),R(p[1])];if(l.k==='free'){l.pts[n]=q;return}
  const tg=endTarget(l.k,p,l.from);
- if(tg&&tg.tok){l.to=tg.tok.id;l.pts[n]=tg.pos.slice()}
+ if(tg&&tg.tok){l.to=tg.tok.id;l.pts[n]=tg.pos.slice();if(tg.run)l.order=ordOf(tg.run)}
  else{delete l.to;l.pts[n]=tg&&tg.basket?tg.pos.slice():q}
 }
 function addToken(t,p){
@@ -552,7 +575,7 @@ function attachInfo(t){
   const cum=[0];for(let i=1;i<l.pts.length;i++)cum.push(cum[i-1]+dist(l.pts[i],l.pts[i-1]));const L=cum[cum.length-1]||1;
   ls.push({l,o:clone(l.pts),w:cum.map(c=>(s?1-c/L:0)+(e?c/L:0))})}
  if(PEOPLE(t))for(const b of f.tokens)if(b.t==='b'&&b.holder===t.id)bs.push({b,o:[b.x,b.y]});
- return {ls,bs,p0:[t.x,t.y]};
+ return {ls,bs,p0:[t.x,t.y],rd:ls.flatMap(x=>riders(x.l))};
 }
 // the stroke as drawn, with its start moved onto the figure or line end it began at
 const draftPts=d=>d.anchor?[d.anchor,...d.pts.slice(1)]:d.pts;
@@ -593,8 +616,8 @@ function onDown(e){
  if(tool==='sel'&&ga){const l=f.lines.find(x=>x.id===selId);if(l){
   const i=+ga.dataset.a;
   if(dbl('a'+l.id+i,p)){insertPoint(l,p);e.preventDefault();return}
-  const s=snap();l.pts.splice(i+1,0,clampP(p).map(R));if(l.k==='pass')l.curved=true;
-  drag={h:i+1,l,s,m:false,kids:[],leads:[],added:true};
+  const s=snap(),rd=riders(l);l.pts.splice(i+1,0,clampP(p).map(R));if(l.k==='pass')l.curved=true;
+  drag={h:i+1,l,s,m:false,kids:[],leads:[],rd,added:true};
   e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();drawLayer();return}}
  if(tool==='sel'&&hd){const l=f.lines.find(x=>x.id===selId);if(l){
   const i=+hd.dataset.h,n=l.pts.length-1;
@@ -603,7 +626,7 @@ function onDown(e){
   const end=lastPt(l.pts);
   drag={h:i,l,s:snap(),m:false,
    kids:i===n&&l.from!=null?f.lines.filter(m=>m!==l&&m.from===l.from&&dist(m.pts[0],end)<.6):[],
-   leads:i===n&&RUNS.has(l.k)&&l.from!=null?f.lines.filter(m=>m.k==='pass'&&m.to===l.from&&dist(lastPt(m.pts),end)<.6):[]};
+   leads:i===n&&RUNS.has(l.k)&&l.from!=null?f.lines.filter(m=>m.k==='pass'&&m.to===l.from&&dist(lastPt(m.pts),end)<.6):[],rd:riders(l)};
   e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();return}}
  if(tool==='sel'||TOKEN_T.has(tool)){
   if(tk){const t=f.tokens.find(x=>x.id===tk.dataset.tk);if(t){selId=t.id;drag={t,o:[p[0]-t.x,p[1]-t.y],s:snap(),m:false,att:attachInfo(t)}}}
@@ -611,7 +634,7 @@ function onDown(e){
    if(dbl('l'+l.id,p)&&selId===l.id){insertPoint(l,p);e.preventDefault();return}
    selId=l.id;const T=tokMap(f);
    const fixed=(l.from!=null&&atTok(l.pts[0],T.get(l.from)))||(l.to!=null&&atTok(lastPt(l.pts),T.get(l.to)));
-   if(!fixed)drag={l,p0:p,orig:clone(l.pts),s:snap(),m:false}}}
+   if(!fixed)drag={l,p0:p,orig:clone(l.pts),s:snap(),m:false,rd:riders(l)}}}
   else if(tool==='sel')selId=null;
   else{mutate(()=>{selId=addToken(tool,clampP(p))});e.preventDefault();return}
   if(drag)e.currentTarget.setPointerCapture(e.pointerId);
@@ -639,9 +662,9 @@ function onMove(e){
   const dx=drag.t.x-a.p0[0],dy=drag.t.y-a.p0[1];
   for(const x of a.ls)x.l.pts=x.o.map((pt,i)=>[R(pt[0]+dx*x.w[i]),R(pt[1]+dy*x.w[i])]);
   for(const x of a.bs){x.b.x=R(x.o[0]+dx);x.b.y=R(x.o[1]+dy)}
-  drag.m=true;reqDraw()}
- else if(drag&&drag.h!=null){const q=clampP(p).map(R);drag.l.pts[drag.h]=q;for(const m of drag.kids)m.pts[0]=q.slice();for(const m of drag.leads)m.pts[m.pts.length-1]=q.slice();drag.m=true;reqDraw()}
- else if(drag&&drag.l){const dx=p[0]-drag.p0[0],dy=p[1]-drag.p0[1];drag.l.pts=drag.orig.map(q=>[R(q[0]+dx),R(q[1]+dy)]);drag.m=true;reqDraw()}
+  reride(a.rd);drag.m=true;reqDraw()}
+ else if(drag&&drag.h!=null){const q=clampP(p).map(R);drag.l.pts[drag.h]=q;for(const m of drag.kids)m.pts[0]=q.slice();for(const m of drag.leads)m.pts[m.pts.length-1]=q.slice();reride(drag.rd);drag.m=true;reqDraw()}
+ else if(drag&&drag.l){const dx=p[0]-drag.p0[0],dy=p[1]-drag.p0[1];drag.l.pts=drag.orig.map(q=>[R(q[0]+dx),R(q[1]+dy)]);reride(drag.rd);drag.m=true;reqDraw()}
  else if(draft){const q=clampP(p);if(dist(q,lastPt(draft.pts))<1.2)return;
   draft.pts.push(q);
   draft.tg=endTarget(draft.k,q,draft.from);
@@ -657,6 +680,7 @@ function endPtr(e){
     if(d.h===0)setStart(l,l.pts[0]);
     else if(d.h===n){setEnd(l,l.pts[n]);for(const m of d.kids)m.pts[0]=lastPt(l.pts).slice();for(const m of d.leads)m.pts[m.pts.length-1]=lastPt(l.pts).slice()}}
    if(d.l&&d.h==null){setStart(d.l,d.l.pts[0]);setEnd(d.l,lastPt(d.l.pts))}
+   if(d.rd)reride(d.rd);else if(d.att)reride(d.att.rd);
    pushUndo(d.s);renderFrames();saveDraft()}
   drawLayer();renderSel();return}
  if(draft){const d=draft;draft=null;finishLine(d)}
