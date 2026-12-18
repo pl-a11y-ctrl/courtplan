@@ -138,7 +138,8 @@ Courtplan übernimmt diesen **Funktionsumfang**, aber mit eigenem Namen, eigenem
 - [x] Export und Import als `.courtplan.json` mit Vorschau und „Rückgängig“, Teilen auf Handy und Tablet, Herunterladen ohne Claude
 - [x] App-Hülle: Manifest, Symbole, Service Worker (offline), Meldung „Neue Version bereit“, „App installieren“, Zurück-Taste
 - [x] Tests `tests/geraete-test.js`, `tests/app-*-test.js`, Bericht `AENDERUNGEN-APP.md`, Anleitung `INSTALLIEREN.md`, Bilder `screenshots/app/`
-- [ ] Offen: Abhakliste auf echten Geräten (iPhone, iPad, Android) durchgehen; Veröffentlichen auf GitHub Pages
+- [x] Veröffentlicht auf GitHub Pages: https://pl-a11y-ctrl.github.io/courtplan/ (baut bei jedem Push auf `main` neu)
+- [ ] Offen: Abhakliste auf echten Geräten (iPhone, iPad, Android) aus `INSTALLIEREN.md` durchgehen
 
 ## Ideen für Version 2
 
