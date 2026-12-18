@@ -1,0 +1,243 @@
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<pattern id="pk-half" width="6" height="44" patternUnits="userSpaceOnUse"><path class="pkl" d="M0 0V44M3 0V44M0 14H3M3 33H6" stroke-width=".25" fill="none"/></pattern>
+<pattern id="pk-full" width="44" height="6" patternUnits="userSpaceOnUse"><path class="pkl" d="M0 0H44M0 3H44M14 0V3M33 3V6" stroke-width=".25" fill="none"/></pattern>
+</defs></svg>
+
+<header class="top">
+ <a class="brand" href="#tafel"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M2 16h28M16 2v28M6.5 6c5 5 5 15 0 20M25.5 6c-5 5-5 15 0 20" fill="none" stroke="var(--card)" stroke-width="1.8"/></svg>Courtplan</a>
+ <nav class="nav" aria-label="Bereiche"><a href="#tafel">Taktiktafel</a><a href="#bibliothek">Bibliothek</a><a href="#training">Training</a><a href="#video">Video</a></nav>
+ <div class="hr"><span class="st" id="status" data-m="connecting" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="iodlg"><span>Verbinde…</span></span><!--CLAUDE-UI--><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><!--/CLAUDE-UI--><button class="btn icon ghost hbtn" id="hud-focus" data-ic="focus" aria-pressed="false" title="Fokus-Modus: nur Feld bzw. Video (Umschalt+F)" aria-label="Fokus-Modus"></button><button class="btn icon ghost hbtn" id="hud-open" data-ic="sliders" aria-expanded="false" aria-controls="hud" title="Ansicht anpassen (Strg+,)" aria-label="Ansicht anpassen"></button></div>
+</header>
+
+<main>
+<section id="v-tafel" class="view" aria-labelledby="t-h">
+ <h1 id="t-h" class="sr">Taktiktafel</h1>
+ <div class="tafel">
+  <div class="tools" id="tools" role="toolbar" aria-label="Werkzeuge"></div>
+  <div class="stage">
+   <p class="hint" id="hint"></p>
+   <div class="bhead">
+    <div class="row">
+     <div class="seg" role="group" aria-label="Spielfeld"><button data-court="half" aria-label="Halbfeld">Halb<span class="lw">feld</span></button><button data-court="full" aria-label="Ganzes Feld">Ganz<span class="lw">es Feld</span></button></div>
+     <button class="btn icon" id="b-undo" data-ic="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"></button>
+     <button class="btn icon" id="b-redo" data-ic="redo" title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen"></button>
+     <button class="btn icon" id="b-clear" data-ic="trash" title="Alle Linien in diesem Schritt löschen" aria-label="Linien in diesem Schritt löschen"></button>
+     <button class="btn" id="b-save" data-ic="save" aria-keyshortcuts="Control+S" aria-haspopup="dialog" title="In der Bibliothek speichern (Strg+S)"><span class="bl">Speichern</span></button>
+     <button class="btn icon sidetog" id="side-tog" data-ic="panel" aria-expanded="false" aria-controls="side-tafel" title="Seitenleiste zeigen" aria-label="Seitenleiste"><i class="dot"></i></button>
+     <button class="btn" id="b-side" data-ic="panel" aria-expanded="false" aria-controls="side-tafel"><span class="bl">Seitenleiste</span></button>
+    </div>
+   </div>
+   <svg id="board" viewBox="-8 -8 166 156" role="img" aria-label="Spielfeld zum Zeichnen"><g id="court"></g><g id="layer"></g></svg>
+   <div class="frames">
+    <div class="fstrip" id="fstrip"></div>
+    <div class="fctl">
+     <button class="btn icon" id="f-prev" data-ic="prev" aria-label="Vorheriger Schritt"></button>
+     <span class="fc" id="f-count">Schritt 1 von 1</span>
+     <button class="btn icon" id="f-next" data-ic="next" aria-label="Nächster Schritt"></button>
+     <button class="btn pri" id="f-play">Abspielen</button>
+     <button class="btn icon ghost danger" id="f-del" data-ic="trash" aria-label="Schritt löschen" data-tip="Schritt löschen"></button>
+    </div>
+   </div>
+  </div>
+  <aside class="side" id="side-tafel" aria-label="Eigenschaften">
+   <div class="shx"><span>Seitenleiste</span><button class="btn icon ghost" data-ic="x" data-sheet-x aria-label="Seitenleiste schließen"></button></div>
+   <section class="sb" id="selbox" hidden><h3>Auswahl</h3><div id="selbody" class="sb0" style="display:grid;gap:10px"></div></section>
+   <details class="sb lgd" id="legend" data-sec="legend"><summary><h3>Legende</h3></summary><div id="legbody" class="legb sbb"></div></details>
+   <details class="sb" data-sec="aufstellung" open><summary><h3>Aufstellung</h3></summary><div class="sbb">
+    <div class="two">
+     <label>Angriff<select id="pre-o"><option value="">Wählen…</option></select></label>
+     <label>Verteidigung<select id="pre-d"><option value="">Wählen…</option></select></label>
+    </div>
+   </div></details>
+  </aside>
+ </div>
+</section>
+
+<section id="v-bibliothek" class="view">
+ <div class="wrap">
+  <div class="lhead"><div><h1>Bibliothek</h1><p class="sub" id="lib-sub"></p></div><div class="row lact"><button class="btn" id="lib-imp" data-ic="upload">Importieren</button><button class="btn" id="lib-exp" data-ic="download">Exportieren</button><button class="btn pri" id="lib-new" data-ic="plus">Neu zeichnen</button></div></div>
+  <div class="filters">
+   <input type="search" id="lf-q" placeholder="Suchen: Titel, Beschreibung, Coaching-Punkte" aria-label="Bibliothek durchsuchen">
+   <div class="seg" id="lf-kind" role="group" aria-label="Typ"><button data-k="all" aria-pressed="true">Alle</button><button data-k="drill" aria-pressed="false">Übungen</button><button data-k="play" aria-pressed="false">Spielzüge</button><button data-k="action" aria-pressed="false">Actions</button></div>
+   <select id="lf-cat" aria-label="Kategorie"><option value="">Alle Kategorien</option></select>
+   <select id="lf-level" aria-label="Altersstufe"><option value="">Alle Altersstufen</option></select>
+   <label class="chk"><input type="checkbox" id="lf-mine"> Nur meine</label>
+  </div>
+  <div id="lib-grid" class="grid"></div>
+ </div>
+</section>
+
+<section id="v-training" class="view">
+ <div class="wrap tr" id="tr"></div>
+</section>
+<section id="v-video" class="view" aria-labelledby="vd-h">
+ <h1 id="vd-h" class="sr">Video</h1>
+ <div class="wrap vempty" id="vempty">
+  <div class="vdrop" id="vdrop">
+   <div>
+    <h2>Pfeile aufs Parkett</h2>
+    <p>Lade ein Spiel- oder Trainingsvideo. Courtplan erkennt die Linien auf dem Hallenboden, und du zeichnest Laufwege, Pässe und Blöcke direkt aufs Feld – perspektivisch richtig.</p>
+    <div class="row"><label class="btn pri vpick" data-ic="upload">Video wählen<input type="file" id="v-file" accept="video/*,.mp4,.webm,.mov,.m4v" class="sr"></label><span class="info">oder hierher ziehen</span></div>
+    <p class="vpriv">Das Video bleibt auf deinem Gerät. Gespeichert werden nur Zeichnungen, Szenen und die Feld-Erkennung.</p>
+    <p class="vwarn" id="v-err" role="alert" hidden></p>
+   </div>
+   <div class="art lart" aria-hidden="true"><svg viewBox="0 0 240 170" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M40 150L72 34h96l32 116z"/><path d="M102 34l-6 44h48l-6-44M96 78c4 18 44 18 48 0"/><path d="M58 98c22 34 102 34 124 0"/><path class="ac" d="M84 132c18-16 40-26 66-30" stroke="currentColor"/><path class="ac" d="M142 94l10 8-11 6" stroke="currentColor"/><circle class="ac" cx="84" cy="132" r="5" stroke="currentColor"/></svg></div>
+  </div>
+  <div id="v-saved"></div>
+ </div>
+ <div class="tafel vtafel" id="vmain" hidden>
+  <div class="tools" id="vtools" role="toolbar" aria-label="Werkzeuge"></div>
+  <div class="stage">
+   <p class="hint" id="vhint"></p>
+   <div class="bhead">
+    <div class="row">
+     <span class="vcal" id="v-calst" data-s="none">Feld nicht erkannt</span>
+     <button class="btn icon" id="v-undo" data-ic="undo" title="Rückgängig (Strg+Z)" aria-label="Rückgängig"></button>
+     <button class="btn icon" id="v-redo" data-ic="redo" title="Wiederholen (Strg+Umschalt+Z)" aria-label="Wiederholen"></button>
+     <button class="btn icon sidetog" id="vside-tog" data-ic="panel" aria-expanded="false" aria-controls="side-video" title="Seitenleiste zeigen" aria-label="Seitenleiste"><i class="dot"></i></button>
+     <button class="btn" id="vb-side" data-ic="panel" aria-expanded="false" aria-controls="side-video"><span class="bl">Seitenleiste</span></button>
+    </div>
+   </div>
+   <div class="vstage" id="vstage">
+    <video id="vvid" playsinline preload="auto"></video>
+    <svg id="vsvg" role="img" aria-label="Video mit Zeichnungen auf dem Hallenboden"></svg>
+    <canvas id="vloupe" width="180" height="180" hidden aria-hidden="true"></canvas>
+    <div class="vbusy" id="vbusy" hidden><span class="spin" aria-hidden="true"></span><span id="vbusy-t">Feld wird erkannt…</span><span class="vsws" id="vbusy-c" title="Farben, die gerade gesucht werden" hidden></span><button class="btn ghost" id="vbusy-x">Abbrechen</button></div>
+   </div>
+   <div class="vbar" id="vask" hidden><span id="vask-t">Passt das?</span><div class="row"><button class="btn pri" id="vask-ok">Passt</button><button class="btn" id="vask-adj">Anpassen</button><button class="btn" id="vask-side" hidden>Anderer Korb</button><button class="btn ghost" id="vask-no">Verwerfen</button></div></div>
+   <div class="vbar vcolb" id="vcol" hidden><span id="vcol-t"></span><div class="row"><span class="vsws" id="vcol-sws" role="group" aria-label="Gewählte Farben"></span><label class="vtol" id="vcol-tolw">Toleranz <input type="range" id="vcol-tol" min="0.6" max="1.8" step="0.1" value="1"><small id="vcol-tolv">100 %</small></label><button class="btn" id="vcol-more" data-ic="plus">Weitere Bodenfarbe</button><button class="btn pri" id="vcol-ok" data-ic="scan">Feld erkennen</button><button class="btn ghost" id="vcol-x">Abbrechen</button></div></div>
+   <div class="vbar" id="vcal" hidden><span id="vcal-t"></span><div class="row"><button class="btn" id="vcal-undo" hidden>Letzten Punkt weg</button><button class="btn pri" id="vcal-done">Fertig</button><button class="btn ghost" id="vcal-x">Abbrechen</button></div></div>
+   <div class="vpick" id="vptpick" hidden><div><p>Welcher Punkt ist das?</p><svg id="vptsvg" aria-hidden="true"></svg></div><div class="vplist" id="vplist"></div></div>
+   <div class="frames vctl">
+    <button class="btn icon pri" id="vp-play" data-ic="play" aria-label="Abspielen (Leertaste)" title="Abspielen (Leertaste)"></button>
+    <button class="btn icon" id="vp-back" data-ic="prev" aria-label="Ein Bild zurück (Komma)" title="Ein Bild zurück (,)"></button>
+    <button class="btn icon" id="vp-fwd" data-ic="next" aria-label="Ein Bild vor (Punkt)" title="Ein Bild vor (.)"></button>
+    <span class="vtime" id="vp-time">0:00,0</span>
+    <label class="vsp"><span class="sr">Geschwindigkeit</span><select id="vp-rate"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="1.5">1,5×</option><option value="2">2×</option></select></label>
+    <button class="btn" id="vp-loop" aria-pressed="false" title="Ausgewählte Szene in Schleife">Schleife</button>
+    <button class="btn" id="vp-scene" data-ic="plus" title="Neue Szene am Abspielkopf">Szene</button>
+    <span class="vzoom" role="group" aria-label="Zeitleiste zoomen"><button class="btn icon" id="vp-zo" aria-label="Zeitleiste verkleinern" title="Zeitleiste verkleinern (Strg + Mausrad)">−</button><button class="btn icon" id="vp-zi" aria-label="Zeitleiste vergrößern" title="Zeitleiste vergrößern, um genauer zu timen (Strg + Mausrad)">+</button></span>
+   </div>
+   <div class="vtl" id="vtl">
+    <div class="vtli" id="vtli">
+     <div class="vthumbs" id="vthumbs" aria-hidden="true"></div>
+     <div class="vgaps" id="vgaps"></div>
+     <div class="vlanes" id="vlanes" role="list" aria-label="Szenen auf der Zeitleiste"></div>
+     <div class="vtimes" id="vtimes" aria-label="Zeitpunkte der Pfeile in der gewählten Szene"></div>
+     <div class="vhead" id="vhead" aria-hidden="true"></div>
+    </div>
+    <input type="range" id="vseek" class="vseek" min="0" max="1" step="0.01" value="0" aria-label="Abspielposition">
+   </div>
+  </div>
+  <aside class="side" id="side-video" aria-label="Video">
+   <div class="shx"><span>Seitenleiste</span><button class="btn icon ghost" data-ic="x" data-sheet-x aria-label="Seitenleiste schließen"></button></div>
+   <details class="sb" data-sec="feld" open><summary><h3>Feld</h3></summary><div class="sbb">
+    <svg id="vboard" class="vbd" viewBox="-8 -8 166 156" role="img" aria-label="Taktiktafel zum Video"><g id="vcourt"></g><g id="vfov"></g><g id="vlayer"></g></svg>
+    <div class="seg" role="group" aria-label="Spielfeld im Video"><button data-vcourt="half">Halbfeld</button><button data-vcourt="full">Ganzes Feld</button></div>
+    <div class="row"><button class="btn pri" id="v-detect" data-ic="scan" title="Jede Szene prüfen (ohne Szenen: das ganze Video), auch bei Schwenk, Zoom und Schnitten">Feld erkennen</button><button class="btn" id="v-manual">Von Hand</button><button class="btn" id="v-adjust">Anpassen</button></div>
+    <div class="vpal"><button class="btn" id="v-pip" data-ic="pip" title="Mit der Pipette Boden- und Linienfarbe im Video antippen. Hilft bei unruhigen Böden, vielen Linien anderer Sportarten und wechselndem Licht.">Farben wählen</button><span class="vsws" id="v-sws" role="img" hidden></span><button class="btn icon ghost" id="v-palx" data-ic="x" aria-label="Gewählte Farben entfernen" title="Gewählte Farben entfernen" hidden></button></div>
+    <label class="chk"><input type="checkbox" id="v-wide"> Weitwinkel (Handy 0,5×, Actioncam)</label>
+    <div class="row"><button class="btn ghost" id="v-detect1" title="Nur das Bild am Abspielkopf prüfen; es gilt dann für das ganze Video">Nur dieses Bild</button><button class="btn ghost" id="v-track" title="Das ganze Video analysieren, auch außerhalb der Szenen">Ganzes Video</button><button class="btn ghost" id="v-side" hidden>Anderer Korb</button></div>
+    <p class="info" id="v-calinfo">Erkenne das Feld, damit die Zeichnungen auf dem Boden liegen.</p>
+    <p class="vbgst" id="v-bgst" role="status" hidden></p>
+   </div></details>
+   <details class="sb" id="vscene" data-sec="szene" open hidden><summary><h3>Szene</h3></summary><div class="sbb">
+    <div class="two">
+     <label>Beginn<input id="vs-t0" inputmode="decimal" autocomplete="off"></label>
+     <label>Ende<input id="vs-t1" inputmode="decimal" autocomplete="off"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="vs-fz"> Hier anhalten (Standbild)</label>
+    <label id="vs-fzl">Dauer des Standbilds <small id="vs-fzv">3 s</small><input type="range" id="vs-fzd" min="1" max="10" step="1" value="3"></label>
+    <label>Aufzeichnen je Schritt <small id="vs-rvv">0,6 s</small><input type="range" id="vs-rv" min="0" max="2000" step="100" value="600"></label>
+    <label>Drehen <small>um die Mitte der Szene</small><input type="range" id="vs-rot" min="-180" max="180" step="5" value="0"></label>
+    <div class="row"><button class="btn ghost danger" id="vs-del" data-ic="trash">Szene löschen</button></div>
+   </div></details>
+   <details class="sb" data-sec="darstellung" open><summary><h3>Darstellung</h3></summary><div class="sbb">
+    <div class="seg" role="group" aria-label="Strichstärke auf dem Boden"><button data-vw="S">S · 12 cm</button><button data-vw="M">M · 20 cm</button><button data-vw="L">L · 32 cm</button></div>
+   </div></details>
+   <details class="sb" data-sec="spielzug" open><summary><h3>Spielzug und Tafel</h3></summary><div class="sbb">
+    <label>Aus der Bibliothek<select id="vl-item"></select></label>
+    <div class="two"><label>Schritt<select id="vl-step"></select></label><label class="chk"><input type="checkbox" id="vl-tok" checked> Mit Figuren</label></div>
+    <button class="btn" id="vl-ins" data-ic="plus">Am Abspielkopf einfügen</button>
+    <button class="btn" id="vl-board">Ins Taktikboard übernehmen</button>
+   </div></details>
+   <details class="sb" id="vexp" data-sec="export" open><summary><h3>Speichern</h3></summary><div class="sbb">
+    <div class="row"><button class="btn" id="vx-png" data-ic="image">Standbild (PNG)</button><button class="btn" id="vx-vid" data-ic="film">Video mit Pfeilen</button></div>
+    <p class="info" id="vx-info" hidden></p>
+   </div></details>
+   <details class="sb" data-sec="video" open><summary><h3>Video</h3></summary><div class="sbb">
+    <label>Titel<input id="v-title" autocomplete="off"></label>
+    <p class="info" id="v-meta"></p>
+    <div class="row"><button class="btn" id="v-close">Anderes Video</button><button class="btn ghost danger" id="v-del" data-ic="trash">Löschen</button></div>
+   </div></details>
+  </aside>
+ </div>
+</section>
+</main>
+
+<dialog id="dlg" aria-label="Details"></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<div id="safe-probe" aria-hidden="true"></div>
+<dialog id="iodlg" aria-labelledby="io-h">
+ <div class="mh"><div><h2 id="io-h">Speicher</h2><p class="info" id="io-where"></p></div><button class="btn icon ghost" id="io-x" data-ic="x" aria-label="Schließen"></button></div>
+ <div class="mb">
+  <div id="io-stat"><dl class="iostat"><div><dt>Belegt</dt><dd id="io-used">–</dd></div><div><dt>Inhalt</dt><dd id="io-count"></dd></div><div><dt>Letzter Export</dt><dd id="io-last"></dd></div></dl>
+   <p class="info">„Exportieren“ legt alles in eine Datei: Spielzüge, Übungen, Actions, Trainingspläne und Video-Zeichnungen, ohne die Videodateien. Mit „Importieren“ holst du die Datei auf ein anderes Gerät.</p></div>
+  <div id="io-prev" hidden><p class="iosum" id="io-sum"></p><p class="info" id="io-what"></p><p class="info" id="io-skip" hidden></p><p class="info">„Übernehmen“: Neue Einträge kommen dazu. Ist ein Eintrag schon da, gewinnt der neuere Stand.</p></div>
+  <p class="ioerr" id="io-msg" role="alert" hidden></p>
+ </div>
+ <div class="mf" id="io-fs"><span></span><div class="row"><button class="btn" id="io-imp" data-ic="upload">Importieren</button><button class="btn pri" id="io-exp" data-ic="download">Exportieren</button></div></div>
+ <div class="mf" id="io-fp" hidden><button class="btn ghost" id="io-cancel">Abbrechen</button><div class="row"><button class="btn" id="io-copy">Alles als Kopie hinzufügen</button><button class="btn pri" id="io-ok">Übernehmen</button></div></div>
+</dialog>
+<input type="file" id="imp-file" accept=".json,application/json" hidden>
+<dialog id="savedlg" aria-labelledby="save-h">
+ <div class="mh"><div><h2 id="save-h">In der Bibliothek speichern</h2><p class="info" id="ed-info">Neuer Entwurf</p></div><button class="btn icon ghost" id="save-x" data-ic="x" aria-label="Schließen"></button></div>
+ <div class="mb sv">
+  <label>Titel<input id="f-title" placeholder="z. B. Horns – Pick &amp; Roll" autocomplete="off"></label>
+  <div class="two">
+   <label>Typ<select id="f-kind"><option value="play">Spielzug</option><option value="drill">Übung</option><option value="action">Action</option></select></label>
+   <label>Kategorie<select id="f-cat"></select></label>
+  </div>
+  <details id="save-more"><summary>Weitere Angaben <small>Alter, Spieler:innen, Minuten, Beschreibung, Coaching-Punkte</small></summary><div class="svm">
+   <div class="three">
+    <label>Ab<select id="f-level"></select></label>
+    <label>Spieler:innen<input id="f-players" autocomplete="off"></label>
+    <label>Minuten<input id="f-min" type="number" min="1" max="120" inputmode="numeric"></label>
+   </div>
+   <label>Beschreibung<textarea id="f-desc" rows="3"></textarea></label>
+   <label>Coaching-Punkte <small>eine Zeile pro Punkt</small><textarea id="f-points" rows="4"></textarea></label>
+  </div></details>
+ </div>
+ <div class="mf"><button class="btn ghost" id="f-new" data-ic="plus">Neue Tafel</button><div class="row"><button class="btn" id="f-copy" hidden>Als Kopie</button><button class="btn pri" id="f-save">In Bibliothek speichern</button></div></div>
+</dialog>
+
+<div id="live" class="live" hidden role="dialog" aria-modal="true" aria-labelledby="l-title">
+ <div class="lh"><div><p id="l-plan"></p><h2 id="l-title"></h2><p class="lnote" id="l-note"></p></div><button class="btn" id="l-close">Beenden</button></div>
+ <div class="lg">
+  <div>
+   <div class="clock" id="l-time" aria-live="off">0:00</div>
+   <div class="lbar"><i id="l-prog"></i></div>
+   <p class="lnext" id="l-next"></p>
+   <div class="row"><button class="btn" id="l-prev">Zurück</button><button class="btn pri" id="l-toggle">Start</button><button class="btn" id="l-skip">Weiter</button></div>
+  </div>
+  <div class="ldiag" id="l-diag"><div class="lsv"><svg id="l-svg" class="dg"></svg></div><div class="row"><button class="btn" id="l-dplay">Ablauf abspielen</button></div><ul class="cps" id="l-pts"></ul></div>
+ </div>
+ <div class="lsteps" id="l-steps"></div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="upd" role="status" hidden><span>Neue Version bereit</span><button class="btn pri" id="upd-go">Neu laden</button><button class="btn icon ghost" id="upd-x" data-ic="x" aria-label="Später"></button></div>
+<dialog id="instdlg" aria-labelledby="inst-h">
+ <div class="mh"><div><h2 id="inst-h">Courtplan installieren</h2><p class="info">auf iPhone und iPad, in Safari</p></div><button class="btn icon ghost" data-close-inst data-ic="x" aria-label="Schließen"></button></div>
+ <div class="mb"><ol class="isteps">
+  <li><span class="iico"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 14.5V3.5M8 7.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 10H5.5v10.5h13V10h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span>Tippe in Safari auf <b>Teilen</b> – auf dem iPhone unten, auf dem iPad oben.</span></li>
+  <li><span class="iico"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8.5v7M8.5 12h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span><span>Wähle <b>Zum Home-Bildschirm</b> und dann <b>Hinzufügen</b>.</span></li>
+  <li><span class="iico logo"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M2 16h28M16 2v28M6.5 6c5 5 5 15 0 20M25.5 6c-5 5-5 15 0 20" fill="none" stroke="var(--card)" stroke-width="1.8"/></svg></span><span>Courtplan startet dann vom Home-Bildschirm, im eigenen Fenster und auch ohne Internet.</span></li>
+ </ol></div>
+ <div class="mf"><span></span><button class="btn pri" data-close-inst>Verstanden</button></div>
+</dialog>
+<div id="hudfb" role="toolbar" aria-label="Fokus-Modus"></div>
+<div id="tmore" class="tmore" role="menu" aria-label="Weitere Werkzeuge" hidden></div>
+<aside id="hud" class="hudp" role="dialog" aria-modal="false" aria-labelledby="hud-h" hidden></aside>
+<p id="hud-live" class="sr" aria-live="polite"></p>

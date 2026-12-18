@@ -1,0 +1,74 @@
+// ---------- library
+const LF={q:'',kind:'all',cat:'',level:'',mine:false};
+// the category filter offers what goes with the type; a category of another type is dropped
+function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='all'?[...base,...ACATS]:base;
+ if(!L.includes(LF.cat))LF.cat='';el.innerHTML='<option value="">Alle Kategorien</option>'+L.map(c=>`<option>${esc(c)}</option>`).join('');el.value=LF.cat}
+const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${diagramSVG(it.diagram,0,true)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${num(it.minutes)} Min${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':'Eigene'}</span></span></button>`;
+function renderLib(){
+ const q=LF.q.trim().toLowerCase(),li=LEVELS.indexOf(LF.level);
+ const own=[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),all=[...own,...SAMPLES];
+ const list=all.filter(it=>(LF.kind==='all'||it.kind===LF.kind)&&(!LF.cat||it.cat===LF.cat)&&(!LF.mine||!it.sample)&&(li<0||LEVELS.indexOf(it.level)<=li)
+  &&(!q||[it.title,it.desc,it.cat,...ptsArr(it.points)].join(' ').toLowerCase().includes(q)));
+ $('#lib-sub').textContent=`${list.length} von ${all.length} Einträgen · ${own.length} eigene`;
+ $('#lib-grid').innerHTML=list.length?list.map(cardHTML).join(''):`<div class="nores"><p>${own.length||!LF.mine?'Keine Treffer für diese Filter.':'Noch keine eigenen Einträge. Zeichne auf der Taktiktafel und speichere dort.'}</p><button class="btn" id="lf-reset">Filter zurücksetzen</button></div>`;
+}
+function dupItem(it){const cp={...clone(it),id:uid(),title:(it.title||'')+' (Kopie)',points:ptsArr(it.points),updated:Date.now()};delete cp.sample;put('items',cp);return cp}
+function delItem(it){
+ drop('items',it.id);if(B.editId===it.id){B.editId=null;renderBoardInfo()}
+ if(view==='bibliothek')renderLib();
+ toast(`„${it.title}“ gelöscht`,{label:'Rückgängig',fn:()=>{put('items',it);if(view==='bibliothek')renderLib()}});
+}
+
+// ---------- dialog
+const dlg=$('#dlg');let mStop=null;
+function stopM(){if(mStop){mStop();mStop=null;const b=$('#m-play');if(b)b.innerHTML=ic('play')+'Abspielen'}}
+function showDlg(){if(!dlg.open)dlg.showModal()}
+dlg.addEventListener('close',stopM);
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+function openItem(id){
+ const it=findItem(id);if(!it)return;stopM();
+ const own=!it.sample,dg=normDiagram(it.diagram);
+ const n=dg.frames.length,c=dg.court,pts=ptsArr(it.points),plans=sortedPlans();let fi=0;
+ dlg.setAttribute('aria-label',it.title||'Details');
+ dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}${it.sample?' · Beispiel':''}</p><h2>${esc(it.title||'Ohne Titel')}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div>
+ <div class="mb"><div class="mg"><div><div class="mstage"><svg id="m-svg" class="dg" viewBox="${vb(c)}"></svg></div>
+  <div class="mctl"><button class="btn icon" id="m-prev" aria-label="Vorheriger Schritt">${ic('prev')}</button><span id="m-fi"></span><button class="btn icon" id="m-next" aria-label="Nächster Schritt">${ic('next')}</button><button class="btn pri" id="m-play"${n<2?' disabled':''}>${ic('play')}Abspielen</button></div></div>
+ <div class="minfo"><dl class="facts"><div><dt>Dauer</dt><dd>${num(it.minutes)} Min</dd></div><div><dt>Spieler:innen</dt><dd>${esc(it.players||'–')}</dd></div><div><dt>Ab</dt><dd>${esc(it.level||'–')}</dd></div></dl>
+  ${it.desc?`<p>${esc(it.desc)}</p>`:''}${pts.length?`<h3>Coaching-Punkte</h3><ul class="cps">${pts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></div></div>
+ <div class="mf"><div class="addto">${plans.length?`<select id="m-plan" aria-label="Trainingsplan wählen">${plans.map(p=>`<option value="${esc(p.id)}"${p.id===curPlan?' selected':''}>${esc(fmtDate(p.date))} · ${esc(p.title||'Ohne Titel')}</option>`).join('')}</select><button class="btn" id="m-add" data-ic="plus">Zum Plan</button>`:`<button class="btn" id="m-newplan" data-ic="plus">Neuen Trainingsplan damit anlegen</button>`}</div>
+  <div class="row">${own?`<button class="btn" id="m-share">${ic('share')}Als Datei teilen</button>`:''}<button class="btn" id="m-dup">Duplizieren</button>${own?'<button class="btn ghost danger" id="m-del">Löschen</button>':''}<button class="btn pri" id="m-board">${own?'Auf der Tafel bearbeiten':'Auf der Tafel öffnen'}</button></div></div>`;
+ icons(dlg);
+ const sv=$('#m-svg'),court=courtMarkup(c);
+ const draw=(i,pos,alpha)=>{fi=i;sv.innerHTML=court+layerMarkup(dg.frames[i]||{tokens:[],lines:[]},{pos,alpha});$('#m-fi').textContent=`Schritt ${i+1} von ${n}`;$('#m-prev').disabled=i<1;$('#m-next').disabled=i>=n-1};
+ draw(0);
+ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-close'))dlg.close();
+  else if(b.id==='m-prev'){stopM();draw(Math.max(0,fi-1))}
+  else if(b.id==='m-next'){stopM();draw(Math.min(n-1,fi+1))}
+  else if(b.id==='m-play'){if(mStop){stopM();return}b.innerHTML=ic('pause')+'Stopp';mStop=animate(dg,fi,draw,()=>{mStop=null;b.innerHTML=ic('play')+'Abspielen'})}
+  else if(b.id==='m-board'){dlg.close();loadToBoard(it)}
+  else if(b.id==='m-add'){const p=planById($('#m-plan').value);if(p){addToPlan(p,it);curPlan=p.id;ls.set('courtplan.curPlan',curPlan);toast(`Zu „${p.title||'Plan'}“ hinzugefügt`,{label:'Zum Plan',fn:()=>{dlg.close();location.hash='training'}})}}
+  else if(b.id==='m-newplan'){dlg.close();newPlan([blockFrom(it)])}
+  else if(b.id==='m-dup'){const cp=dupItem(it);if(view==='bibliothek')renderLib();openItem(cp.id);toast('Kopie angelegt – jetzt bearbeitbar')}
+  else if(b.id==='m-del'){dlg.close();delItem(it)}
+  else if(b.id==='m-share')expSave(expData({items:[it.id]}),it.title||'Eintrag');
+ };
+ showDlg();
+}
+function openPicker(){
+ const p=planById(curPlan);if(!p)return;stopM();
+ dlg.setAttribute('aria-label','Übung hinzufügen');
+ dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(p.title||'Trainingsplan')}</p><h2>Übung hinzufügen</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><input type="search" id="pk-q" placeholder="Suchen: Titel oder Kategorie" aria-label="Übungen durchsuchen"><ul class="pick" id="pk-list"></ul></div>`;
+ const all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),...SAMPLES];
+ const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(it=>!q||(it.title+' '+it.cat+' '+(KIND[it.kind]||'')).toLowerCase().includes(q)).map(it=>`<li><span class="pth">${diagramSVG(it.diagram,0,true)}</span><span class="pi"><b>${esc(it.title)}</b><small>${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)} · ${num(it.minutes)} Min${it.sample?'':' · eigene'}</small></span><button class="btn" data-add="${esc(it.id)}">Hinzufügen</button></li>`).join('')||'<li>Keine Treffer.</li>'};
+ list();$('#pk-q').addEventListener('input',list);
+ dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){dlg.close();return}
+  if(b.dataset.add){const it=findItem(b.dataset.add),pl=planById(curPlan);if(it&&pl){addToPlan(pl,it);b.textContent='Hinzugefügt';setTimeout(()=>{b.textContent='Noch einmal'},1200)}}};
+ showDlg();$('#pk-q').focus();
+}
+function showCopyFallback(text){
+ stopM();dlg.setAttribute('aria-label','Plan als Text');
+ dlg.innerHTML=`<div class="mh"><div><p class="kick">Kopieren war nicht möglich</p><h2>Plan als Text</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><p>Text markieren und kopieren:</p><textarea id="cp-t" rows="14" readonly></textarea></div>`;
+ $('#cp-t').value=text;dlg.onclick=e=>{const b=e.target.closest('button');if(b&&b.hasAttribute('data-close'))dlg.close()};
+ showDlg();$('#cp-t').select();
+}

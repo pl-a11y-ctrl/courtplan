@@ -1,0 +1,220 @@
+// ---------- live mode
+const LV={p:null,i:0,run:false,t0:0,acc:0,beeped:false,iv:0,ac:null,stop:null,wl:null};
+const liveEl=()=>LV.acc+(LV.run?Date.now()-LV.t0:0);
+function startLive(){
+ const p=planById(curPlan);if(!p||!blocksOf(p).length)return;
+ Object.assign(LV,{p:p.id,i:0,run:false,acc:0,beeped:false});
+ $('#live').hidden=false;document.body.classList.add('noscroll');renderLive();clearInterval(LV.iv);LV.iv=setInterval(tickLive,250);$('#l-toggle').focus();
+}
+function closeLive(){clearInterval(LV.iv);if(LV.stop){LV.stop();LV.stop=null}LV.run=false;$('#live').hidden=true;document.body.classList.remove('noscroll');try{LV.wl&&LV.wl.release()}catch(e){}LV.wl=null;const b=$('#p-live');if(b)b.focus()}
+function tickLive(){
+ const p=planById(LV.p);if(!p){closeLive();return}const b=blocksOf(p)[LV.i];if(!b)return;
+ const tot=num(b.minutes)*60000,rem=tot-liveEl(),secs=rem>=0?Math.ceil(rem/1000):Math.floor(-rem/1000);
+ $('#l-time').textContent=(rem<0?'+':'')+Math.floor(secs/60)+':'+pad(secs%60);
+ $('#live').classList.toggle('over',rem<0);
+ $('#l-prog').style.width=Math.min(100,liveEl()/tot*100).toFixed(1)+'%';
+ if(rem<=0&&LV.run&&!LV.beeped){LV.beeped=true;beep()}
+}
+function renderLive(){
+ const p=planById(LV.p);if(!p){closeLive();return}const bl=blocksOf(p),b=bl[LV.i],nx=bl[LV.i+1],it=b.itemId?findItem(b.itemId):null;
+ const st0=toMin(p.start)+bl.slice(0,LV.i).reduce((a,x)=>a+num(x.minutes),0);
+ $('#l-plan').textContent=`${p.title||'Training'} · Block ${LV.i+1} von ${bl.length} · geplant ab ${hm(st0)} Uhr`;
+ $('#l-title').textContent=b.title||'Block';$('#l-note').textContent=b.note||'';
+ $('#l-next').textContent=nx?`Danach: ${nx.title} · ${num(nx.minutes)} Min`:'Letzter Block';
+ $('#l-toggle').innerHTML=ic(LV.run?'pause':'play')+(LV.run?'Pause':'Start');
+ $('#l-prev').disabled=LV.i<1;$('#l-skip').textContent=nx?'Weiter':'Fertig';
+ if(LV.stop){LV.stop();LV.stop=null}
+ const box=$('#l-diag');box.hidden=!it;
+ if(it){const dg=normDiagram(it.diagram),c=dg.court,sv=$('#l-svg');
+  sv.setAttribute('viewBox',vb(c));sv.innerHTML=courtMarkup(c)+layerMarkup(dg.frames[0]);
+  $('#l-dplay').hidden=dg.frames.length<2;$('#l-dplay').textContent='Ablauf abspielen';
+  $('#l-pts').innerHTML=ptsArr(it.points).map(x=>`<li>${esc(x)}</li>`).join('')}
+ $('#l-steps').innerHTML=bl.map((x,i)=>`<i class="${i<LV.i?'done':i===LV.i?'cur':''}" style="flex:${Math.max(1,num(x.minutes))}" title="${esc(x.title)}"></i>`).join('');
+ tickLive();
+}
+function liveGo(d){const p=planById(LV.p);if(!p)return;const n=blocksOf(p).length,i=LV.i+d;if(i<0)return;if(i>=n){closeLive();toast('Training beendet – gute Arbeit!');return}LV.i=i;LV.acc=0;LV.t0=Date.now();LV.beeped=false;renderLive()}
+function liveToggle(){
+ if(LV.run){LV.acc+=Date.now()-LV.t0;LV.run=false}
+ else{LV.t0=Date.now();LV.run=true;try{LV.ac=LV.ac||new (window.AudioContext||window.webkitAudioContext)();LV.ac.resume&&LV.ac.resume()}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{LV.wl=w},()=>{})}catch(e){}}
+ renderLive();
+}
+function beep(){try{const ac=LV.ac;if(!ac)return;const t=ac.currentTime;[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.25);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.3)})}catch(e){}}
+$('#l-toggle').addEventListener('click',liveToggle);
+$('#l-skip').addEventListener('click',()=>liveGo(1));
+$('#l-prev').addEventListener('click',()=>liveGo(-1));
+$('#l-close').addEventListener('click',closeLive);
+$('#l-dplay').addEventListener('click',()=>{
+ const p=planById(LV.p),b=p&&blocksOf(p)[LV.i],it=b&&b.itemId&&findItem(b.itemId);if(!it)return;
+ if(LV.stop){LV.stop();LV.stop=null;$('#l-dplay').textContent='Ablauf abspielen';return}
+ const dg=normDiagram(it.diagram),c=dg.court,sv=$('#l-svg'),court=courtMarkup(c);$('#l-dplay').textContent='Stopp';
+ LV.stop=animate(dg,0,(i,pos,alpha)=>{sv.innerHTML=court+layerMarkup(dg.frames[i],{pos,alpha})},()=>{LV.stop=null;$('#l-dplay').textContent='Noch einmal'});
+});
+
+// ---------- wiring
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(b){setTool(b.dataset.tool);if(b.dataset.tool!=='sel'){selId=null;drawLayer();renderSel()}}});
+$$('[data-court]').forEach(b=>b.addEventListener('click',()=>setCourt(b.dataset.court)));
+$('#b-undo').addEventListener('click',doUndo);$('#b-redo').addEventListener('click',doRedo);
+$('#b-clear').addEventListener('click',()=>{if(!fr().lines.length){toast('In diesem Schritt gibt es keine Linien');return}mutate(()=>{fr().lines=[];selId=null});toast('Linien gelöscht',{label:'Rückgängig',fn:doUndo})});
+$('#fstrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-add'){stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,nextFrame(fr()));B.cur++;selId=null});const a=$('#f-add');a&&a.scrollIntoView({block:'nearest',inline:'nearest'});return}if(b.dataset.fi!=null)gotoFrame(+b.dataset.fi)});
+$('#f-prev').addEventListener('click',()=>gotoFrame(B.cur-1));$('#f-next').addEventListener('click',()=>gotoFrame(B.cur+1));
+$('#f-play').addEventListener('click',playBoard);
+$('#f-del').addEventListener('click',()=>{if(B.frames.length<2)return;stopAnim();mutate(()=>{B.frames.splice(B.cur,1);B.cur=Math.max(0,B.cur-1);selId=null});toast('Schritt gelöscht',{label:'Rückgängig',fn:doUndo})});
+$('#savedlg').addEventListener('input',e=>{const k=FMAP[e.target.id];if(k){B.meta[k]=k==='minutes'?num(e.target.value,10):e.target.value;if(k==='kind'){fillCats();if(!catsFor(B.meta.kind).includes(B.meta.cat))B.meta.cat=catsFor(B.meta.kind)[0];$('#f-cat').value=B.meta.cat}saveDraft()}});
+$('#f-save').addEventListener('click',()=>{if(saveItem(false))closeSave(true)});$('#f-copy').addEventListener('click',()=>{if(saveItem(true))closeSave(true)});$('#f-new').addEventListener('click',()=>{closeSave(true);newBoard()});
+$('#b-save').addEventListener('click',openSave);$('#save-x').addEventListener('click',()=>closeSave(true));
+$('#savedlg').addEventListener('cancel',e=>{e.preventDefault();closeSave(true)});$('#savedlg').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSave(true)});
+$('#pre-o').insertAdjacentHTML('beforeend',Object.keys(OFF).map(k=>`<option>${k}</option>`).join(''));
+$('#pre-d').insertAdjacentHTML('beforeend',Object.keys(DEF).map(k=>`<option>${k}</option>`).join(''));
+$('#pre-o').addEventListener('change',e=>{applyOff(e.target.value);e.target.value=''});
+$('#pre-d').addEventListener('change',e=>{applyDef(e.target.value);e.target.value=''});
+fillCats();
+$('#f-level').innerHTML=LEVELS.map(c=>`<option>${c}</option>`).join('');
+{const sb=$('#selbody');let before=null;
+ sb.addEventListener('focusin',e=>{if(e.target.id==='s-label')before=snap()});
+ sb.addEventListener('input',e=>{if(e.target.id==='s-label'){const t=fr().tokens.find(x=>x.id===selId);if(t){t.n=e.target.value.slice(0,3);drawLayer()}}});
+ sb.addEventListener('change',e=>{
+  if(e.target.id==='s-label'){if(before)pushUndo(before);before=snap();renderFrames();saveDraft()}
+  const l=fr().lines.find(x=>x.id===selId),t=fr().tokens.find(x=>x.id===selId),v=e.target.value;
+  if(e.target.id==='s-kind'&&l&&LKN[v])setKind(l,v);
+  if(e.target.id==='s-order'&&l)mutate(()=>{l.order=Math.max(1,Math.round(num(v,1)))});
+  if(e.target.id==='s-col'&&l)mutate(()=>{l.c=v});
+  if(e.target.id==='s-ball'&&t)setBall(t,e.target.checked)});
+ sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=fr().lines.find(x=>x.id===selId);
+  if(b.id==='s-del')removeSel();else if(!l)return;else if(b.id==='s-rev')reverseLine(l);else if(b.id==='s-straight')setCurve(l,false);else if(b.id==='s-curve')setCurve(l,true)});}
+$('#legbody').innerHTML=legendHTML();
+// library
+fillLibCats();
+$('#lf-level').insertAdjacentHTML('beforeend',LEVELS.map(c=>`<option value="${c}">Geeignet für ${c}</option>`).join(''));
+$('#lf-q').addEventListener('input',e=>{LF.q=e.target.value;renderLib()});
+$('#lf-cat').addEventListener('change',e=>{LF.cat=e.target.value;renderLib()});
+$('#lf-level').addEventListener('change',e=>{LF.level=e.target.value;renderLib()});
+$('#lf-mine').addEventListener('change',e=>{LF.mine=e.target.checked;renderLib()});
+$('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;LF.kind=b.dataset.k;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillLibCats();renderLib()});
+$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
+$('#lib-new').addEventListener('click',()=>{location.hash='tafel';newBoard()});
+$('#lib-exp').addEventListener('click',expAll);$('#lib-imp').addEventListener('click',impPick);
+// training
+const PF={'p-title':'title','p-date':'date','p-start':'start','p-target':'target','p-team':'team','p-focus':'focus','p-notes':'notes'};
+$('#tr').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.plan){curPlan=b.dataset.plan;ls.set('courtplan.curPlan',curPlan);renderPlanList();renderEditor();return}
+ const A={'p-share':sharePlan,'p-new':()=>newPlan(),'p-new2':()=>newPlan(),'p-tpl':fromTemplate,'p-tpl2':fromTemplate,'p-addlib':openPicker,'p-copytxt':copyPlan,'p-dup':dupPlan,'p-del':delPlan,'p-live':startLive};
+ if(A[b.id]){A[b.id]();return}
+ if(b.dataset.quick!=null){addBlock(QUICK[+b.dataset.quick]);return}
+ if(b.dataset.view){openItem(b.dataset.view);return}
+ const li=b.closest('.blk');if(li&&b.dataset.act)blockAct(li.dataset.b,b.dataset.act);
+});
+$('#tr').addEventListener('input',e=>{
+ const p=planById(curPlan);if(!p)return;const t=e.target,li=t.closest('.blk');
+ if(li&&t.dataset.f){const b=blocksOf(p).find(x=>x.id===li.dataset.b);if(!b)return;b[t.dataset.f]=t.dataset.f==='minutes'?Math.max(0,Math.min(240,Math.round(num(t.value)))):t.value}
+ else{const f=PF[t.id];if(!f)return;p[f]=f==='target'?num(t.value,90):t.value;if(f==='start')patchTimes()}
+ touchPlan(p);renderSum();patchTimes();renderPlanList();
+});
+$('#tr').addEventListener('focusout',()=>{setTimeout(()=>{const ed=$('#p-ed');if(edDirty&&ed&&!ed.contains(document.activeElement)){edDirty=false;renderEditor()}},0)});
+// keyboard
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
+ if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
+ if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
+ if(!$('#live').hidden){if(e.key==='Escape')closeLive();else if(e.key===' '&&!/BUTTON/.test(e.target.tagName)){e.preventDefault();liveToggle()}else if(e.key==='ArrowRight')liveGo(1);else if(e.key==='ArrowLeft')liveGo(-1);return}
+ // Ctrl/Cmd+S on the board: the save window (the video area saves in its own panel)
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'&&view==='tafel'&&!dlg.open){e.preventDefault();openSave();return}
+ if($('#savedlg').open)return;
+ if((view!=='tafel'&&view!=='video')||dlg.open)return;
+ if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
+ const k=e.key.toLowerCase();
+ if(k==='escape'&&sheetOpen()){e.preventDefault();sideSheet(false);return}
+ if(k==='f'&&e.shiftKey&&!(e.ctrlKey||e.metaKey||e.altKey)){hudFocus(!hudFocusOn());return}
+ if(view==='video'&&!(e.ctrlKey||e.metaKey||e.altKey)&&vKey(e,k))return;
+ if(k==='escape'&&hudFocusOn()){hudFocus(false);return}
+ if(view==='video'&&!VS.it)return;
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo();return}
+ if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();doRedo();return}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if((k==='delete'||k==='backspace')&&selId){e.preventDefault();removeSel();return}
+ if(k==='escape'){selId=null;setTool('sel');drawLayer();renderSel();return}
+ if(k==='arrowright'&&!/BUTTON/.test(e.target.tagName)&&view==='tafel'){gotoFrame(B.cur+1);return}
+ if(k==='arrowleft'&&!/BUTTON/.test(e.target.tagName)&&view==='tafel'){gotoFrame(B.cur-1);return}
+ const t=(view==='video'?VTOOLS:TOOLS).find(x=>Array.isArray(x)&&x[2]===k);if(t)setTool(t[0]);
+});
+
+// ---------- routing & boot
+function route(){
+ const h=location.hash.slice(1),prev=view;view=['tafel','bibliothek','training','video'].includes(h)?h:'tafel';
+ $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
+ $$('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+ if(view!=='tafel')stopAnim();
+ if(view==='video')vEnter();else vLeave();
+ if(view==='bibliothek')renderLib();else if(view==='training')renderTraining();else if(view==='video')vRender(true);else renderBoard(true);
+ if(prev!==view)window.scrollTo(0,0);
+ hudRoute();
+}
+// ---------- the installed app (never in Claude): service worker, the update message, the back button, files opened with the app
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+function swInit(){
+ if(inFrame||!('serviceWorker' in navigator))return;
+ if(!(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))return;
+ navigator.serviceWorker.register('sw.js').then(reg=>{
+  const watch=w=>{if(!w)return;const f=()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)updShow(w)};w.addEventListener('statechange',f);f()};
+  if(reg.waiting&&navigator.serviceWorker.controller)updShow(reg.waiting);
+  watch(reg.installing);reg.addEventListener('updatefound',()=>watch(reg.installing));
+  // look for a new version when the app comes back to the front, at most every half hour
+  let last=Date.now();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>18e5){last=Date.now();reg.update().catch(()=>{})}});
+ }).catch(()=>{});
+}
+// a new version is ready: a message with „Neu laden“; the app never reloads by itself in the middle of work
+let updW=null;
+function updShow(w){updW=w;$('#upd').hidden=false}
+async function updGo(){
+ const w=updW;if(!w)return;$('#upd-go').disabled=true;
+ // first keep everything: the board draft, a video's drawings, every write that has started
+ try{clearTimeout(dT);ls.set('courtplan.board',boardB());if(VX)vSaveNow()}catch(e){}
+ await devFlush();
+ let done=false;const go=()=>{if(!done){done=true;location.reload()}};
+ navigator.serviceWorker.addEventListener('controllerchange',go,{once:true});
+ w.postMessage('skip');setTimeout(go,4000);
+}
+$('#upd-go').addEventListener('click',updGo);
+$('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
+// the back button (Android, browser): opening a window, a sheet, a menu or the settings adds a history entry with the same
+// address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
+const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
+ {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
+ {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()}];
+let laySkip=0;
+function laySync(){
+ for(const d of LAYDEF){const o=d.open(),i=LAY.indexOf(d.k);
+  if(o&&i<0){LAY.push(d.k);history.pushState({...(history.state||{}),cpLayer:LAY.length},'')}
+  else if(!o&&i>=0){LAY.splice(i,1);setTimeout(()=>{const s=history.state;if(s&&s.cpLayer>LAY.length){laySkip++;history.back()}},0)}}
+}
+function layInit(){
+ if(inFrame)return;
+ // the layers step through history in place: the browser must not scroll back to a position it kept for the entry
+ if('scrollRestoration' in history)history.scrollRestoration='manual';
+ const mo=new MutationObserver(laySync);
+ for(const s of ['#dlg','#savedlg','#iodlg','#instdlg'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
+ for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
+ for(const s of ['#tmore','#hud','#live'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
+ addEventListener('popstate',e=>{
+  if(laySkip){laySkip--;return}
+  const d=(e.state&&e.state.cpLayer)||0;
+  while(LAY.length>d){const k=LAY.pop(),def=LAYDEF.find(x=>x.k===k);try{def.close()}catch(x){}}
+ });
+}
+// a .json file opened with the installed app (Chrome and Edge on computers) goes to the import preview
+function fileLaunch(){
+ if(!('launchQueue' in window))return;
+ launchQueue.setConsumer(async p=>{const h=p&&p.files&&p.files[0];if(!h)return;try{const f=await h.getFile();location.hash='bibliothek';impFile(f)}catch(e){}});
+}
+function start(data){
+ B=validBoard(data&&data.board)||validBoard(ls.get('courtplan.board',null))||boardFromItem(SAMPLES.find(s=>s.id==='s-horns'),false);
+ icons();setTool('sel',true);resetPlayBtn();
+ const go=()=>{addEventListener('hashchange',route);route()};
+ // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch()});return}
+ setStatus('connecting');go();
+ try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
+ connect();
+}
+{const H=window.claude&&window.claude.hot;if(H&&H.ready)H.ready(start);else start((H&&H.data)||{})}

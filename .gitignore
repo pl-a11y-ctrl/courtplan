@@ -1,0 +1,11 @@
+# built output (GitHub Pages builds it again), pictures, real footage, local tools
+dist/
+screenshots/
+tests/real/
+node_modules/
+.superpowers/
+*.log
+*.mp4
+*.mov
+*.webm
+*.zip
