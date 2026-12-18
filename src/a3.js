@@ -247,10 +247,14 @@ function ioOpen(mode,x){
 }
 ioDlg.addEventListener('click',e=>{if(e.target===ioDlg){ioDlg.close();return}const b=e.target.closest('button');if(!b)return;
  if(b.id==='io-x'||b.id==='io-cancel')ioDlg.close();
+ else if(b.id==='io-ds')$('#dsdlg').showModal();
  else if(b.id==='io-exp')expAll();
  else if(b.id==='io-imp')impPick();
  else if((b.id==='io-ok'||b.id==='io-copy')&&IO.data){const d=IO.data;IO.data=null;ioDlg.close();impApply(d,b.id==='io-copy'?'copy':'merge')}});
 ioDlg.addEventListener('close',()=>{IO.data=null});
+// the privacy notice: opened from the storage window, which stays open beneath it; one text for each build
+{const d=$('#dsdlg');d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#ds-x,[data-close-ds]'))d.close()});
+ $$('[data-only]',d).forEach(el=>{el.hidden=el.dataset.only!==APP_MODE})}
 $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';impFile(f)});
 {const s=$('#status');s.addEventListener('click',()=>ioOpen('status'));s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ioOpen('status')}})}
 // a file dropped on the library is imported; a JSON file dropped anywhere else that nobody takes is imported as well,

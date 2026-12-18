@@ -4,13 +4,22 @@
 # a7 view settings (HUD), a6 boots the app and comes last. APP_MODE tells the program which of the two it is.
 cd "$(dirname "$0")" || exit 1
 JS="src/a1.js src/a2.js src/a9.js src/a3.js src/a4.js src/a5.js src/v1.js src/v2.js src/v3.js src/v4.js src/v5.js src/a8.js src/a7.js src/a6.js"
+# the program: one script in the page. Its checksum goes into the app's Content-Security-Policy, so the browser runs
+# this script and nothing else (no other script, no inline handlers, no eval); nothing may be loaded from or sent to
+# another address, and there are no forms. The Claude build has none of its own: Claude sets one around the artifact.
+script(){ echo '{'; echo "const APP_MODE='$1';"; cat $JS; printf '}'; }
+csp(){
+ H=$(script app | openssl dgst -sha256 -binary | openssl base64 -A) && [ -n "$H" ] || return 1
+ echo "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'sha256-$H'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'\">"
+}
 page(){
  if [ "$1" = app ]; then
-  sed -e '/<!--FONTS-->/,/<!--\/FONTS-->/c\
+  META=$(csp) || { echo "build.sh: no checksum for the script (openssl missing?)" >&2; return 1; }
+  sed -e "s#<!--CSP-->#$META#" -e '/<!--FONTS-->/,/<!--\/FONTS-->/c\
 <link rel="stylesheet" href="fonts/fonts.css">' -e '/<!--APPHEAD-->/{r src/app/head-app.html' -e 'd;}' src/head.html
   sed 's#<!--CLAUDE-UI-->.*<!--/CLAUDE-UI-->##' src/body.html
- else sed '/<!--APPHEAD-->/d' src/head.html; cat src/body.html; fi
- echo '<script>{'; echo "const APP_MODE='$1';"; cat $JS; echo '}</script>'; echo '</body>'; echo '</html>'
+ else sed -e '/<!--APPHEAD-->/d' -e '/<!--CSP-->/d' src/head.html; cat src/body.html; fi
+ printf '<script>'; script "$1"; echo '</script>'; echo '</body>'; echo '</html>'
 }
 page claude > index.html || exit 1
 rm -rf dist && mkdir -p dist/fonts dist/icons && page app > dist/index.html && cp src/app/fonts/* dist/fonts/ || exit 1

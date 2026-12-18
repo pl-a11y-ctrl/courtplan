@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<!--CSP-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Courtplan Basketball-Coaching</title>
 <meta name="claude:search" content="Eine Basketball-Coaching-App auf Deutsch mit Taktiktafel, Bibliothek für Übungen und Spielzüge und Trainingsplaner mit Live-Timer. Trainer:innen zeichnen Spieler, Laufwege, Dribblings, Pässe und Blöcke in mehreren Schritten, spielen sie als Animation ab und stellen Trainingseinheiten zusammen. Schlichtes, professionelles Design mit Holzboden-Spielfeld; Werkzeugleiste, Seitenleiste und Ansicht lassen sich anpassen. Ähnlich wie Taktikboard-, Playbook- oder Coaching-Apps.">
@@ -409,11 +410,11 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 /* the close button of a window keeps its size (44 px on touch) */
 .mh>.btn{flex:none}
 /* windows as sheets: the head and the buttons stay, the middle scrolls */
-:root[data-lay=phone] dialog[open]:is(#dlg,#savedlg,#iodlg,#instdlg),:root[data-lay=phone-l] dialog[open]:is(#dlg,#savedlg,#iodlg,#instdlg){display:flex;flex-direction:column;overflow:hidden}
-:root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg)>:is(.mh,.mf),:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg)>:is(.mh,.mf){flex:none}
-:root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg)>.mb,:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg)>.mb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+:root[data-lay=phone] dialog[open]:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg),:root[data-lay=phone-l] dialog[open]:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg){display:flex;flex-direction:column;overflow:hidden}
+:root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg)>:is(.mh,.mf),:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg)>:is(.mh,.mf){flex:none}
+:root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg)>.mb,:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg)>.mb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 /* phones: windows are sheets from below, above the on-screen keyboard (a7.js sets --kb and --vvh from visualViewport) */
-:root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg),:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg){width:100vw;max-width:100vw;margin:auto 0 var(--kb,0px);border-radius:12px 12px 0 0;max-height:min(86dvh,calc(var(--vvh,100dvh) - 8px));border-width:1px 0 0;padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
+:root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg),:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg){width:100vw;max-width:100vw;margin:auto 0 var(--kb,0px);border-radius:12px 12px 0 0;max-height:min(86dvh,calc(var(--vvh,100dvh) - 8px));border-width:1px 0 0;padding-bottom:var(--safe-b);padding-left:var(--safe-l);padding-right:var(--safe-r)}
 :root[data-lay=phone] #b-save .bl,:root[data-lay=phone-l] #b-save .bl{display:none}
 :root[data-lay=phone] #b-save,:root[data-lay=phone-l] #b-save{width:var(--ctl);padding:0;justify-content:center}
 :root[data-lay=phone] .bhead .row>.btn{flex:none}
@@ -730,6 +731,10 @@ label.vpick{position:relative}
 #upd{color-scheme:dark;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--safe-b));z-index:81;background:#1f2328;color:#f1f1ef;border:1px solid rgb(255 255 255/.08);border-radius:8px;padding:6px 6px 6px 16px;display:flex;gap:8px;align-items:center;font-size:.875rem;box-shadow:0 8px 24px rgb(0 0 0/.25);max-width:calc(100vw - 24px - var(--safe-l) - var(--safe-r))}
 #upd[hidden]{display:none}#upd span{font-weight:600;white-space:nowrap}
 :root[data-tbar=fix] #upd{bottom:calc(var(--bar-h) + 27px)}:root[data-focus] #upd{bottom:calc(84px + var(--safe-b))}
+#dsdlg{width:min(560px,calc(100vw - 24px))}#dsdlg .mh h2{font-size:1.25rem;margin:0 0 4px}#dsdlg .mh .info{margin:0}#dsdlg .mf{align-items:center}
+#dsdlg[open]{display:flex;flex-direction:column;overflow:hidden}#dsdlg>:is(.mh,.mf){flex:none}#dsdlg>.mb{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
+.ds{display:grid;gap:14px;align-content:start}.ds h3{font-size:1rem;font-weight:600;margin:0 0 2px}.ds p{margin:0;max-width:62ch}.ds .nw{-webkit-hyphens:none;hyphens:none}
+#io-fs #io-ds{margin-inline-start:-14px}
 #instdlg{width:min(480px,calc(100vw - 24px))}#instdlg .mh h2{font-size:1.25rem;margin:0 0 4px}#instdlg .mh .info{margin:0}#instdlg .mf{align-items:center}
 .isteps{list-style:none;margin:0;padding:0;display:grid;gap:14px}.isteps li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}
 .isteps .iico{width:44px;height:44px;border-radius:10px;background:var(--pan);display:grid;place-items:center;color:var(--acc)}.isteps .iico.logo{background:#2f6b7d;color:#e2662c}
