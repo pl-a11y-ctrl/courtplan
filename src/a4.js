@@ -39,7 +39,7 @@ function openItem(id){
   <div class="row">${own?`<button class="btn" id="m-share">${ic('share')}Als Datei teilen</button>`:''}<button class="btn" id="m-dup">Duplizieren</button>${own?'<button class="btn ghost danger" id="m-del">Löschen</button>':''}<button class="btn pri" id="m-board">${own?'Auf der Tafel bearbeiten':'Auf der Tafel öffnen'}</button></div></div>`;
  icons(dlg);
  const sv=$('#m-svg'),court=courtMarkup(c);
- const draw=(i,pos,alpha)=>{fi=i;sv.innerHTML=court+layerMarkup(dg.frames[i]||{tokens:[],lines:[]},{pos,alpha});$('#m-fi').textContent=`Schritt ${i+1} von ${n}`;$('#m-prev').disabled=i<1;$('#m-next').disabled=i>=n-1};
+ const draw=(i,pos,alpha)=>{fi=i;sv.innerHTML=court+layerMarkup(dg.frames[i]||{tokens:[],lines:[]},{pos,alpha,court:c});$('#m-fi').textContent=`Schritt ${i+1} von ${n}`;$('#m-prev').disabled=i<1;$('#m-next').disabled=i>=n-1};
  draw(0);
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-close'))dlg.close();

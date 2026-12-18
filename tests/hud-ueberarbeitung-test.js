@@ -15,7 +15,7 @@ async function saveDlg(br){
  p.on('pageerror',e=>errs.push(e.message));
  await fresh(p,'#tafel');
  ok(await p.locator('#side-tafel [data-sec=speichern]').count()===0,'save: no save section in the side panel');
- ok(await secs(p)==='legend,aufstellung','save: side sections legend,aufstellung ('+await secs(p)+')');
+ ok(await secs(p)==='legend,aufstellung,hilfslinien','save: side sections legend,aufstellung,hilfslinien ('+await secs(p)+')');
  const b=p.locator('.bhead #b-save');
  ok(await b.count()===1&&await b.isVisible()&&(await b.textContent()).trim()==='Speichern','save: button "Speichern" above the court');
  if(await b.count()){
@@ -37,7 +37,7 @@ async function saveDlg(br){
  await p.goto(URL+'#tafel');
  await p.evaluate(()=>localStorage.setItem('courtplan.hud',JSON.stringify({v:1,side:{tafel:{order:['speichern','legend','aufstellung']}}})));
  await p.reload();await p.waitForTimeout(300);
- ok(await secs(p)==='legend,aufstellung','save: old setting with the save section loads ('+await secs(p)+')');
+ ok(await secs(p)==='legend,aufstellung,hilfslinien','save: old setting with the save section loads, the new guide section after Aufstellung ('+await secs(p)+')');
  // a draft with a title typed earlier shows it in the window
  await p.evaluate(()=>{const b=JSON.parse(localStorage.getItem('courtplan.board'));b.meta.title='Mein Entwurf';localStorage.setItem('courtplan.board',JSON.stringify(b))});
  await p.reload();await p.waitForTimeout(300);

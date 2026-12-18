@@ -162,6 +162,23 @@ const MOVERS=new Set(['move','dribble','screen']);
 const RUNS=new Set(['move','dribble']);
 const BALLK=new Set(['pass','handoff','shot']);
 const BASKETS={half:[[75,15.75]],full:[[15.75,75],[264.25,75]]};
+// imaginary lines for orientation, chosen for each step (frame.guides): dashed, under the figures, never in the way.
+// The fixed ones in half-court units, mirrored onto both halves of the full court; the ball–basket line follows each ball
+// and is dotted, so it never reads as the Korb-Korb-Linie when the ball is in the middle.
+const GUIDES=[['kk','Korb-Korb-Linie'],['fw','Freiwurflinie verlängert'],['zl','Zonenlinien verlängert'],['bk','Ball-Korb-Linie']];
+const GSEG={kk:[[[75,18],[75,140]]],fw:[[[0,58],[50.5,58]],[[99.5,58],[150,58]]],zl:[[[50.5,58],[50.5,140]],[[99.5,58],[99.5,140]]]};
+const guidesOf=f=>Array.isArray(f&&f.guides)?GUIDES.map(g=>g[0]).filter(id=>f.guides.includes(id)):[];
+function guideMarkup(c,f,pos){
+ const ids=guidesOf(f);if(!ids.length)return '';
+ const sides=c==='full'?[([x,y])=>[y,x],([x,y])=>[280-y,x]]:[p=>p],seg=(a,b)=>`M${R(a[0])} ${R(a[1])}L${R(b[0])} ${R(b[1])}`;let d='',db='';
+ for(const id of ids){
+  if(id!=='bk'){for(const m of sides)for(const [a,b] of GSEG[id])d+=seg(m(a),m(b));continue}
+  for(const t of Array.isArray(f.tokens)?f.tokens:[]){if(t.t!=='b')continue;
+   const p=pos&&pos[t.id]||[num(t.x),num(t.y)];let k=BASKETS[c][0];for(const x of BASKETS[c])if(dist(x,p)<dist(k,p))k=x;
+   const L=dist(p,k),rr=CM.rim[2];if(L>rr+.5)db+=seg(p,[k[0]+(p[0]-k[0])*rr/L,k[1]+(p[1]-k[1])*rr/L])}
+ }
+ return (d?`<path class="gl" d="${d}"/>`:'')+(db?`<path class="gl gb" d="${db}"/>`:'');
+}
 const ordOf=l=>Math.max(1,Math.min(99,Math.round(num(l.order,1))));
 const cleanPts=l=>(Array.isArray(l&&l.pts)?l.pts:[]).filter(p=>Array.isArray(p)).map(p=>[num(p[0]),num(p[1])]);
 const lastPt=a=>a[a.length-1];
@@ -237,6 +254,7 @@ function normFrame(f){
   if(best){l.to=best.id;l.pts[l.pts.length-1]=(lead||tokPos(best)).slice()}
  }
  const prev=[];for(const l of lines){if(legacy.has(l))l.order=autoOrder(prev,l);prev.push(l)}
+ if('guides' in f){const g=guidesOf(f);if(g.length)f.guides=g;else delete f.guides}
  f.tokens=toks;f.lines=lines;return f;
 }
 const NC=new WeakMap();
@@ -378,11 +396,11 @@ function layerMarkup(fr,o={}){
  const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{};
  const L=(Array.isArray(fr.lines)?fr.lines:[]).map(l=>lineMarkup(l,o.sel===l.id,T,al[l.id])).join('');
  const Tk=[...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0)).map(t=>{const p=o.pos&&o.pos[t.id];return tokenMarkup(p?{...t,x:p[0],y:p[1]}:t,o.sel===t.id)}).join('');
- return `<g>${L}</g><g>${Tk}</g>${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
+ return `${o.court?guideMarkup(o.court,fr,o.pos):''}<g>${L}</g><g>${Tk}</g>${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
 }
 function diagramSVG(dg,fi=0,small=false){
  const n=normDiagram(dg),f=n.frames[fi]||n.frames[0];
- return `<svg class="dg${small?' sm':''}" viewBox="${vb(n.court)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${courtMarkup(n.court)}${layerMarkup(f)}</svg>`;
+ return `<svg class="dg${small?' sm':''}" viewBox="${vb(n.court)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${courtMarkup(n.court)}${layerMarkup(f,{court:n.court})}</svg>`;
 }
 // example points of each kind of line, in a 34×14 box: the legend and the tool icons draw the same lines
 const LEX={move:[[3,9.5],[17,5],[31,6.5]],dribble:[[3,7],[31,7]],pass:[[3,7],[31,7]],screen:[[3,7],[27,7]],handoff:[[3,7],[31,7]],shot:[[3,7],[33,7]],free:[[3,9],[12,4],[21,9],[31,5]]};
@@ -469,7 +487,7 @@ function simulate(f){
  return {T:TT,groups,hold,at(tt){const m={};for(const x of toks)m[x.id]=x.t==='b'?ballAt(x.id,tt):at(x.id,tt);return m}};
 }
 function nextFrame(f){
- const sim=simulate(f),E=sim.at(sim.T),nf={tokens:clone(f.tokens),lines:[]};
+ const sim=simulate(f),E=sim.at(sim.T),nf={tokens:clone(f.tokens),lines:[]},g=guidesOf(f);if(g.length)nf.guides=g;
  for(const t of nf.tokens){const e=E[t.id];if(e){t.x=R(e[0]);t.y=R(e[1])}if(t.t==='b')t.holder=sim.hold[t.id]??null}
  return nf;
 }
