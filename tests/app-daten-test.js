@@ -257,7 +257,8 @@ async function single(br){
  await go(p,'bibliothek');await p.click('#lib-grid .card[data-open="it2"]');await p.waitForTimeout(300);
  let f=await dl(p,()=>p.click('#m-share')).catch(e=>({name:'',text:'null'}));let d=JSON.parse(f.text);
  ok(f.name==='Eintrag 2.courtplan.json'&&d&&d.items.map(x=>x.id).join()==='it2'&&!d.plans.length&&!d.videos.length,'single: „Als Datei teilen“ in the entry ('+f.name+')');
- await p.keyboard.press('Escape');await go(p,'training');
+ // (closing the entry takes its history entry back a moment later; wait, or that step undoes the switch to training)
+ await p.keyboard.press('Escape');await p.waitForTimeout(300);await go(p,'training');
  f=await dl(p,()=>p.click('#p-share')).catch(e=>({name:'',text:'null'}));d=JSON.parse(f.text);
  ok(f.name==='Plan Eins.courtplan.json'&&d&&d.plans.map(x=>x.id).join()==='pl1'&&d.items.map(x=>x.id).join()==='it1','single: a plan takes its own exercises along, not the samples ('+f.name+' '+(d&&d.items.map(x=>x.id))+')');
  await go(p,'video');
