@@ -383,7 +383,7 @@ function lineShapes(l,T,s=1,frac=1,rad=TRAD){
 const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in'};
 // a defender: a crescent whose back looks at the basket, with a small disc for the number in its hollow.
 // rot: degrees; 0 is the back up, as in the half court below the basket.
-const CRES='M-7 0Q0 -11.2 7 0Q0 -6 -7 0Z';
+const CRES='M-8 3.2Q0 -11.6 8 3.2Q0 -6.8 -8 3.2Z';
 function tokenMarkup(t,sel,rot=0){
  const ty=typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o';
  const a=`class="tk ${ty}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
@@ -391,7 +391,7 @@ function tokenMarkup(t,sel,rot=0){
  if(ty==='k')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.6" class="ring"/>':''}<path d="M0-3.2L2.7 2.4H-2.7Z" class="cn"/><path d="M-1.2-.4H1.2" class="cs"/><rect x="-3.4" y="2.2" width="6.8" height="1" rx=".3" class="cn"/></g></g>`;
  const lab=String(t.n??'').slice(0,3);
  if(ty==='d'){const fs=lab.length>2?2.7:lab.length>1?3.4:4;
-  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="7.6" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="cr" d="${CRES}"/></g><circle r="3.2" class="bd"/><text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g></g>`}
+  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="cr" d="${CRES}"/></g><circle r="3.2" class="bd"/><text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g></g>`}
  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="6.3" class="ring"/>':''}<circle r="4.3" class="bd"/><text y="${lab.length>1?1.35:1.7}" font-size="${lab.length>1?3.7:4.8}">${esc(lab)}</text></g></g>`;
 }
 // small numbers for the order of actions (only where the order is not all the same)
