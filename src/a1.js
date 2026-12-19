@@ -201,7 +201,8 @@ function lineGeom(l,T,rad=TRAD){
  let d=rawPath(l,pts);const full=plen(d);if(full<.5)return null;
  if(l.k==='free')return {d,L:full,ft:null,tt:null};
  const ft=T&&l.from!=null?T.get(l.from)||null:null,tt=T&&l.to!=null?T.get(l.to)||null:null;
- let a=ft&&atTok(pts[0],ft)?rad(ft)+GAP:0,b=tt?rad(tt)+GAP:l.k==='shot'?2.6:0;
+ // a hand-off that ends on the receiver's run (not at her) goes all the way to that spot on the run
+ let a=ft&&atTok(pts[0],ft)?rad(ft)+GAP:0,b=tt&&(l.k!=='handoff'||atTok(lastPt(pts),tt))?rad(tt)+GAP:l.k==='shot'?2.6:0;
  const room=full-4;if(a+b>room){const k=Math.max(0,room)/(a+b);a*=k;b*=k}
  if(a>.01)d=trimStart(d,a);if(b>.01)d=trimEnd(d,b);
  return {d,L:plen(d),ft,tt};
@@ -220,6 +221,9 @@ function leadPair(a,b){
 // order of a new action: after earlier actions of the same players, after a screen it uses
 function autoOrder(prev,l,chain){
  let o=1;const A=new Set([l.from,l.to].filter(x=>x!=null)),lp=cleanPts(l);
+ // a hand-off placed on the receiver's run (not at its start) happens during that run: it takes the run's number
+ if(l.k==='handoff'&&l.to!=null&&lp.length>1){const e=lastPt(lp);
+  for(const m of prev)if(m!==l&&m.k==='move'&&m.from===l.to&&dist(e,cleanPts(m)[0]||e)>.6&&along(rawPath(m),e).dd<.6)return ordOf(m)}
  for(const m of prev){
   if(m===l||!ACT.has(m.k))continue;const mo=ordOf(m);
   if(chain&&m.id===chain){o=Math.max(o,mo+1);continue}
@@ -234,6 +238,7 @@ function normFrame(f){
  f=f&&typeof f==='object'?f:{};
  const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null)
   .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)}));
+ for(const t of toks)if(t.z!=='f'&&t.z!=='b')delete t.z;
  const T=new Map(toks.map(t=>[t.id,t]));
  const nearP=(p,r,ex)=>{let best=null,bd=r;for(const t of toks)if(PEOPLE(t)&&t.id!==ex){const dd=dist(tokPos(t),p);if(dd<=bd){bd=dd;best=t}}return best};
  for(const b of toks)if(b.t==='b'){
@@ -242,6 +247,7 @@ function normFrame(f){
  }
  const lines=(Array.isArray(f.lines)?f.lines:[]).filter(l=>l&&typeof l==='object')
   .map(l=>({...l,id:String(l.id??'l'+uid()),k:LKN[l.k]?l.k:'move',pts:cleanPts(l)})).filter(l=>l.pts.length>1);
+ for(const l of lines)if(l.z!=='f'&&l.z!=='b')delete l.z;
  const legacy=new Set(lines.filter(l=>!('order' in l)));
  for(const l of lines){
   if(!legacy.has(l)){l.order=ordOf(l);if(l.from!=null&&!PEOPLE(T.get(l.from)))delete l.from;if(l.to!=null&&!PEOPLE(T.get(l.to)))delete l.to;continue}
@@ -406,12 +412,18 @@ const ORDER={k:0,c:1,d:2,o:3,b:4};
 // the back of a defender's crescent looks at the nearest basket (without a court it points up)
 function defRot(c,p){const K=BASKETS[c];if(!K)return 0;let k=K[0];for(const x of K)if(dist(x,p)<dist(k,p))k=x;
  const a=Math.atan2(k[1]-p[1],k[0]-p[0])*180/Math.PI+90;return a>180?a-360:a}
+// the layer of a figure or a line: 'b' (back) or 'f' (front). Without a choice, lines are in the back and figures in the
+// front: lines run under the figures. Drawn from bottom to top: figures in the back, lines in the back, figures in the
+// front, lines in the front (zRank 0 to 3). Only a choice that differs from the usual one is kept in the data (z).
+const layerOf=(o,line)=>o&&(o.z==='f'||o.z==='b')?o.z:line?'b':'f';
+const zRank=(o,line)=>(layerOf(o,line)==='f'?2:0)+(line?1:0);
 function layerMarkup(fr,o={}){
- const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{};
- const L=(Array.isArray(fr.lines)?fr.lines:[]).map(l=>lineMarkup(l,o.sel===l.id,T,al[l.id])).join('');
- const Tk=[...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0)).map(t=>{const p=o.pos&&o.pos[t.id],u=p?{...t,x:p[0],y:p[1]}:t;
-  return tokenMarkup(u,o.sel===t.id,t.t==='d'&&o.court?defRot(o.court,[num(u.x),num(u.y)]):0)}).join('');
- return `${o.court?guideMarkup(o.court,fr,o.pos):''}<g>${L}</g><g>${Tk}</g>${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
+ const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{},g=[[],[],[],[]];
+ for(const l of Array.isArray(fr.lines)?fr.lines:[])g[zRank(l,true)].push(lineMarkup(l,o.sel===l.id,T,al[l.id]));
+ for(const t of [...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0))){const p=o.pos&&o.pos[t.id];const u=p?{...t,x:p[0],y:p[1]}:t;g[zRank(t,false)].push(tokenMarkup(u,o.sel===t.id,t.t==='d'&&o.court?defRot(o.court,[num(u.x),num(u.y)]):0))}
+ const [fb,lb,ff,lf]=g.map(a=>a.join(''));
+ // the usual picture is two groups: the lines, then the figures; a group is added only where something was moved there
+ return `${o.court?guideMarkup(o.court,fr,o.pos):''}${fb?`<g>${fb}</g>`:''}<g>${lb}</g><g>${ff}</g>${lf?`<g>${lf}</g>`:''}${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
 }
 function diagramSVG(dg,fi=0,small=false){
  const n=normDiagram(dg),f=n.frames[fi]||n.frames[0];
@@ -458,19 +470,23 @@ function simulate(f){
    const s0=Math.max(t0,lastEnd(p.id)),dt=Math.max(800,Math.min(1300,650+6*w.L)),q=cur[p.id];
    trk[p.id].segs.push({t0:s0,t1:s0+dt,w,d,k:l.k,o0:[q[0]-d[0][0],q[1]-d[0][1]],e:lastPt(d).slice()});
    cur[p.id]=lastPt(d).slice();end=Math.max(end,s0+dt)}
-  // hand-off: the receiver comes to the giver
+  // a pass or hand-off that ends on a team mate's run (Laufweg) of this group is caught there: when she gets to that
+  // point (or, if the ball cannot be there so early, a little further on her run), and from then on the ball moves with her
+  const catchOn=(rs,e)=>{let best=null;for(const r of rs)for(const s of trk[r.id].segs){if(s.k!=='move'||s.t0<t0||!s.d)continue;
+   const a=along(s.d,e);if(a.dd<=CATCH&&(!best||a.dd<best.dd))best={r,dd:a.dd,tc:s.t0+unease(Math.min(1,a.s/s.w.L))*(s.t1-s.t0)}}return best};
+  // a hand-off at a team mate herself, or with no one meant, may be caught on a run; one to the receiver herself is not
+  const hoCatch=(l,g,r)=>{const e=lastPt(rawPath(l));if(r&&atTok(e,r))return null;
+   return catchOn(r?[r]:toks.filter(t=>PEOPLE(t)&&t!==g&&t.t===(g?g.t:'o')),e)};
+  // hand-off: the receiver comes to the giver, unless it is placed on her run
   for(const l of G){if(l.k!=='handoff')continue;const g=T.get(l.from),r=T.get(l.to);if(!PEOPLE(g)||!PEOPLE(r)||g===r)continue;
+   if(hoCatch(l,g,r))continue;
    const gp=cur[g.id],rp=cur[r.id],L=dist(gp,rp);if(L<BESIDE+.3)continue;
    const e=[gp[0]+(rp[0]-gp[0])/L*BESIDE,gp[1]+(rp[1]-gp[1])/L*BESIDE],s0=Math.max(t0,lastEnd(r.id)),dt=Math.max(700,Math.min(1200,500+6*(L-BESIDE)));
    trk[r.id].segs.push({t0:s0,t1:s0+dt,a:rp.slice(),b:e,e});cur[r.id]=e;end=Math.max(end,s0+dt)}
   // the ball: passes, hand-offs, shots; a lead pass arrives together with the receiver. Where it can be told who is
   // meant, the ball changes hands: a pass that ends near a team mate (where she stands after her own run) goes to her,
   // a pass that starts at the player with the ball is hers, a loose ball lying by the passer is taken along, and
-  // passes of one group that build on each other are taken in the order that works.
-  // A pass that ends on a team mate's run (Laufweg) of this group is caught there: when she gets to that point (or, if
-  // the ball cannot be there so early, a little further on her run), and from then on the ball moves with her.
-  const catchOn=(rs,e)=>{let best=null;for(const r of rs)for(const s of trk[r.id].segs){if(s.k!=='move'||s.t0<t0||!s.d)continue;
-   const a=along(s.d,e);if(a.dd<=CATCH&&(!best||a.dd<best.dd))best={r,dd:a.dd,tc:s.t0+unease(Math.min(1,a.s/s.w.L))*(s.t1-s.t0)}}return best};
+  // passes of one group that build on each other are taken in the order that works. Caught on a run: see catchOn.
   let todo=G.filter(l=>BALLK.has(l.k));
   for(let round=0;round<4&&todo.length;round++){const left=[];
   for(const l of todo){
@@ -480,13 +496,15 @@ function simulate(f){
     if(!b){const hb=balls.find(x=>hold[x.id]&&dist(cur[hold[x.id]],d[0])<6);if(hb){b=hb;g=T.get(hold[hb.id])}}}
    if(!b){left.push(l);continue}
    let r=l.k!=='shot'&&l.to!=null?T.get(l.to):null;if(!(PEOPLE(r)&&r!==g))r=null;
-   const ca=l.k==='pass'?catchOn(r?[r]:toks.filter(t=>PEOPLE(t)&&t!==g&&t.t===(g?g.t:'o')),lastPt(d)):null;if(ca)r=ca.r;
+   const ca=l.k==='pass'?catchOn(r?[r]:toks.filter(t=>PEOPLE(t)&&t!==g&&t.t===(g?g.t:'o')),lastPt(d)):l.k==='handoff'?hoCatch(l,g,r):null;if(ca)r=ca.r;
    if(!r&&l.k!=='shot'){const e=lastPt(d),team=g?g.t:'o';let bd=12;
     for(const t of toks){if(!PEOPLE(t)||t===g||t.t!==team)continue;const dd=dist(cur[t.id],e);if(dd<bd){bd=dd;r=t}}}
    const rec=r,hand=q=>[q[0]+BOFF[0],q[1]+BOFF[1]];
    const fd=l.k==='pass'?500:l.k==='shot'?700:350,ph=BT[b.id];
    let s0=t0;
-   if(ca)s0=Math.max(t0,ca.tc-fd);
+   if(ca){s0=Math.max(t0,ca.tc-fd);
+    // a hand-off leaves the giver only once she is where it starts (say, at the end of her dribble)
+    if(l.k==='handoff'&&g)for(const s of trk[g.id].segs)if(s.t1>t0&&dist(s.e,d[0])<1)s0=Math.max(s0,s.t1)}
    else if(rec&&(l.k==='handoff'||trk[rec.id].segs.some(s=>s.t1>t0)))s0=Math.max(t0,lastEnd(rec.id)-(l.k==='handoff'?0:fd));
    s0=Math.max(s0,ph[ph.length-1].t0);
    const a=ballAt(b.id,s0),e=lastPt(d),t1=s0+fd;

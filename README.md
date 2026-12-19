@@ -42,6 +42,8 @@ node tests/geraete-test.js
 - `hilfslinien-test.js`: Hilfslinien pro Schritt (Korb-Korb-Linie, Freiwurflinie und Zonenlinien verlängert, Ball-Korb-Linie) – auf der Tafel, in den Schrittbildern und gespeicherten Spielzügen, im Halb- und Ganzfeld
 - `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
+- `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
+- `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
 - `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
