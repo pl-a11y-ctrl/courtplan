@@ -501,6 +501,13 @@ function simulate(f){
   // meant, the ball changes hands: a pass that ends near a team mate (where she stands after her own run) goes to her,
   // a pass that starts at the player with the ball is hers, a loose ball lying by the passer is taken along, and
   // passes of one group that build on each other are taken in the order that works. Caught on a run: see catchOn.
+  // a loose ball on an attacker's run (Laufweg): she gets control of it as she comes by, and from there it moves with her
+  for(const b of balls){if(hold[b.id])continue;const bp=cur[b.id];let best=null;
+   for(const p of toks){if(p.t!=='o')continue;for(const s of trk[p.id].segs){if(s.k!=='move'||s.t0<t0||!s.d)continue;
+    const a=along(s.d,bp);if(a.dd<=CATCH&&(!best||a.dd<best.dd))best={p,dd:a.dd,tc:s.t0+unease(Math.min(1,a.s/s.w.L))*(s.t1-s.t0)}}}
+   if(!best)continue;const ph=BT[b.id],s0=Math.max(t0,ph[ph.length-1].t0,best.tc-150),t1=Math.max(best.tc,s0+60),h=q=>[q[0]+BOFF[0],q[1]+BOFF[1]],tg=h(at(best.p.id,t1));
+   ph.push({t0:s0,t1,fly:1,w:walker([bp,[bp[0]+.01,bp[1]]]),o0:[0,0],o1:[tg[0]-bp[0]-.01,tg[1]-bp[1]]});ph.push({t0:t1,h:best.p.id,off:BOFF.slice()});
+   hold[b.id]=best.p.id;cur[b.id]=h(cur[best.p.id]);end=Math.max(end,t1)}
   let todo=G.filter(l=>BALLK.has(l.k));
   for(let round=0;round<4&&todo.length;round++){const left=[];
   for(const l of todo){
