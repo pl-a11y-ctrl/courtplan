@@ -299,4 +299,4 @@ Randbedingungen, die bleiben: eine Datei für die Claude-Version, Content-Securi
 - **getdesign.md-MCP nicht verbunden.** Es wurden nur frei sichtbare Katalogseiten gelesen, keine Suche und kein Token-Export.
 - **Die Katalogeinträge beschreiben Marketing-Seiten**, keine Werkzeug-Oberflächen. Für Tafel, Timer und Video-Zeichnung gibt es dort keine Vorlage; diese Teile sind eigene Entscheidungen.
 - **Gelbe Flächen auf dem Holzfeld** (z. B. Markierungen im Video oder auf der Tafel) sind nicht geprüft; Parkett und Gelb liegen im Kontrast nah beieinander.
-- **Nicht gebaut und nicht getestet:** Nichts davon ist in der App umgesetzt, die Werte sind Vorschläge.
+- **Umgesetzt** sind Tokens, Akzent „Hallenband“ (neuer Standard unter „Ansicht anpassen“ → Akzent; wer „Orange“ gespeichert hat, behält es), Reiterkante, Werkzeug- und Schrittleiste, Abschnittstitel in Satzschrift, Zahlenschrift und Radius `blatt`. **Noch offen:** Bibliothek als Kartenraster mit Vorschau, Training als Zeitleiste, Video und Dialoge (Schritte 5 bis 7).

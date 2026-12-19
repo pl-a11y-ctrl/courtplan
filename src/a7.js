@@ -8,12 +8,12 @@ const HAREA={tafel:{name:'Taktiktafel',tools:TOOLS,bar:'#tools',side:'#side-tafe
 const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien']],
  video:[['feld','Feld'],['szene','Szene'],['darstellung','Darstellung'],['spielzug','Spielzug und Tafel'],['export','Speichern'],['video','Video']]};
 // id, name, light, dark, text on light, text on dark: each pair checked for 4.5:1 text and 3:1 against the surfaces
-const ACCENTS=[['orange','Orange','#c04a1a','#f0874f','#ffffff','#1a0b02'],['blau','Blau','#1f5fbf','#7fb0f5','#ffffff','#0b1526'],['petrol','Petrol','#11707a','#4fc3c9','#ffffff','#04191b'],
+const ACCENTS=[['hallenband','Hallenband','#f2c200','#f2c200','#14171a','#14171a','#7a5c00'],['orange','Orange','#c04a1a','#f0874f','#ffffff','#1a0b02'],['blau','Blau','#1f5fbf','#7fb0f5','#ffffff','#0b1526'],['petrol','Petrol','#11707a','#4fc3c9','#ffffff','#04191b'],
  ['gruen','Grün','#2b7a3d','#6fd18a','#ffffff','#08200f'],['violett','Violett','#6a45b8','#b59cf5','#ffffff','#170d2b'],['graphit','Graphit','#3d434a','#c9ced4','#ffffff','#14171a']];
 const FBAR=[['tool','Werkzeug'],['undo','Rückgängig und Wiederholen'],['step','Schritt vor und zurück'],['play','Abspielen']];
 const tIds=a=>HAREA[a].tools.map(t=>t==='|'?'|':t[0]);
 const tDef=(a,id)=>HAREA[a].tools.find(t=>Array.isArray(t)&&t[0]===id);
-function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',accent:'orange',density:'normal',font:100,contrast:false,
+function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',accent:'hallenband',density:'normal',font:100,contrast:false,
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
  side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
  board:{court:'wood',mine:[],numbers:'auto',tokenScale:1,hint:true},
@@ -60,7 +60,7 @@ function hudValid(r){
  const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},one=(v,l,df)=>l.includes(v)?v:df,bo=(v,df)=>typeof v==='boolean'?v:df,
   nu=(v,l,df)=>(typeof v==='number'||typeof v==='string')&&l.includes(Number(v))?Number(v):df;
  const h=d,t=o(r.tools),s=o(r.side),b=o(r.board),st=o(r.steps),vi=o(r.video),fo=o(r.focus),li=o(r.lib);
- h.theme=one(r.theme,['system','light','dark'],'system');h.accent=one(r.accent,ACCENTS.map(a=>a[0]),'orange');
+ h.theme=one(r.theme,['system','light','dark'],'system');h.accent=one(r.accent,ACCENTS.map(a=>a[0]),'hallenband');
  h.density=one(r.density,['compact','normal','large'],'normal');h.font=nu(r.font,[90,100,115,130],100);h.contrast=bo(r.contrast,false);
  h.tools.pos=one(t.pos,['left','right','bottom'],'left');h.tools.size=nu(t.size,[40,48,56],48);h.tools.labels=bo(t.labels,false);h.tools.keys=bo(t.keys,false);
  for(const a of ['tafel','video']){h.tools[a]=hudToolCfg(a,o(t[a]));h.side[a]=hudSecCfg(a,o(s[a]))}
@@ -88,7 +88,7 @@ const hudFocusOn=()=>'focus' in document.documentElement.dataset;
 function hudApply(o={}){
  const h=HUD,R=document.documentElement,ds=R.dataset,st=(k,v)=>R.style.setProperty(k,String(v)),flag=(k,on,val='')=>{if(on)ds[k]=val;else delete ds[k]};
  flag('theme',h.theme!=='system',h.theme);
- const A=ACCENTS.find(a=>a[0]===h.accent)||ACCENTS[0];st('--acc-l',A[2]);st('--acc-d',A[3]);st('--acct-l',A[4]);st('--acct-d',A[5]);
+ const A=ACCENTS.find(a=>a[0]===h.accent)||ACCENTS[0];st('--acc-l',A[2]);st('--acc-d',A[3]);st('--acct-l',A[4]);st('--acct-d',A[5]);st('--acc-ink',`light-dark(${A[6]||A[2]},${A[3]})`);
  flag('density',h.density!=='normal',h.density);st('--fsc',h.font/100);flag('contrast',h.contrast,'high');
  st('--tool',h.tools.size+'px');ds.tools=h.tools.pos;flag('labels',h.tools.labels);flag('keys',h.tools.keys);
  ds.side=h.side.pos;ds.sideAt='right';st('--side-w',h.side.width+'px');
