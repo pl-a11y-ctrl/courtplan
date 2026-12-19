@@ -17,6 +17,7 @@ function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'syste
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
  side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
  board:{court:'wood',mine:[],numbers:'auto',tokenScale:1,hint:true},
+ lib:{samples:true},
  steps:{strip:'thumbs',speed:1},
  video:{thumbs:true,bars:true,ctl:{rate:true,loop:true,scene:true,zoom:true},tl:'normal',hundredths:true},
  focus:{bar:FBAR.map(f=>f[0])},at:0}}
@@ -58,13 +59,14 @@ function hudValid(r){
  const d=hudDefault();if(!r||typeof r!=='object'||Array.isArray(r)||r.v!==1)return d;
  const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},one=(v,l,df)=>l.includes(v)?v:df,bo=(v,df)=>typeof v==='boolean'?v:df,
   nu=(v,l,df)=>(typeof v==='number'||typeof v==='string')&&l.includes(Number(v))?Number(v):df;
- const h=d,t=o(r.tools),s=o(r.side),b=o(r.board),st=o(r.steps),vi=o(r.video),fo=o(r.focus);
+ const h=d,t=o(r.tools),s=o(r.side),b=o(r.board),st=o(r.steps),vi=o(r.video),fo=o(r.focus),li=o(r.lib);
  h.theme=one(r.theme,['system','light','dark'],'system');h.accent=one(r.accent,ACCENTS.map(a=>a[0]),'orange');
  h.density=one(r.density,['compact','normal','large'],'normal');h.font=nu(r.font,[90,100,115,130],100);h.contrast=bo(r.contrast,false);
  h.tools.pos=one(t.pos,['left','right','bottom'],'left');h.tools.size=nu(t.size,[40,48,56],48);h.tools.labels=bo(t.labels,false);h.tools.keys=bo(t.keys,false);
  for(const a of ['tafel','video']){h.tools[a]=hudToolCfg(a,o(t[a]));h.side[a]=hudSecCfg(a,o(s[a]))}
  h.side.pos=one(s.pos,['left','right','hidden'],'right');h.side.width=nu(s.width,[280,330,400],330);
  h.board.mine=cdValidMine(b.mine);h.board.court=[...CD_IDS,...h.board.mine.map(m=>m.id)].includes(b.court)?b.court:'wood';h.board.numbers=one(b.numbers,['auto','always','never'],'auto');h.board.tokenScale=nu(b.tokenScale,[.9,1,1.2],1);h.board.hint=bo(b.hint,true);
+ h.lib.samples=bo(li.samples,true);
  h.steps.strip=one(st.strip,['thumbs','numbers','hidden'],'thumbs');h.steps.speed=nu(st.speed,[.75,1,1.5],1);
  h.video.thumbs=bo(vi.thumbs,true);h.video.bars=bo(vi.bars,true);h.video.tl=one(vi.tl,['compact','normal'],'normal');h.video.hundredths=bo(vi.hundredths,true);
  const c=o(vi.ctl);for(const k of ['rate','loop','scene','zoom'])h.video.ctl[k]=bo(c[k],true);
@@ -72,9 +74,9 @@ function hudValid(r){
  h.preset=one(r.preset,[...Object.keys(PRESETS),'eigen'],'standard');h.base=one(r.base,Object.keys(PRESETS),'standard');h.at=Math.max(0,num(r.at));
  return h;
 }
-// presets set layout and sizes; colour scheme, accent, court design and which sections are open stay as they are
-function hudPreset(k,from){const h=PRESETS[k][2](hudDefault());if(from){h.theme=from.theme;h.accent=from.accent;h.board.court=from.board.court;h.board.mine=clone(from.board.mine)}h.preset=h.base=k;return h}
-function hudKey(h){const c=clone(h);for(const k of ['at','preset','base','theme','accent'])delete c[k];delete c.board.court;delete c.board.mine;
+// presets set layout and sizes; colour scheme, accent, court design, the examples in the library and which sections are open stay as they are
+function hudPreset(k,from){const h=PRESETS[k][2](hudDefault());if(from){h.theme=from.theme;h.accent=from.accent;h.board.court=from.board.court;h.board.mine=clone(from.board.mine);h.lib=clone(from.lib)}h.preset=h.base=k;return h}
+function hudKey(h){const c=clone(h);for(const k of ['at','preset','base','theme','accent','lib'])delete c[k];delete c.board.court;delete c.board.mine;
  for(const a of ['tafel','video']){delete c.side[a].closed;c.side[a].hidden.sort();c.tools[a].hidden.sort()}return JSON.stringify(c)}
 function hudMatch(h){const k=hudKey(h);return Object.keys(PRESETS).find(p=>hudKey(hudPreset(p))===k)||null}
 let HUD=hudValid(ls.get(HUD_KEY,null));
@@ -111,7 +113,9 @@ function hudApply(o={}){
  ds.strip=h.steps.strip;
  flag('vthumbs',!h.video.thumbs,'off');flag('vbars',!h.video.bars,'off');flag('tl',h.video.tl==='compact','compact');flag('hundredths',h.video.hundredths);
  for(const k in h.video.ctl)flag('vctl'+k[0].toUpperCase()+k.slice(1),!h.video.ctl[k],'off');
- Object.assign(HUDV,{numbers:h.board.numbers,speed:h.steps.speed,hund:h.video.hundredths,lane:h.video.tl==='compact'?38:48});
+ const smp=HUDV.samples;
+ Object.assign(HUDV,{numbers:h.board.numbers,speed:h.steps.speed,hund:h.video.hundredths,lane:h.video.tl==='compact'?38:48,samples:h.lib.samples});
+ if(o.redraw&&smp!==HUDV.samples){if(view==='bibliothek')renderLib();vFillLib()}
  hudBar('tafel');hudBar('video');hudFit();hudSecs(!!o.closed);
  if(o.redraw){if(view==='tafel'&&!VX)drawLayer();else if(view==='video'&&VS.it){vRender(false);vHead()}}
  hudFB();
@@ -428,6 +432,10 @@ function hudPanel(){
   ${hR('tools.pos','Werkzeugleiste <small>– auf dem Handy immer unten</small>',[['left','Links'],['right','Rechts'],['bottom','Unten']])}
   ${hR('side.pos','Seitenleiste',[['right','Rechts'],['left','Links'],['hidden','Ausgeblendet']])}
   <p class="info">Ausgeblendet: Der Knopf mit dem Seiten-Symbol über dem Feld öffnet die Seitenleiste als schwebendes Panel.</p>
+ </section>
+ <section class="hpg" aria-labelledby="hg-lib"><h3 id="hg-lib">Bibliothek</h3>
+  ${hS('lib.samples','Beispiele anzeigen <small>– mitgelieferte Übungen, Spielzüge und Actions</small>')}
+  <p class="info">Ausgeblendet zeigen Bibliothek, Übungsauswahl und Video nur deine eigenen Einträge. Ein Plan, der ein Beispiel nutzt, öffnet es weiterhin.</p>
  </section>
  <details class="hmore" id="hud-more"${HMORE?' open':''}><summary>Weitere Einstellungen<small>Kontrast, Werkzeuge, Seitenleiste, Spielfeld, Schritte, Video, Fokus-Modus</small></summary>
  <section class="hpg" aria-labelledby="hg-read"><h3 id="hg-read">Lesbarkeit</h3>

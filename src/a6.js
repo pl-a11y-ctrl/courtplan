@@ -97,7 +97,7 @@ $('#lf-cat').addEventListener('change',e=>{LF.cat=e.target.value;renderLib()});
 $('#lf-level').addEventListener('change',e=>{LF.level=e.target.value;renderLib()});
 $('#lf-mine').addEventListener('change',e=>{LF.mine=e.target.checked;renderLib()});
 $('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;LF.kind=b.dataset.k;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillLibCats();renderLib()});
-$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
+$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-samples'){HUD.lib.samples=true;hudChanged();if(!$('#hud').hidden)hudPanel()}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
 $('#lib-new').addEventListener('click',()=>{location.hash='tafel';newBoard()});
 $('#lib-exp').addEventListener('click',expAll);$('#lib-imp').addEventListener('click',impPick);
 // training

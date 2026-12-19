@@ -77,7 +77,7 @@ const I={
  chev:'<path d="M6 9l6 6 6-6"/>'
 };
 // view settings from the HUD panel (a7.js) that drawing code reads: order numbers at the lines, animation speed
-const HUDV={numbers:'auto',speed:1,hund:true,lane:48};
+const HUDV={numbers:'auto',speed:1,hund:true,lane:48,samples:true};
 const showOrd=(many,isSel)=>HUDV.numbers==='always'?true:HUDV.numbers==='never'?false:(many||isSel);
 const ic=(n,s=22)=>`<svg class="ic" viewBox="0 0 24 24" width="${s}" height="${s}" aria-hidden="true">${I[n]||''}</svg>`;
 function icons(root=document){$$('[data-ic]:not([data-icd])',root).forEach(el=>{el.insertAdjacentHTML('afterbegin',ic(el.dataset.ic));el.dataset.icd='1'})}

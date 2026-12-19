@@ -1,16 +1,19 @@
 // ---------- library
 const LF={q:'',kind:'all',cat:'',level:'',mine:false};
+const libSamples=()=>HUDV.samples?SAMPLES:[];
 // the category filter offers what goes with the type; a category of another type is dropped
 function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='all'?[...base,...ACATS]:base;
  if(!L.includes(LF.cat))LF.cat='';el.innerHTML='<option value="">Alle Kategorien</option>'+L.map(c=>`<option>${esc(c)}</option>`).join('');el.value=LF.cat}
 const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${diagramSVG(it.diagram,0,true)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${num(it.minutes)} Min${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':'Eigene'}</span></span></button>`;
 function renderLib(){
  const q=LF.q.trim().toLowerCase(),li=LEVELS.indexOf(LF.level);
- const own=[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),all=[...own,...SAMPLES];
- const list=all.filter(it=>(LF.kind==='all'||it.kind===LF.kind)&&(!LF.cat||it.cat===LF.cat)&&(!LF.mine||!it.sample)&&(li<0||LEVELS.indexOf(it.level)<=li)
+ const own=[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),all=[...own,...libSamples()],smp=HUDV.samples;
+ $('#lf-mine').closest('label').hidden=!smp;
+ const list=all.filter(it=>(LF.kind==='all'||it.kind===LF.kind)&&(!LF.cat||it.cat===LF.cat)&&(!LF.mine||!it.sample||!smp)&&(li<0||LEVELS.indexOf(it.level)<=li)
   &&(!q||[it.title,it.desc,it.cat,...ptsArr(it.points)].join(' ').toLowerCase().includes(q)));
- $('#lib-sub').textContent=`${list.length} von ${all.length} Einträgen · ${own.length} eigene`;
- $('#lib-grid').innerHTML=list.length?list.map(cardHTML).join(''):`<div class="nores"><p>${own.length||!LF.mine?'Keine Treffer für diese Filter.':'Noch keine eigenen Einträge. Zeichne auf der Taktiktafel und speichere dort.'}</p><button class="btn" id="lf-reset">Filter zurücksetzen</button></div>`;
+ $('#lib-sub').textContent=smp?`${list.length} von ${all.length} Einträgen · ${own.length} eigene`:`${list.length} von ${own.length} ${own.length===1?'eigenen Eintrag':'eigenen Einträgen'} · Beispiele ausgeblendet`;
+ $('#lib-grid').innerHTML=list.length?list.map(cardHTML).join(''):!smp&&!own.length?'<div class="nores"><p>Noch keine eigenen Einträge. Zeichne auf der Taktiktafel und speichere dort. Die Beispiele sind ausgeblendet.</p><button class="btn" id="lf-samples">Beispiele anzeigen</button></div>'
+  :`<div class="nores"><p>${own.length||!LF.mine?'Keine Treffer für diese Filter.':'Noch keine eigenen Einträge. Zeichne auf der Taktiktafel und speichere dort.'}</p><button class="btn" id="lf-reset">Filter zurücksetzen</button></div>`;
 }
 function dupItem(it){const cp={...clone(it),id:uid(),title:(it.title||'')+' (Kopie)',points:ptsArr(it.points),updated:Date.now()};delete cp.sample;put('items',cp);return cp}
 function delItem(it){
@@ -59,8 +62,8 @@ function openPicker(){
  const p=planById(curPlan);if(!p)return;stopM();
  dlg.setAttribute('aria-label','Übung hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(p.title||'Trainingsplan')}</p><h2>Übung hinzufügen</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><input type="search" id="pk-q" placeholder="Suchen: Titel oder Kategorie" aria-label="Übungen durchsuchen"><ul class="pick" id="pk-list"></ul></div>`;
- const all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),...SAMPLES];
- const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(it=>!q||(it.title+' '+it.cat+' '+(KIND[it.kind]||'')).toLowerCase().includes(q)).map(it=>`<li><span class="pth">${diagramSVG(it.diagram,0,true)}</span><span class="pi"><b>${esc(it.title)}</b><small>${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)} · ${num(it.minutes)} Min${it.sample?'':' · eigene'}</small></span><button class="btn" data-add="${esc(it.id)}">Hinzufügen</button></li>`).join('')||'<li>Keine Treffer.</li>'};
+ const all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),...libSamples()];
+ const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(it=>!q||(it.title+' '+it.cat+' '+(KIND[it.kind]||'')).toLowerCase().includes(q)).map(it=>`<li><span class="pth">${diagramSVG(it.diagram,0,true)}</span><span class="pi"><b>${esc(it.title)}</b><small>${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)} · ${num(it.minutes)} Min${it.sample?'':' · eigene'}</small></span><button class="btn" data-add="${esc(it.id)}">Hinzufügen</button></li>`).join('')||`<li>${all.length?'Keine Treffer.':'Noch keine eigenen Einträge. Die Beispiele sind ausgeblendet („Ansicht anpassen“ → Bibliothek).'}</li>`};
  list();$('#pk-q').addEventListener('input',list);
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){dlg.close();return}
   if(b.dataset.add){const it=findItem(b.dataset.add),pl=planById(curPlan);if(it&&pl){addToPlan(pl,it);b.textContent='Hinzugefügt';setTimeout(()=>{b.textContent='Noch einmal'},1200)}}};

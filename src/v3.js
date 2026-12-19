@@ -830,7 +830,7 @@ function vOtherSide(){
 }
 
 // ---------- library: put a play into the video, and the video's scenes onto the board
-function vLibItems(){return [...S.items,...SAMPLES.filter(s=>!S.items.some(i=>i.id===s.id))].filter(i=>i&&i.diagram)}
+function vLibItems(){return [...S.items,...libSamples().filter(s=>!S.items.some(i=>i.id===s.id))].filter(i=>i&&i.diagram)}
 function vFillLib(){
  const sel=$('#vl-item'),cur=sel.value,L=vLibItems();
  sel.innerHTML='<option value="">Spielzug wählen…</option>'+L.map(i=>`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.title||'Ohne Titel')}${i.sample?' (Beispiel)':''}</option>`).join('');vFillSteps();
