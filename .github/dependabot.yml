@@ -1,0 +1,11 @@
+# Hält die Abhängigkeiten der Mac-App und die GitHub-Actions aktuell (Sicherheitsupdates kommen als Pull Request).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /mac
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

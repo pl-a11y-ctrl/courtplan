@@ -49,7 +49,7 @@ function renderSum(){
  let acc=0;
  const segs=bl.map((b,i)=>{const m=num(b.minutes),s=st0+acc;acc+=m;return `<i style="width:${(m/max*100).toFixed(2)}%" class="${i%2?'z':''}${acc>tg?' ov':''}" title="${hm(s)} ${esc(b.title)} · ${m} Min"></i>`}).join('');
  const rest=tot<tg?`<i class="rest" style="width:${((tg-tot)/max*100).toFixed(2)}%" title="Noch ${tg-tot} Min frei"></i>`:'';
- const cats={};bl.forEach(b=>{const c=b.cat||'Sonstiges';cats[c]=(cats[c]||0)+num(b.minutes)});
+ const cats=Object.create(null);bl.forEach(b=>{const c=b.cat||'Sonstiges';cats[c]=(cats[c]||0)+num(b.minutes)});
  const cmax=Math.max(1,...Object.values(cats)),diff=tot-tg;
  const crow=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,m])=>`<div class="crow"><span>${esc(c)}</span><span class="bar"><i style="width:${(m/cmax*100).toFixed(1)}%"></i></span><b>${m} Min</b></div>`).join('');
  el.innerHTML=`<div class="sumtop"><div class="big"><b>${tot}</b><span>von ${tg} Min geplant<br>${hm(st0)}–${hm(st0+tot)} Uhr · ${diff>0?`<em>${diff} Min zu lang</em>`:diff<0?`noch ${-diff} Min frei`:'passt genau'}</span></div><button class="btn go" id="p-live" data-ic="play"${bl.length?'':' disabled'}>Training starten</button></div>

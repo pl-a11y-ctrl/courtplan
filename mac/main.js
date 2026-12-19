@@ -4,7 +4,10 @@
 const {app,BrowserWindow,Menu,shell,session,nativeTheme}=require('electron');
 const path=require('path');
 
-const START=process.env.COURTPLAN_URL||'https://pl-a11y-ctrl.github.io/courtplan/';
+const SITE='https://pl-a11y-ctrl.github.io/courtplan/';
+// COURTPLAN_URL is for the checks (mac/test.js) and may only point to this computer; anything else falls back to the real address
+const local=u=>{try{const x=new URL(u);return x.protocol==='http:'&&/^(localhost|127\.0\.0\.1|\[::1\])$/.test(x.hostname)}catch(e){return false}};
+const START=process.env.COURTPLAN_URL&&local(process.env.COURTPLAN_URL)?process.env.COURTPLAN_URL:SITE;
 const HOME=new URL(START);
 // only Courtplan's own pages open in the window: same origin and below its folder
 const inApp=u=>{try{const x=new URL(u);return x.origin===HOME.origin&&x.pathname.startsWith(HOME.pathname)}catch(e){return false}};
@@ -18,7 +21,7 @@ let win=null;
 function open(){
  win=new BrowserWindow({width:1280,height:820,minWidth:360,minHeight:480,title:'Courtplan',show:false,
   backgroundColor:nativeTheme.shouldUseDarkColors?'#13161a':'#f6f6f4',
-  webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false}});
+  webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,nodeIntegrationInSubFrames:false,webviewTag:false,webSecurity:true,allowRunningInsecureContent:false,spellcheck:false}});
  win.once('ready-to-show',()=>win.show());
  // the window keeps its name (the page's title is longer)
  win.on('page-title-updated',e=>e.preventDefault());
@@ -47,6 +50,11 @@ function menu(){
 }
 
 app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus()}});
+// no <webview>, and no content (window, frame, redirect) of this app may load from another address
+app.on('web-contents-created',(e,wc)=>{
+ wc.on('will-attach-webview',ev=>ev.preventDefault());
+ wc.on('will-redirect',(ev,url)=>{if(!inApp(url)&&!/^file:/.test(url))ev.preventDefault()});
+});
 app.whenReady().then(()=>{
  const ok=(wc,perm,url)=>!DENY.has(perm)&&inApp(url||(wc&&wc.getURL())||'');
  session.defaultSession.setPermissionRequestHandler((wc,perm,cb,d)=>cb(ok(wc,perm,d&&d.requestingUrl)));

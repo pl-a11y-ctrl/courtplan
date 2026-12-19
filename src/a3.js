@@ -106,7 +106,7 @@ async function connect(){
 }
 // ---------- export and import: one JSON file with the own entries, plans and video drawings
 // (never the video files, never the samples of the app)
-const IOF=1,IO_MAX=20*1024*1024;
+const IOF=1,IO_MAX=20*1024*1024,IO_LIST=5000;// at most 5000 entries per list from one file
 const ioName=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,80)||'courtplan';
 function expData(sel){
  const pick=c=>{const w=sel?(sel[c]||[]):null;return S[c].filter(o=>o&&!o.sample&&(!w||w.includes(o.id))).map(o=>clone(o))};
@@ -143,7 +143,7 @@ function expAll(){return expSave(expData(),'courtplan-'+todayStr())}
 // reading a file: every list goes through checks like the app's own; unknown fields drop, broken entries are counted
 const ioObj=v=>!!v&&typeof v==='object'&&!Array.isArray(v);
 const ioStr=(v,n)=>typeof v==='string'?v.slice(0,n):typeof v==='number'&&Number.isFinite(v)?String(v):'';
-const ioId=v=>typeof v==='string'&&v.length>0&&v.length<=120?v:null;
+const ioId=v=>typeof v==='string'&&v.length>0&&v.length<=120&&!BADKEY.has(v)?v:null;
 const ioNum=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:d;
 const ioUpd=o=>ioNum(o.updated,0)||ioNum(o.updatedAt,0);
 // an entry: null = broken, false = a sample (dropped without a word)
@@ -180,7 +180,8 @@ function impParse(text){
  if(d.format>IOF)return {ok:false,msg:'Diese Datei stammt aus einer neueren Courtplan-Version. Bitte Courtplan aktualisieren und dann noch einmal importieren.',skipped:0};
  const fix={items:ioItem,plans:ioPlan,videos:ioVideo},data={items:[],plans:[],videos:[]};let skipped=0;
  for(const c of COLS){const L=d[c];if(L===undefined)continue;if(!Array.isArray(L)){skipped++;continue}
-  for(const o of L){const r=fix[c](o);if(r===false)continue;if(!r){skipped++;continue}
+  if(L.length>IO_LIST){skipped+=L.length-IO_LIST}
+  for(const o of L.slice(0,IO_LIST)){const r=fix[c](o);if(r===false)continue;if(!r){skipped++;continue}
    const i=data[c].findIndex(x=>x.id===r.id);if(i<0)data[c].push(r);else if(ioUpd(r)>ioUpd(data[c][i]))data[c][i]=r}}
  if(!COLS.some(c=>data[c].length))return {ok:false,msg:skipped?`Die Datei enthält keine lesbaren Einträge (${skipped} beschädigt).`:'Die Datei enthält keine Einträge.',skipped};
  return {ok:true,data,skipped};
@@ -195,12 +196,12 @@ function impPlan(data){
 // merge: new ones come in, for the same id the newer state wins; copy: everything as new entries.
 // The message offers „Rückgängig“, which puts back every touched entry as it was.
 function impApply(data,mode){
- const before={},touched=[],now=Date.now(),map={};
+ const before={},touched=[],now=Date.now(),map=new Map();
  for(const c of COLS)before[c]=new Map(S[c].map(o=>[o.id,clone(o)]));
  const ttl=(c,o)=>before[c].has(o.id)?(o.title||'')+' (Kopie)':o.title;
  if(mode==='copy'){
-  for(const o of data.items){const n=uid();map[o.id]=n;put('items',{...clone(o),id:n,title:ttl('items',o),updated:now});touched.push(['items',n])}
-  for(const p of data.plans){const n=uid();put('plans',{...clone(p),id:n,title:ttl('plans',p),updated:now,blocks:p.blocks.map(b=>({...b,id:uid(),itemId:b.itemId&&map[b.itemId]||b.itemId}))});touched.push(['plans',n])}
+  for(const o of data.items){const n=uid();map.set(o.id,n);put('items',{...clone(o),id:n,title:ttl('items',o),updated:now});touched.push(['items',n])}
+  for(const p of data.plans){const n=uid();put('plans',{...clone(p),id:n,title:ttl('plans',p),updated:now,blocks:p.blocks.map(b=>({...b,id:uid(),itemId:b.itemId&&map.get(b.itemId)||b.itemId}))});touched.push(['plans',n])}
   for(const v of data.videos){const n='v'+uid();put('videos',{...clone(v),id:n,title:ttl('videos',v),updatedAt:now});touched.push(['videos',n])}
  }else for(const c of COLS)for(const o of data[c]){const ex=before[c].get(o.id);if(!ex||ioUpd(o)>ioUpd(ex)){put(c,clone(o));touched.push([c,o.id])}}
  for(const c of COLS)refresh(c);

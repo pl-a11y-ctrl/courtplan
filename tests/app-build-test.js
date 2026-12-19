@@ -5,7 +5,7 @@ const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist');
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const scripts=h=>(h.match(/<script>([\s\S]*?)<\/script>/g)||[]).join('\n');
 // files the app may carry; nothing else belongs in dist/
-const ALLOWED=/^(index\.html|manifest\.webmanifest|sw\.js|favicon\.(png|ico|svg)|icons\/[\w.-]+\.png|fonts\/[\w.-]+\.(woff2|css|txt))$/;
+const ALLOWED=/^(index\.html|_headers|manifest\.webmanifest|sw\.js|favicon\.(png|ico|svg)|icons\/[\w.-]+\.png|fonts\/[\w.-]+\.(woff2|css|txt))$/;
 const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name),b+e.name+'/'):[b+e.name]);
 
 (async()=>{

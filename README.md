@@ -47,6 +47,7 @@ node tests/geraete-test.js
 - `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
 - `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel
+- `sicherheit-test.js`: was `dist/` nicht veröffentlichen darf (versteckte Dateien, Source Maps, fremde Adressen), die Header-Datei für anderes Hosting, Schutz vor Einrahmen (Clickjacking), Import mit Namen wie `__proto__` und `constructor`, Obergrenze je Liste – Übersicht über alle 20 Angriffswege in [`SICHERHEIT.md`](SICHERHEIT.md)
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
 - `onboarding-test.js`: die Einführung beim ersten Start – genau einmal, nie für bisherige Nutzer:innen, Datei beim Start, ohne Speicher, Wischen, Tastatur, weniger Bewegung, 8 Geräte hell und dunkel
 - `beispiele-test.js`: die mitgelieferten Beispiele lassen sich unter „Ansicht anpassen“ → „Bibliothek“ dauerhaft ausblenden – Bibliothek, Übungsauswahl und Video zeigen dann nur eigene Einträge, Pläne mit Beispielen öffnen sie weiter, Voreinstellungen behalten die Wahl, „Auf Standard zurücksetzen“ bringt sie zurück

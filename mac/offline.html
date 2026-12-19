@@ -24,7 +24,8 @@
 <script>
  // the address of Courtplan comes from the app (main.js)
  const u=new URLSearchParams(location.search).get('u');
- if(u&&/^https?:\/\//.test(u))document.getElementById('retry').href=u;
+ // only Courtplan's own address (the website) or this computer (the checks), never any other link
+ if(u&&/^(https:\/\/pl-a11y-ctrl\.github\.io\/courtplan\/|http:\/\/(localhost|127\.0\.0\.1)[:\/])/.test(u))document.getElementById('retry').href=u;
 </script>
 </body>
 </html>

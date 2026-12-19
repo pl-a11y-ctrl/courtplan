@@ -1,3 +1,7 @@
+// ---------- clickjacking: the installed app is never shown inside another page
+// A meta tag cannot carry frame-ancestors and GitHub Pages sends no headers, so the page hides itself (head-app.html) and shows
+// itself only as the top window. Framed, or in a sandbox without scripts, it stays blank; framed with scripts it tries to leave the frame.
+if(APP_MODE==='app'){if(window.top===window.self){const nf=document.getElementById('noframe');if(nf)nf.remove()}else{try{window.top.location.replace(window.self.location.href)}catch(e){}}}
 // ---------- helpers
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -234,9 +238,11 @@ function autoOrder(prev,l,chain){
 }
 
 // ---------- old data: fill in from/to/holder/order in memory, never written back
+// ids end up as keys of plain objects (cur[id], m[id]): these three names would reach the object's prototype
+const BADKEY=new Set(['__proto__','constructor','prototype']);
 function normFrame(f){
  f=f&&typeof f==='object'?f:{};
- const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null)
+ const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null&&!BADKEY.has(String(t.id)))
   .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)})).map(t=>{if(typeof t.a==='number'&&isFinite(t.a))t.a=Math.round(t.a*10)/10;else delete t.a;return t});
  for(const t of toks)if(t.z!=='f'&&t.z!=='b')delete t.z;
  const T=new Map(toks.map(t=>[t.id,t]));
@@ -246,7 +252,7 @@ function normFrame(f){
   else if(!PEOPLE(T.get(b.holder)))b.holder=null;
  }
  const lines=(Array.isArray(f.lines)?f.lines:[]).filter(l=>l&&typeof l==='object')
-  .map(l=>({...l,id:String(l.id??'l'+uid()),k:LKN[l.k]?l.k:'move',pts:cleanPts(l)})).filter(l=>l.pts.length>1);
+  .map(l=>({...l,id:l.id==null||BADKEY.has(String(l.id))?'l'+uid():String(l.id),k:LKN[l.k]?l.k:'move',pts:cleanPts(l)})).filter(l=>l.pts.length>1);
  for(const l of lines)if(l.z!=='f'&&l.z!=='b')delete l.z;
  const legacy=new Set(lines.filter(l=>!('order' in l)));
  for(const l of lines){
