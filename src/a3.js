@@ -411,6 +411,7 @@ function renderSel(){
   body.innerHTML=`<p class="selt">${esc(TNAME[t.t]||'Figur')}</p>`
    +(named?`<label>Beschriftung<input id="s-label" maxlength="3" value="${esc(t.n)}" autocomplete="off"></label><label class="chk"><input type="checkbox" id="s-ball"${has?' checked':''}> Hat den Ball</label>`:'')
    +(t.t==='b'?`<p class="info">${hb?`Bei ${esc(tokName(hb))}: Der Ball geht mit ihr mit.`:'Frei. Auf eine Figur ziehen, um den Ballbesitz zu setzen.'}</p>`:'')
+   +layerSeg(t,false)
    +`<button class="btn ghost danger" id="s-del" data-ic="trash">Entfernen</button>`;
  }else{
   const ft=f.tokens.find(x=>x.id===l.from),tt=f.tokens.find(x=>x.id===l.to),act=ACT.has(l.k);
@@ -421,10 +422,18 @@ function renderSel(){
    +(act?`<p class="info">${ft?`Von ${esc(tokName(ft))}`:'Nicht mit einer Figur verbunden'}${tt?` zu ${esc(tokName(tt))}`:''}</p><label>Reihenfolge im Ablauf <small>gleiche Zahl = gleichzeitig</small><select id="s-order">${Array.from({length:Math.min(20,Math.max(maxO,o)+1)},(_,i)=>`<option value="${i+1}"${i+1===o?' selected':''}>${i+1}</option>`).join('')}</select></label>`:'')
    +(bendable(l)?`<div class="seg" role="group" aria-label="Form der Linie"><button id="s-straight" aria-pressed="${!isCurved(l)}">Gerade</button><button id="s-curve" aria-pressed="${isCurved(l)}">Bogen</button></div>`:'')
    +(!ft||l.k==='free'?`<label>Farbe<select id="s-col">${cols.map(([v,n])=>`<option value="${v}"${v===cv?' selected':''}>${n}</option>`).join('')}</select></label>`:'')
+   +layerSeg(l,true)
    +`<div class="row">${l.k!=='shot'&&l.k!=='free'?'<button class="btn" id="s-rev">Richtung umkehren</button>':''}<button class="btn ghost danger" id="s-del" data-ic="trash">Entfernen</button></div>`;
  }
  if(VX)vSel(body,l,t);
  icons(body);
+}
+// the choice "Ebene" for a figure or a line: in the back or in the front of the others
+function layerSeg(o,line){const z=layerOf(o,line);
+ return `<div class="lay"><span class="cap" id="s-layl">Ebene</span><div class="seg" role="group" aria-labelledby="s-layl" aria-label="Ebene"><button id="s-back" aria-pressed="${z==='b'}" title="Wird hinter den Dingen im Vordergrund gezeichnet">Hintergrund</button><button id="s-front" aria-pressed="${z==='f'}" title="Wird vor den Dingen im Hintergrund gezeichnet">Vordergrund</button></div></div>`}
+function setLayer(o,z){
+ const line=fr().lines.includes(o);if(layerOf(o,line)===z)return;
+ mutate(()=>{if(z===layerOf({},line))delete o.z;else o.z=z});
 }
 function removeSel(){
  if(!selId)return;const f=fr(),t=f.tokens.find(x=>x.id===selId);

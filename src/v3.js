@@ -106,28 +106,30 @@ function vGeom(t,k,o={}){
  for(const f of act){
   const T=tokMap(f),tk=JSON.stringify(f.tokens),edit=!!o.edit&&f===cur,rv=o.reveal?vReveal(f,t):null;
   const lines=f.lines.slice().sort((a,b)=>(b.zone?1:0)-(a.zone?1:0));
-  const acts=f.lines.filter(l=>ACT.has(l.k)),many=new Set(acts.map(ordOf)).size>1;
+  const acts=f.lines.filter(l=>ACT.has(l.k)),many=new Set(acts.map(ordOf)).size>1,mine=out.length;
   for(const l of lines){
    const own=vHasT(l),fr_=rv?rv(l):own?vTFrac(l,t):1,ghost=!o.reveal&&own&&fr_<1;
    // paused: an arrow with its own time shows faintly in full, and the part already run solid
    if(ghost){const g0=vShapes(l,T,sc,1,tk);if(g0){const polys=[];for(const p of g0.polys)polys.push(...vProj(C,p,true));
-    out.push({kind:'line',ghost:true,id:edit?l.id:null,col:VCOL[vColOf(l,g0.ft)],polys,hit:edit?vProj(C,g0.d,false):null,sel:edit&&l.id===selId})}
+    out.push({kind:'line',ghost:true,z:zRank(l,true),id:edit?l.id:null,col:VCOL[vColOf(l,g0.ft)],polys,hit:edit?vProj(C,g0.d,false):null,sel:edit&&l.id===selId})}
     if(fr_<=0)continue}
    const g=vShapes(l,T,sc,fr_,tk);if(!g)continue;
    const col=VCOL[vColOf(l,g.ft)],polys=[];for(const p of g.polys)polys.push(...vProj(C,p,true));
-   out.push({kind:g.zone?'zone':'line',id:edit?l.id:null,col,polys,hit:edit&&!g.zone&&!ghost?vProj(C,g.d,false):null,sel:edit&&!ghost&&l.id===selId});
+   out.push({kind:g.zone?'zone':'line',z:zRank(l,true),id:edit?l.id:null,col,polys,hit:edit&&!g.zone&&!ghost?vProj(C,g.d,false):null,sel:edit&&!ghost&&l.id===selId});
    if(ACT.has(l.k)&&showOrd(many,edit&&l.id===selId)&&fr_>=1&&g.L>2){
     const [x,y,ux,uy]=walker(g.d).at(g.L*.45),off=s*.5+3.2,q=VM.toImage(C,[x-uy*off,y+ux*off]);
     if(q){const P_=[q[0]*VS.vw,q[1]*VS.vh];out.push({kind:'lab',lab:{...vLabel(P_,String(ordOf(l)),'#111',vScale(C,[x,y])*k*.75,k),ord:true}})}}
   }
   for(const x of f.tokens){
    const c=[num(x.x),num(x.y)],q=VM.toImage(C,c);if(!q)continue;const P_=[q[0]*VS.vw,q[1]*VS.vh];
-   if(x.t==='b'||x.t==='k'){out.push({kind:'tok',id:edit?x.id:null,col:'#ff7a1a',polys:vProj(C,circ(c,x.t==='b'?1.6:1.3,20),true),c:P_,sel:edit&&x.id===selId});continue}
+   if(x.t==='b'||x.t==='k'){out.push({kind:'tok',z:zRank(x,false),id:edit?x.id:null,col:'#ff7a1a',polys:vProj(C,circ(c,x.t==='b'?1.6:1.3,20),true),c:P_,sel:edit&&x.id===selId});continue}
    const col=VCOL[x.t==='d'?'r':x.t==='c'?'w':'y'],rw=clampN(s*.8,1.2,3),outer=vProj(C,circ(c,6),true),inner=vProj(C,circ(c,6-rw).reverse(),true);
    let my=P_[1],mx=P_[0];if(outer[0]){my=-1e9;for(const p of outer[0])if(p[1]>my){my=p[1];mx=p[0]}}
    const ppuS=vScale(C,c)*k,lab=String(x.n??'').slice(0,3),L=lab&&vLabel([P_[0],my],lab,col,ppuS,k);if(L)L.y+=L.h*.62;
-   out.push({kind:'tok',id:edit?x.id:null,col,polys:outer.concat(inner),c:P_,lab:L,sel:edit&&x.id===selId});
+   out.push({kind:'tok',z:zRank(x,false),id:edit?x.id:null,col,polys:outer.concat(inner),c:P_,lab:L,sel:edit&&x.id===selId});
   }
+  // figures and lines of this step in their layers (see layerOf); the number labels are drawn last anyway
+  out.splice(mine,out.length-mine,...out.slice(mine).sort((a,b)=>(a.z??4)-(b.z??4)));
  }
  return {C,out,s};
 }

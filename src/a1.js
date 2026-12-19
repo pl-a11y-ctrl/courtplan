@@ -215,6 +215,7 @@ function normFrame(f){
  f=f&&typeof f==='object'?f:{};
  const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null)
   .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)}));
+ for(const t of toks)if(t.z!=='f'&&t.z!=='b')delete t.z;
  const T=new Map(toks.map(t=>[t.id,t]));
  const nearP=(p,r,ex)=>{let best=null,bd=r;for(const t of toks)if(PEOPLE(t)&&t.id!==ex){const dd=dist(tokPos(t),p);if(dd<=bd){bd=dd;best=t}}return best};
  for(const b of toks)if(b.t==='b'){
@@ -223,6 +224,7 @@ function normFrame(f){
  }
  const lines=(Array.isArray(f.lines)?f.lines:[]).filter(l=>l&&typeof l==='object')
   .map(l=>({...l,id:String(l.id??'l'+uid()),k:LKN[l.k]?l.k:'move',pts:cleanPts(l)})).filter(l=>l.pts.length>1);
+ for(const l of lines)if(l.z!=='f'&&l.z!=='b')delete l.z;
  const legacy=new Set(lines.filter(l=>!('order' in l)));
  for(const l of lines){
   if(!legacy.has(l)){l.order=ordOf(l);if(l.from!=null&&!PEOPLE(T.get(l.from)))delete l.from;if(l.to!=null&&!PEOPLE(T.get(l.to)))delete l.to;continue}
@@ -378,11 +380,18 @@ function badgeMarkup(fr,T,sel){
  return s;
 }
 const ORDER={k:0,c:1,d:2,o:3,b:4};
+// the layer of a figure or a line: 'b' (back) or 'f' (front). Without a choice, lines are in the back and figures in the
+// front: lines run under the figures. Drawn from bottom to top: figures in the back, lines in the back, figures in the
+// front, lines in the front (zRank 0 to 3). Only a choice that differs from the usual one is kept in the data (z).
+const layerOf=(o,line)=>o&&(o.z==='f'||o.z==='b')?o.z:line?'b':'f';
+const zRank=(o,line)=>(layerOf(o,line)==='f'?2:0)+(line?1:0);
 function layerMarkup(fr,o={}){
- const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{};
- const L=(Array.isArray(fr.lines)?fr.lines:[]).map(l=>lineMarkup(l,o.sel===l.id,T,al[l.id])).join('');
- const Tk=[...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0)).map(t=>{const p=o.pos&&o.pos[t.id];return tokenMarkup(p?{...t,x:p[0],y:p[1]}:t,o.sel===t.id)}).join('');
- return `<g>${L}</g><g>${Tk}</g>${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
+ const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{},g=[[],[],[],[]];
+ for(const l of Array.isArray(fr.lines)?fr.lines:[])g[zRank(l,true)].push(lineMarkup(l,o.sel===l.id,T,al[l.id]));
+ for(const t of [...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0))){const p=o.pos&&o.pos[t.id];g[zRank(t,false)].push(tokenMarkup(p?{...t,x:p[0],y:p[1]}:t,o.sel===t.id))}
+ const [fb,lb,ff,lf]=g.map(a=>a.join(''));
+ // the usual picture is two groups: the lines, then the figures; a group is added only where something was moved there
+ return `${fb?`<g>${fb}</g>`:''}<g>${lb}</g><g>${ff}</g>${lf?`<g>${lf}</g>`:''}${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
 }
 function diagramSVG(dg,fi=0,small=false){
  const n=normDiagram(dg),f=n.frames[fi]||n.frames[0];
