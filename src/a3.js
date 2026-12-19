@@ -351,14 +351,14 @@ function handleMarkup(l,T,k=ctmPpu(svg)){
 function drawLayer(pos,alpha){
  if(VX){vDraw(pos,alpha);return}
  const f=fr(),T=tokMap(f);
- let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing});
+ let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing,court:B.court});
  if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
  if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:draft.tg.run?2.6:6.6}"/>`;
  if(!playing&&tool==='sel'){const l=f.lines.find(x=>x.id===selId);if(l)h+=handleMarkup(l,T)}
  gL.innerHTML=h;
 }
 let rafId=0;function reqDraw(){if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;drawLayer()})}
-function renderBoard(full){if(VX){vRender(full);return}drawCourt();drawLayer();renderFrames();renderSel();renderBoardInfo();if(full)fillForm();syncUndo();saveDraft()}
+function renderBoard(full){if(VX){vRender(full);return}drawCourt();drawLayer();renderFrames();renderSel();renderGuides();renderBoardInfo();if(full)fillForm();syncUndo();saveDraft()}
 // ---------- the hint for the chosen tool: over the court for a few seconds, only when the tool changes
 const HINT_MS=4000;
 function hintFlash(el,html){
@@ -388,8 +388,15 @@ function renderFrames(){
 function markFrame(){
  $$('.fth[data-fi]').forEach(b=>b.setAttribute('aria-current',+b.dataset.fi===B.cur));
  $('#f-count').innerHTML=`<span class="fcw">Schritt </span>${B.cur+1} von ${B.frames.length}`;
- $('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
+ renderGuides();$('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
 }
+// the guides of the shown step in the side panel; "Für alle Schritte übernehmen" only while the steps differ
+function renderGuides(){
+ const f=fr();if(!f)return;const g=guidesOf(f),k=g.join();
+ $$('#guides [data-g]').forEach(x=>{const on=g.includes(x.dataset.g);if(x.checked!==on)x.checked=on});
+ $('#g-all').disabled=B.frames.length<2||B.frames.every(x=>guidesOf(x).join()===k);
+}
+function setGuides(f,g){if(g.length)f.guides=GUIDES.map(x=>x[0]).filter(id=>g.includes(id));else delete f.guides}
 function resetPlayBtn(){$('#f-play').innerHTML=ic('play')+'Abspielen'}
 function gotoFrame(i){if(i<0||i>=B.frames.length)return;stopAnim();B.cur=i;selId=null;drawLayer();markFrame();renderSel();saveDraft()}
 function playBoard(){
@@ -577,7 +584,7 @@ function addToken(t,p){
  else if(t==='c')n='T';
  if(f.tokens.some(x=>x.id===id))id=t+uid();
  const o={id,t,n,x:R(p[0]),y:R(p[1])};
- if(t==='b'){const pp=personAt(p,7);o.holder=pp?pp.id:null;if(pp){o.x=R(pp.x+BOFF[0]);o.y=R(pp.y+BOFF[1])}}
+ if(t==='b'){const pp=personAt(p,7);o.holder=pp?pp.id:null;if(pp){const q=ballSpot(pp,p);o.x=q[0];o.y=q[1]}}
  f.tokens.push(o);return id;
 }
 // lines, balls and ends that travel with a figure while it is dragged
@@ -650,7 +657,10 @@ function onDown(e){
    leads:i===n&&RUNS.has(l.k)&&l.from!=null?f.lines.filter(m=>m.k==='pass'&&m.to===l.from&&dist(lastPt(m.pts),end)<.6):[],rd:riders(l)};
   e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();return}}
  if(tool==='sel'||TOKEN_T.has(tool)){
-  if(tk){const t=f.tokens.find(x=>x.id===tk.dataset.tk);if(t){selId=t.id;drag={t,o:[p[0]-t.x,p[1]-t.y],s:snap(),m:false,att:attachInfo(t)}}}
+  if(tk){const t=f.tokens.find(x=>x.id===tk.dataset.tk);
+   // the ball tool on a figure without a ball: the ball goes to her, to the rim where it was tapped
+   if(t&&tool==='b'&&PEOPLE(t)&&!f.tokens.some(x=>x.t==='b'&&x.holder===t.id)){mutate(()=>{selId=addToken('b',clampP(p))});e.preventDefault();return}
+   if(t){selId=t.id;drag={t,o:[p[0]-t.x,p[1]-t.y],s:snap(),m:false,att:attachInfo(t)}}}
   else if(ln&&tool==='sel'){const l=f.lines.find(x=>x.id===ln.dataset.ln);if(l){
    if(dbl('l'+l.id,p)&&selId===l.id){insertPoint(l,p);e.preventDefault();return}
    selId=l.id;const T=tokMap(f);
@@ -700,7 +710,7 @@ function endPtr(e){
  if(drag){const d=drag;drag=null;
   if(d.added&&!d.m){d.l.pts.splice(d.h,1);if(d.l.k==='pass'&&d.l.pts.length<3)delete d.l.curved;drawLayer();renderSel();return}
   if(d.m){
-   if(d.t&&d.t.t==='b'){const pp=personAt(tokPos(d.t),7);if(pp){d.t.holder=pp.id;d.t.x=R(pp.x+BOFF[0]);d.t.y=R(pp.y+BOFF[1])}else d.t.holder=null}
+   if(d.t&&d.t.t==='b'){const pp=personAt(tokPos(d.t),7);if(pp){d.t.holder=pp.id;const q=ballSpot(pp,tokPos(d.t));d.t.x=q[0];d.t.y=q[1]}else d.t.holder=null}
    if(d.h!=null){const l=d.l,n=l.pts.length-1;
     if(d.h===0)setStart(l,l.pts[0]);
     else if(d.h===n){setEnd(l,l.pts[n]);for(const m of d.kids)m.pts[0]=lastPt(l.pts).slice();for(const m of d.leads)m.pts[m.pts.length-1]=lastPt(l.pts).slice()}}

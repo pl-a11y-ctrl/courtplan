@@ -50,6 +50,11 @@
      <label>Verteidigung<select id="pre-d"><option value="">Wählen…</option></select></label>
     </div>
    </div></details>
+   <details class="sb" data-sec="hilfslinien" open><summary><h3>Hilfslinien</h3></summary><div class="sbb">
+    <div class="gds" id="guides" role="group" aria-label="Hilfslinien in diesem Schritt"></div>
+    <p class="info">Gelten für diesen Schritt. Ein neuer Schritt übernimmt sie.</p>
+    <button class="btn" id="g-all" disabled>Für alle Schritte übernehmen</button>
+   </div></details>
   </aside>
  </div>
 </section>
@@ -204,6 +209,12 @@
   <section><h3>Im Verein</h3><p>Trägst du Namen von Spieler:innen ein, gilt für den Verein die DSGVO. Nimm lieber Vornamen, Nummern oder Positionen und schreib keine Gesundheitsangaben in Notizen.</p></section>
  </div>
  <div class="mf"><span class="info">Stand: Dezember 2026</span><button class="btn" data-close-ds>Zurück</button></div>
+</dialog>
+<dialog id="intro" aria-labelledby="in-h0">
+ <button class="btn" id="in-skip">Überspringen</button>
+ <div class="in-cards" id="in-cards"></div>
+ <div class="in-foot"><button class="btn ghost" id="in-back">Zurück</button><button class="btn ghost" id="in-later" hidden>Später</button><div class="in-dots" aria-hidden="true"></div><button class="btn pri" id="in-next">Weiter</button></div>
+ <p class="sr" id="in-live" role="status"></p>
 </dialog>
 <dialog id="savedlg" aria-labelledby="save-h">
  <div class="mh"><div><h2 id="save-h">In der Bibliothek speichern</h2><p class="info" id="ed-info">Neuer Entwurf</p></div><button class="btn icon ghost" id="save-x" data-ic="x" aria-label="Schließen"></button></div>

@@ -18,6 +18,8 @@ Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist
 
 `build.sh` schreibt in `dist/index.html` eine Content-Security-Policy mit der SHA-256-Prüfsumme des Programms (dafür braucht es `openssl`). Der Browser führt dann nur dieses eine Skript aus, lädt nichts von anderen Adressen und schickt nichts dorthin. Die Claude-Version bekommt keine eigene Regel, weil Claude eine um das Artefakt legt. Was die App speichert und wer davon erfährt, steht im Datenschutzhinweis (in der App unter Speicher → Datenschutz und in [`INSTALLIEREN.md`](INSTALLIEREN.md#datenschutz)).
 
+Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine fünfte zum Installieren, wo das geht). Sie erscheint genau einmal und nie für jemanden, der die App schon benutzt hat. Wieder öffnen lässt sie sich unter „Ansicht anpassen“ → „Einführung ansehen“. Die Claude-Version zeigt sie nicht. Weil alle anderen Prüfprogramme mit leerem Speicher beginnen, markieren sie die Einführung über `tests/intro-seen.js` als gesehen.
+
 ## Mac-App
 
 Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adresse oben, mit deutschem Menü, Offline-Seite für den allerersten Start und eigenem Symbol (`mac/icon.js` zeichnet `mac/icon.icns`). Jeder Push auf `main`, der `mac/` ändert, startet `.github/workflows/mac.yml`: GitHub baut die App auf einem Mac für Apple Silicon und Intel, signiert sie ohne Apple-Konto nur für den Rechner (ad hoc) und prüft sie mit `mac/test.js`. Ist die Versionsnummer in `mac/package.json` neu, entsteht ein Release `mac-v<Version>` mit `Courtplan.dmg`.
@@ -37,12 +39,16 @@ node tests/geraete-test.js
 - `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
+- `hilfslinien-test.js`: Hilfslinien pro Schritt (Korb-Korb-Linie, Freiwurflinie und Zonenlinien verlängert, Ball-Korb-Linie) – auf der Tafel, in den Schrittbildern und gespeicherten Spielzügen, im Halb- und Ganzfeld
+- `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
 - `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
 - `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
-- `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline); unter Linux mit `xvfb-run -a node test.js`
+- `onboarding-test.js`: die Einführung beim ersten Start – genau einmal, nie für bisherige Nutzer:innen, Datei beim Start, ohne Speicher, Wischen, Tastatur, weniger Bewegung, 8 Geräte hell und dunkel
+- `beispiele-test.js`: die mitgelieferten Beispiele lassen sich unter „Ansicht anpassen“ → „Bibliothek“ dauerhaft ausblenden – Bibliothek, Übungsauswahl und Video zeigen dann nur eigene Einträge, Pläne mit Beispielen öffnen sie weiter, Voreinstellungen behalten die Wahl, „Auf Standard zurücksetzen“ bringt sie zurück
+- `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

@@ -1,7 +1,8 @@
 // node test.js [--app PATH] – the Mac app: opens Courtplan in a window of its own from the website (here a copy of
 // ../dist on http://localhost), keeps it on the computer for starts without internet, shows a page with „Erneut versuchen“
 // when the very first start has no internet, sends other addresses to the browser, saves downloads, copies to the
-// clipboard, refuses camera and location, and has a German menu without the page's own shortcuts.
+// clipboard, refuses camera and location, and has a German menu without the page's own shortcuts. The introduction shows
+// on the first start and not on the second.
 // --app: the packaged app (…/Courtplan.app/Contents/MacOS/Courtplan); without it the code in this folder runs.
 // Build the web app first (sh ../build.sh). On Linux run it with xvfb-run. Ends with ALL MAC APP CHECKS PASSED, or exit 1.
 let pw;try{pw=require('playwright-core')}catch(e){pw=require('playwright')}
@@ -39,6 +40,11 @@ const swReady=w=>w.evaluate(()=>Promise.race([new Promise(r=>setTimeout(()=>r(fa
   // 1. the first start: the app from the website in its own window, kept on the computer
   let {app,win,errs}=await launch(udd,URL);
   ok(await board(win),'start: the board is there');
+  // the introduction on the first start on this computer; „Überspringen“ closes it for good
+  const intro=w=>w.evaluate(()=>{const d=document.querySelector('#intro');return !!(d&&d.open)});
+  ok(await win.waitForFunction(()=>{const d=document.querySelector('#intro');return !!(d&&d.open)},null,{timeout:8000}).then(()=>true,()=>false),'start: the introduction shows on the first start');
+  await win.waitForTimeout(300);await win.click('#in-skip');await win.waitForTimeout(500);
+  ok(!await intro(win),'start: „Überspringen“ closes the introduction');
   const wt=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].getTitle());
   ok(wt==='Courtplan','start: the window is called Courtplan ('+wt+')');
   ok(win.url().startsWith(URL)&&/#tafel$/.test(win.url()),'start: it opens the website at the board ('+win.url()+')');
@@ -83,6 +89,7 @@ const swReady=w=>w.evaluate(()=>Promise.race([new Promise(r=>setTimeout(()=>r(fa
   await web.stop();
   ({app,win,errs}=await launch(udd,URL));
   ok(await board(win),'offline: the app starts without internet');
+  await win.waitForTimeout(1200);ok(!await intro(win),'second start: no introduction');
   await win.evaluate(()=>{location.hash='bibliothek'});await win.waitForTimeout(400);
   ok(await win.evaluate(()=>document.querySelectorAll('#lib-grid .card').length>10),'offline: the library is there');
   ok(!errs.length,'offline: no page errors '+errs.join(' | '));

@@ -3,7 +3,7 @@
 // "Standard" and "Spielfeldrand": nothing cut off, covered, too small for a finger or under the notch / home bar,
 // no sideways scrolling, no text running out of its box, no page errors; turning the device keeps the state.
 // Default file: dist/index.html when it exists, else index.html. Ends with ALL DEVICE CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),path=require('path'),fs=require('fs');
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:(process.argv[i+1]||d)},has=k=>process.argv.includes(k);
 const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist','index.html');
 const FILE=path.resolve(arg('--file',fs.existsSync(DIST)?DIST:path.join(ROOT,'index.html')));
@@ -139,7 +139,7 @@ async function job(br,d,q,preset,video){
 (async()=>{
  if(!fs.existsSync(FILE)&&!/^https?:/.test(URL)){console.log('FAIL file missing '+FILE);process.exit(1)}
  console.log('file',URL);if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
- const br=await chromium.launch(),video=await makeVideo(br).catch(()=>null);
+ const br=introSeen(await chromium.launch()),video=await makeVideo(br).catch(()=>null);
  const jobs=[];
  for(const d of DEVICES){if(QUICK&&!QUICKSET.includes(d.name))continue;if(ONLY&&!d.name.toLowerCase().includes(ONLY.toLowerCase()))continue;
   for(const q of d.pc?[false]:[false,true])for(const preset of d.pc?['Standard']:['Standard','Spielfeldrand'])jobs.push([d,q,preset])}

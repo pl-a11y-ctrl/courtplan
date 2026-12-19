@@ -5,7 +5,7 @@
 var HUDREADY=false;
 const HUD_KEY='courtplan.hud';
 const HAREA={tafel:{name:'Taktiktafel',tools:TOOLS,bar:'#tools',side:'#side-tafel'},video:{name:'Video',tools:VTOOLS,bar:'#vtools',side:'#side-video'}};
-const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung']],
+const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien']],
  video:[['feld','Feld'],['szene','Szene'],['darstellung','Darstellung'],['spielzug','Spielzug und Tafel'],['export','Speichern'],['video','Video']]};
 // id, name, light, dark, text on light, text on dark: each pair checked for 4.5:1 text and 3:1 against the surfaces
 const ACCENTS=[['orange','Orange','#c04a1a','#f0874f','#ffffff','#1a0b02'],['blau','Blau','#1f5fbf','#7fb0f5','#ffffff','#0b1526'],['petrol','Petrol','#11707a','#4fc3c9','#ffffff','#04191b'],
@@ -17,6 +17,7 @@ function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'syste
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
  side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
  board:{court:'wood',mine:[],numbers:'auto',tokenScale:1,hint:true},
+ lib:{samples:true},
  steps:{strip:'thumbs',speed:1},
  video:{thumbs:true,bars:true,ctl:{rate:true,loop:true,scene:true,zoom:true},tl:'normal',hundredths:true},
  focus:{bar:FBAR.map(f=>f[0])},at:0}}
@@ -58,13 +59,14 @@ function hudValid(r){
  const d=hudDefault();if(!r||typeof r!=='object'||Array.isArray(r)||r.v!==1)return d;
  const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},one=(v,l,df)=>l.includes(v)?v:df,bo=(v,df)=>typeof v==='boolean'?v:df,
   nu=(v,l,df)=>(typeof v==='number'||typeof v==='string')&&l.includes(Number(v))?Number(v):df;
- const h=d,t=o(r.tools),s=o(r.side),b=o(r.board),st=o(r.steps),vi=o(r.video),fo=o(r.focus);
+ const h=d,t=o(r.tools),s=o(r.side),b=o(r.board),st=o(r.steps),vi=o(r.video),fo=o(r.focus),li=o(r.lib);
  h.theme=one(r.theme,['system','light','dark'],'system');h.accent=one(r.accent,ACCENTS.map(a=>a[0]),'orange');
  h.density=one(r.density,['compact','normal','large'],'normal');h.font=nu(r.font,[90,100,115,130],100);h.contrast=bo(r.contrast,false);
  h.tools.pos=one(t.pos,['left','right','bottom'],'left');h.tools.size=nu(t.size,[40,48,56],48);h.tools.labels=bo(t.labels,false);h.tools.keys=bo(t.keys,false);
  for(const a of ['tafel','video']){h.tools[a]=hudToolCfg(a,o(t[a]));h.side[a]=hudSecCfg(a,o(s[a]))}
  h.side.pos=one(s.pos,['left','right','hidden'],'right');h.side.width=nu(s.width,[280,330,400],330);
  h.board.mine=cdValidMine(b.mine);h.board.court=[...CD_IDS,...h.board.mine.map(m=>m.id)].includes(b.court)?b.court:'wood';h.board.numbers=one(b.numbers,['auto','always','never'],'auto');h.board.tokenScale=nu(b.tokenScale,[.9,1,1.2],1);h.board.hint=bo(b.hint,true);
+ h.lib.samples=bo(li.samples,true);
  h.steps.strip=one(st.strip,['thumbs','numbers','hidden'],'thumbs');h.steps.speed=nu(st.speed,[.75,1,1.5],1);
  h.video.thumbs=bo(vi.thumbs,true);h.video.bars=bo(vi.bars,true);h.video.tl=one(vi.tl,['compact','normal'],'normal');h.video.hundredths=bo(vi.hundredths,true);
  const c=o(vi.ctl);for(const k of ['rate','loop','scene','zoom'])h.video.ctl[k]=bo(c[k],true);
@@ -72,9 +74,9 @@ function hudValid(r){
  h.preset=one(r.preset,[...Object.keys(PRESETS),'eigen'],'standard');h.base=one(r.base,Object.keys(PRESETS),'standard');h.at=Math.max(0,num(r.at));
  return h;
 }
-// presets set layout and sizes; colour scheme, accent, court design and which sections are open stay as they are
-function hudPreset(k,from){const h=PRESETS[k][2](hudDefault());if(from){h.theme=from.theme;h.accent=from.accent;h.board.court=from.board.court;h.board.mine=clone(from.board.mine)}h.preset=h.base=k;return h}
-function hudKey(h){const c=clone(h);for(const k of ['at','preset','base','theme','accent'])delete c[k];delete c.board.court;delete c.board.mine;
+// presets set layout and sizes; colour scheme, accent, court design, the examples in the library and which sections are open stay as they are
+function hudPreset(k,from){const h=PRESETS[k][2](hudDefault());if(from){h.theme=from.theme;h.accent=from.accent;h.board.court=from.board.court;h.board.mine=clone(from.board.mine);h.lib=clone(from.lib)}h.preset=h.base=k;return h}
+function hudKey(h){const c=clone(h);for(const k of ['at','preset','base','theme','accent','lib'])delete c[k];delete c.board.court;delete c.board.mine;
  for(const a of ['tafel','video']){delete c.side[a].closed;c.side[a].hidden.sort();c.tools[a].hidden.sort()}return JSON.stringify(c)}
 function hudMatch(h){const k=hudKey(h);return Object.keys(PRESETS).find(p=>hudKey(hudPreset(p))===k)||null}
 let HUD=hudValid(ls.get(HUD_KEY,null));
@@ -111,7 +113,9 @@ function hudApply(o={}){
  ds.strip=h.steps.strip;
  flag('vthumbs',!h.video.thumbs,'off');flag('vbars',!h.video.bars,'off');flag('tl',h.video.tl==='compact','compact');flag('hundredths',h.video.hundredths);
  for(const k in h.video.ctl)flag('vctl'+k[0].toUpperCase()+k.slice(1),!h.video.ctl[k],'off');
- Object.assign(HUDV,{numbers:h.board.numbers,speed:h.steps.speed,hund:h.video.hundredths,lane:h.video.tl==='compact'?38:48});
+ const smp=HUDV.samples;
+ Object.assign(HUDV,{numbers:h.board.numbers,speed:h.steps.speed,hund:h.video.hundredths,lane:h.video.tl==='compact'?38:48,samples:h.lib.samples});
+ if(o.redraw&&smp!==HUDV.samples){if(view==='bibliothek')renderLib();vFillLib()}
  hudBar('tafel');hudBar('video');hudFit();hudSecs(!!o.closed);
  if(o.redraw){if(view==='tafel'&&!VX)drawLayer();else if(view==='video'&&VS.it){vRender(false);vHead()}}
  hudFB();
@@ -318,6 +322,98 @@ async function appInstall(){
  if(instIOS()){const d=$('#instdlg');if(!d.open)d.showModal()}
 }
 $('#instdlg').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close-inst]'))e.currentTarget.close()});
+
+// ---------- the introduction on the very first start (the app only, never in Claude): cards over the app, which is
+// already drawn behind them. Shown once: the mark is set as soon as it shows. Someone who used the app before (other keys
+// of the app as the page found them, own entries, plans or videos) never sees it and gets the mark. A file the app was
+// opened with comes first: the mark becomes '0' and the next start shows it. Without storage it shows once per page.
+const INTRO_KEY='courtplan.intro',IN={i:0,cards:[],shown:false,file:false,stop:null,t:0,ret:null,x:null};
+// the part of half a court around the basket: 1 passes to 2 while 3 cuts to the basket, then 2 passes to 3
+const inLn=(id,k,pts,o)=>({id,k,c:'o',pts,order:1,...o}),INTRO_VB='4 8 142 84';
+const INTRO_DG={court:'half',frames:[
+ F([O(1,75,83),BL(75,83,'o1'),O(2,18,60),O(3,132,60)],[inLn('i1','pass',[[75,83],[21,62]],{from:'o1',to:'o2'}),inLn('i2','move',[[132,60],[110,44],[88,22]],{from:'o3'})]),
+ F([O(1,75,83),BL(18,60,'o2'),O(2,18,60),O(3,88,22)],[inLn('i3','pass',[[18,60],[85,24]],{from:'o2',to:'o3'})])]};
+function introGet(k){try{return (k==='s'?sessionStorage:localStorage).getItem(INTRO_KEY)}catch(e){return null}}
+function introMark(v){try{localStorage.setItem(INTRO_KEY,v)}catch(e){}try{sessionStorage.setItem(INTRO_KEY,v)}catch(e){}}
+function introCards(){
+ const c=[
+  {h:'Willkommen bei Courtplan',t:'Taktiktafel, Übungsbibliothek und Trainingsplan für Basketball. In einer Minute weißt du, wo alles ist.',art:'logo'},
+  {h:'Spielzüge zeichnen',t:'Spieler:innen ziehen, Laufwege und Pässe einzeichnen, in Schritte teilen und abspielen.',art:'board'},
+  {h:'Sammeln und planen',t:'Spielzüge und Übungen speichern, zu einem Trainingsplan zusammenstellen und in der Halle im Live-Modus zeigen.',art:'stack'},
+  {h:'Deine Daten bleiben hier',t:'Alles wird nur auf diesem Gerät gespeichert. Mit einer Export-Datei bringst du es auf andere Geräte und sicherst es.',art:'shield',ds:true}];
+ if(instOK())c.push({h:'Als App installieren',t:'Eigenes Symbol auf dem Startbildschirm, eigenes Fenster, läuft ohne Internet.',art:'download',inst:true});
+ return c;
+}
+function introArt(a){
+ if(a==='logo')return '<svg class="in-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M2 16h28M16 2v28M6.5 6c5 5 5 15 0 20M25.5 6c-5 5-5 15 0 20" fill="none" stroke="var(--pan)" stroke-width="1.8"/></svg>';
+ if(a==='board'){const dg=normDiagram(INTRO_DG);return `<svg class="dg sm" viewBox="${INTRO_VB}" preserveAspectRatio="xMidYMid meet">${courtMarkup(dg.court)}${layerMarkup(dg.frames[0])}</svg>`}
+ if(a==='stack')return `<div class="in-stack">${['zone','grp','play'].map(n=>`<span>${ic(n,18)}<b></b><b></b></span>`).join('')}</div>`;
+ return `<span class="in-ico">${ic(a,44)}</span>`;
+}
+// at the start, once the device storage is open and the first view is drawn
+function introMaybe(){
+ if(APP_MODE!=='app'||IN.shown)return;
+ const v=introGet('l');if(v==='1'||introGet('s')==='1')return;
+ const used=(LS_FOUND||[]).some(k=>k!==INTRO_KEY)||S.items.some(o=>!o.sample)||S.plans.length>0||S.videos.length>0;
+ if(used&&v!=='0'){introMark('1');return}
+ setTimeout(()=>{
+  if(IN.shown)return;
+  if(IN.file||document.querySelector('dialog[open]')){introMark('0');return}
+  introOpen(false);
+ },300);
+}
+function introOpen(again){
+ const d=$('#intro');if(d.open)return;
+ IN.cards=introCards();IN.shown=true;IN.ret=document.activeElement;
+ if(!again)introMark('1');
+ $('#in-cards').innerHTML=IN.cards.map((c,i)=>`<section class="in-card"><div class="in-art" aria-hidden="true">${introArt(c.art)}</div><div class="in-txt"><h2 id="in-h${i}" tabindex="-1">${esc(c.h)}</h2><p>${esc(c.t)}</p>${c.ds?'<button class="btn ghost in-link" id="in-ds">Datenschutz</button>':''}</div></section>`).join('');
+ $('.in-dots',d).innerHTML=IN.cards.map(()=>'<i></i>').join('');
+ IN.i=-1;d.showModal();introGo(0);
+}
+function introGo(i){
+ const d=$('#intro'),cs=$$('.in-card',d),n=cs.length;i=Math.max(0,Math.min(n-1,i));
+ const moved=i!==IN.i;IN.i=i;
+ cs.forEach((c,k)=>{c.classList.toggle('on',k===i);c.classList.toggle('past',k<i);c.inert=k!==i});
+ d.setAttribute('aria-labelledby','in-h'+i);
+ $$('.in-dots i',d).forEach((e,k)=>e.classList.toggle('on',k===i));
+ const c=IN.cards[i],last=i===n-1;
+ $('#in-skip').hidden=last;$('#in-back').hidden=i===0||!!c.inst;$('#in-later').hidden=!c.inst;
+ $('#in-next').textContent=c.inst?'Installieren':last?'Loslegen':'Weiter';
+ if(moved){$('#in-live').textContent=`Schritt ${i+1} von ${n}`;introStop();if(c.art==='board')introPlay(cs[i])}
+ $('#in-h'+i).focus({preventScroll:true});
+}
+// the small board plays, rests 1.5 s and starts again; with reduced motion it shows the first step with its lines
+function introPlay(card){
+ const sv=$('.in-art svg',card),dg=normDiagram(INTRO_DG),court=courtMarkup(dg.court);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){sv.innerHTML=court+layerMarkup(dg.frames[0]);return}
+ const run=()=>{IN.stop=animate(dg,0,(i,pos,alpha)=>{sv.innerHTML=court+layerMarkup(dg.frames[i],{pos,alpha})},()=>{IN.stop=null;IN.t=setTimeout(run,1500)})};
+ run();
+}
+function introStop(){if(IN.stop){IN.stop();IN.stop=null}clearTimeout(IN.t)}
+function introClose(){const d=$('#intro');if(d.open)d.close()}
+{const d=$('#intro');
+ d.addEventListener('close',()=>{introStop();IN.i=-1;const r=IN.ret;IN.ret=null;if(r&&r.isConnected&&r!==document.body)try{r.focus({preventScroll:true})}catch(e){}});
+ d.addEventListener('click',e=>{
+  if(e.target.closest('#in-ds')){$('#dsdlg').showModal();return}
+  if(e.target.closest('#in-skip,#in-later')){introClose();return}
+  if(e.target.closest('#in-back')){introGo(IN.i-1);return}
+  if(e.target.closest('#in-next')){const c=IN.cards[IN.i];if(c.inst){introClose();appInstall()}else if(IN.i>=IN.cards.length-1)introClose();else introGo(IN.i+1);return}
+  // a click beside the window closes it, but not on a phone, where that happens by mistake
+  const r=d.getBoundingClientRect(),out=e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+  if(e.target===d&&out&&!/^phone/.test(document.documentElement.dataset.lay||''))introClose();
+ });
+ document.addEventListener('keydown',e=>{
+  if(!d.open||$('#dsdlg').open||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==='ArrowRight'){e.preventDefault();if(IN.i<IN.cards.length-1)introGo(IN.i+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();if(IN.i>0)introGo(IN.i-1)}
+ });
+ // swiping: at least 40 px across, and more across than up or down
+ const cards=$('#in-cards');
+ cards.addEventListener('touchstart',e=>{const t=e.touches[0];IN.x=e.touches.length===1?[t.clientX,t.clientY]:null},{passive:true});
+ cards.addEventListener('touchend',e=>{const t=e.changedTouches[0],s=IN.x;IN.x=null;if(!s||!t)return;const dx=t.clientX-s[0],dy=t.clientY-s[1];
+  if(Math.abs(dx)>=40&&Math.abs(dx)>Math.abs(dy)){if(dx<0&&IN.i<IN.cards.length-1)introGo(IN.i+1);else if(dx>0&&IN.i>0)introGo(IN.i-1)}},{passive:true});
+ cards.addEventListener('touchcancel',()=>{IN.x=null},{passive:true});
+}
 function hudPanel(){
  const P=$('#hud'),old=P.querySelector('.hpb'),sc=old?old.scrollTop:0,fid=P.contains(document.activeElement)?hudFid(document.activeElement):null,h=HUD,m=hudMatch(h),fo=hudFocusOn();
  P.innerHTML=`<div class="hph"><h2 id="hud-h" tabindex="-1">Ansicht anpassen</h2><button class="btn icon ghost" data-hact="close" aria-label="Schließen" title="Schließen (Esc)">${ic('x',20)}</button></div>
@@ -336,6 +432,10 @@ function hudPanel(){
   ${hR('tools.pos','Werkzeugleiste <small>– auf dem Handy immer unten</small>',[['left','Links'],['right','Rechts'],['bottom','Unten']])}
   ${hR('side.pos','Seitenleiste',[['right','Rechts'],['left','Links'],['hidden','Ausgeblendet']])}
   <p class="info">Ausgeblendet: Der Knopf mit dem Seiten-Symbol über dem Feld öffnet die Seitenleiste als schwebendes Panel.</p>
+ </section>
+ <section class="hpg" aria-labelledby="hg-lib"><h3 id="hg-lib">Bibliothek</h3>
+  ${hS('lib.samples','Beispiele anzeigen <small>– mitgelieferte Übungen, Spielzüge und Actions</small>')}
+  <p class="info">Ausgeblendet zeigen Bibliothek, Übungsauswahl und Video nur deine eigenen Einträge. Ein Plan, der ein Beispiel nutzt, öffnet es weiterhin.</p>
  </section>
  <details class="hmore" id="hud-more"${HMORE?' open':''}><summary>Weitere Einstellungen<small>Kontrast, Werkzeuge, Seitenleiste, Spielfeld, Schritte, Video, Fokus-Modus</small></summary>
  <section class="hpg" aria-labelledby="hg-read"><h3 id="hg-read">Lesbarkeit</h3>
@@ -381,6 +481,7 @@ function hudPanel(){
   <div class="hfield" role="group" aria-label="Knöpfe im Fokus-Modus">${FBAR.map(([k,n])=>hS('_fb.'+k,n,h.focus.bar.includes(k))).join('')}</div>
  </section>
  </details>
+ ${APP_MODE==='app'?'<section class="hpg" aria-labelledby="hg-help"><h3 id="hg-help">Hilfe</h3><button class="btn" data-hact="intro">Einführung ansehen</button></section>':''}
 </div>
 <div class="hpf"><button class="btn ghost" data-hact="reset">${ic('reset',18)}Auf Standard zurücksetzen</button><button class="btn pri" data-hact="close">Fertig</button></div>`;
  hudState();const nb=P.querySelector('.hpb');nb.scrollTop=sc;
@@ -458,7 +559,7 @@ $('#hudfb').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');i
 {const mo=new MutationObserver(()=>hudFBSync());for(const s of ['#f-count','#f-play','#vp-play','#b-undo','#b-redo','#v-undo','#v-redo'])mo.observe($(s),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled','aria-label']})}
 {const P=$('#hud');
  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  const ha=b.dataset.hact;if(ha==='close'){hudClose();return}if(ha==='install'){appInstall();return}if(ha==='reset'){hudReset();return}if(ha==='cd-del'){cdDel();return}if(ha==='cd-copy'){cdCopyNow();return}
+  const ha=b.dataset.hact;if(ha==='close'){hudClose();return}if(ha==='install'){appInstall();return}if(ha==='intro'){hudClose();introOpen(true);return}if(ha==='reset'){hudReset();return}if(ha==='cd-del'){cdDel();return}if(ha==='cd-copy'){cdCopyNow();return}
   if(ha==='sep'){HUD.tools[hTab].order.push('|');hudList('tools');hudChanged();hudSay('Trennlinie am Ende eingefügt');return}
   if(b.dataset.tab){hTab=b.dataset.tab;$$('#hud [data-tab]').forEach(t=>{const on=t.dataset.tab===hTab;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});hudList('tools');hudList('secs');return}
   const li=b.closest('.hlist li'),act=b.dataset.act;if(!li||!act||act==='grip')return;

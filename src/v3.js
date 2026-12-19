@@ -211,9 +211,9 @@ function vMini(){
  const t=vT(),C=vCal(t),fp=C&&vFov(C);
  $('#vfov').innerHTML=fp?`<path class="fov" d="${P(fp)}Z"/>`:'';
  const cur=fr(),playing=!vv.paused||!!VS.frz;let h='';
- for(const f of B.frames)if(f!==cur&&onAt(f,t))h+=`<g style="pointer-events:none;opacity:.55">${layerMarkup(f)}</g>`;
+ for(const f of B.frames)if(f!==cur&&onAt(f,t))h+=`<g style="pointer-events:none;opacity:.55">${layerMarkup(f,{court:B.court})}</g>`;
  if(cur&&onAt(cur,t)){
-  const T=tokMap(cur);h+=layerMarkup(cur,{sel:selId,badges:!playing});
+  const T=tokMap(cur);h+=layerMarkup(cur,{sel:selId,badges:!playing,court:B.court});
   if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
   if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:draft.tg.run?2.6:6.6}"/>`;
   if(VS.drag&&VS.drag.k==='zone'&&VS.drag.pts.length>1)h+=`<path class="ln" style="color:${VCOL.b}" d="${P(VS.drag.pts)}Z"/>`;
@@ -832,7 +832,7 @@ function vOtherSide(){
 }
 
 // ---------- library: put a play into the video, and the video's scenes onto the board
-function vLibItems(){return [...S.items,...SAMPLES.filter(s=>!S.items.some(i=>i.id===s.id))].filter(i=>i&&i.diagram)}
+function vLibItems(){return [...S.items,...libSamples().filter(s=>!S.items.some(i=>i.id===s.id))].filter(i=>i&&i.diagram)}
 function vFillLib(){
  const sel=$('#vl-item'),cur=sel.value,L=vLibItems();
  sel.innerHTML='<option value="">Spielzug wählen…</option>'+L.map(i=>`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.title||'Ohne Titel')}${i.sample?' (Beispiel)':''}</option>`).join('');vFillSteps();

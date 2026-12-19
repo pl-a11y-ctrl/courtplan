@@ -2,7 +2,7 @@
 // (a new version never reloads by itself, „Neu laden“ keeps the draft), „App installieren“, the back button, and no service
 // worker in the Claude build. Serves a copy of dist/ (and of the Claude build) on http://localhost with a small Node server.
 // Build first with ./build.sh. Ends with ALL APP SHELL CHECKS PASSED, or exit 1.
-const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
+const {chromium,devices}=require('playwright'),introSeen=require('./intro-seen'),http=require('http'),fs=require('fs'),path=require('path'),os=require('os');
 const ROOT=path.join(__dirname,'..');
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json','.json':'application/json',
@@ -198,7 +198,7 @@ async function claude(br,url){
  if(!fs.existsSync(path.join(dist,'index.html'))){console.log('FAIL dist missing – run ./build.sh');process.exit(1)}
  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'courtplan-pwa-')),appDir=path.join(tmp,'app'),clDir=path.join(tmp,'claude');
  copyDir(dist,appDir);fs.mkdirSync(clDir);fs.copyFileSync(path.join(ROOT,'index.html'),path.join(clDir,'index.html'));
- const A=await serve(appDir),C=await serve(clDir),br=await chromium.launch();
+ const A=await serve(appDir),C=await serve(clDir),br=introSeen(await chromium.launch());
  try{for(const [n,f] of [['manifest',()=>manifest(br,A.url)],['offline',()=>offline(br,A.url)],['update',()=>update(br,A.url,appDir)],['updateFresh',()=>updateFresh(br,A.url,appDir)],['install',()=>install(br,A.url)],['back',()=>back(br,A.url)],['claude',()=>claude(br,C.url)]])
   try{await f()}catch(e){ok(false,n+': '+e.message.split('\n')[0])}}
  finally{await br.close();A.s.close();C.s.close();fs.rmSync(tmp,{recursive:true,force:true})}

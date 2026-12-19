@@ -26,7 +26,7 @@ function renderLive(){
  if(LV.stop){LV.stop();LV.stop=null}
  const box=$('#l-diag');box.hidden=!it;
  if(it){const dg=normDiagram(it.diagram),c=dg.court,sv=$('#l-svg');
-  sv.setAttribute('viewBox',vb(c));sv.innerHTML=courtMarkup(c)+layerMarkup(dg.frames[0]);
+  sv.setAttribute('viewBox',vb(c));sv.innerHTML=courtMarkup(c)+layerMarkup(dg.frames[0],{court:c});
   $('#l-dplay').hidden=dg.frames.length<2;$('#l-dplay').textContent='Ablauf abspielen';
   $('#l-pts').innerHTML=ptsArr(it.points).map(x=>`<li>${esc(x)}</li>`).join('')}
  $('#l-steps').innerHTML=bl.map((x,i)=>`<i class="${i<LV.i?'done':i===LV.i?'cur':''}" style="flex:${Math.max(1,num(x.minutes))}" title="${esc(x.title)}"></i>`).join('');
@@ -48,7 +48,7 @@ $('#l-dplay').addEventListener('click',()=>{
  const p=planById(LV.p),b=p&&blocksOf(p)[LV.i],it=b&&b.itemId&&findItem(b.itemId);if(!it)return;
  if(LV.stop){LV.stop();LV.stop=null;$('#l-dplay').textContent='Ablauf abspielen';return}
  const dg=normDiagram(it.diagram),c=dg.court,sv=$('#l-svg'),court=courtMarkup(c);$('#l-dplay').textContent='Stopp';
- LV.stop=animate(dg,0,(i,pos,alpha)=>{sv.innerHTML=court+layerMarkup(dg.frames[i],{pos,alpha})},()=>{LV.stop=null;$('#l-dplay').textContent='Noch einmal'});
+ LV.stop=animate(dg,0,(i,pos,alpha)=>{sv.innerHTML=court+layerMarkup(dg.frames[i],{pos,alpha,court:c})},()=>{LV.stop=null;$('#l-dplay').textContent='Noch einmal'});
 });
 
 // ---------- wiring
@@ -68,6 +68,12 @@ $('#pre-o').insertAdjacentHTML('beforeend',Object.keys(OFF).map(k=>`<option>${k}
 $('#pre-d').insertAdjacentHTML('beforeend',Object.keys(DEF).map(k=>`<option>${k}</option>`).join(''));
 $('#pre-o').addEventListener('change',e=>{applyOff(e.target.value);e.target.value=''});
 $('#pre-d').addEventListener('change',e=>{applyDef(e.target.value);e.target.value=''});
+$('#guides').insertAdjacentHTML('beforeend',GUIDES.map(([id,n])=>`<label class="chk"><input type="checkbox" data-g="${id}"> ${n}</label>`).join(''));
+$('#guides').addEventListener('change',e=>{const id=e.target.dataset.g;if(!id)return;const on=e.target.checked;stopAnim();
+ mutate(()=>{const f=fr(),g=guidesOf(f).filter(x=>x!==id);if(on)g.push(id);setGuides(f,g)});
+ if(id==='bk'&&on&&!fr().tokens.some(t=>t.t==='b'))toast('Die Ball-Korb-Linie erscheint, sobald ein Ball auf dem Feld liegt')});
+$('#g-all').addEventListener('click',()=>{const g=guidesOf(fr());stopAnim();mutate(()=>{for(const f of B.frames)setGuides(f,g)});
+ toast(g.length?'Hilfslinien in allen Schritten wie hier':'Hilfslinien in allen Schritten aus',{label:'Rückgängig',fn:doUndo})});
 fillCats();
 $('#f-level').innerHTML=LEVELS.map(c=>`<option>${c}</option>`).join('');
 {const sb=$('#selbody');let before=null;
@@ -92,7 +98,7 @@ $('#lf-cat').addEventListener('change',e=>{LF.cat=e.target.value;renderLib()});
 $('#lf-level').addEventListener('change',e=>{LF.level=e.target.value;renderLib()});
 $('#lf-mine').addEventListener('change',e=>{LF.mine=e.target.checked;renderLib()});
 $('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;LF.kind=b.dataset.k;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillLibCats();renderLib()});
-$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
+$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-samples'){HUD.lib.samples=true;hudChanged();if(!$('#hud').hidden)hudPanel()}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
 $('#lib-new').addEventListener('click',()=>{location.hash='tafel';newBoard()});
 $('#lib-exp').addEventListener('click',expAll);$('#lib-imp').addEventListener('click',impPick);
 // training
@@ -115,6 +121,7 @@ $('#tr').addEventListener('input',e=>{
 $('#tr').addEventListener('focusout',()=>{setTimeout(()=>{const ed=$('#p-ed');if(edDirty&&ed&&!ed.contains(document.activeElement)){edDirty=false;renderEditor()}},0)});
 // keyboard
 document.addEventListener('keydown',e=>{
+ if($('#intro').open)return;
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
  if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
  if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
@@ -180,7 +187,7 @@ $('#upd-go').addEventListener('click',updGo);
 $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 // the back button (Android, browser): opening a window, a sheet, a menu or the settings adds a history entry with the same
 // address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
-const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
+const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
  {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()}];
 let laySkip=0;
@@ -194,7 +201,7 @@ function layInit(){
  // the layers step through history in place: the browser must not scroll back to a position it kept for the entry
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  const mo=new MutationObserver(laySync);
- for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
+ for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
  for(const s of ['#tmore','#hud','#live'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{
@@ -206,14 +213,17 @@ function layInit(){
 // a .json file opened with the installed app (Chrome and Edge on computers) goes to the import preview
 function fileLaunch(){
  if(!('launchQueue' in window))return;
- launchQueue.setConsumer(async p=>{const h=p&&p.files&&p.files[0];if(!h)return;try{const f=await h.getFile();location.hash='bibliothek';impFile(f)}catch(e){}});
+ launchQueue.setConsumer(async p=>{const h=p&&p.files&&p.files[0];if(!h)return;IN.file=true;
+  // the introduction gives way; its layer leaves the history before the address changes
+  if($('#intro').open){introClose();await new Promise(r=>setTimeout(r,60))}
+  try{const f=await h.getFile();location.hash='bibliothek';impFile(f)}catch(e){}});
 }
 function start(data){
  B=validBoard(data&&data.board)||validBoard(ls.get('courtplan.board',null))||boardFromItem(SAMPLES.find(s=>s.id==='s-horns'),false);
  icons();setTool('sel',true);resetPlayBtn();
  const go=()=>{addEventListener('hashchange',route);route()};
  // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
- if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch()});return}
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();introMaybe()});return}
  setStatus('connecting');go();
  try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
  connect();
