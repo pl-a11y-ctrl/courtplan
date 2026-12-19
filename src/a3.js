@@ -552,7 +552,7 @@ function addToken(t,p){
  else if(t==='c')n='T';
  if(f.tokens.some(x=>x.id===id))id=t+uid();
  const o={id,t,n,x:R(p[0]),y:R(p[1])};
- if(t==='b'){const pp=personAt(p,7);o.holder=pp?pp.id:null;if(pp){o.x=R(pp.x+BOFF[0]);o.y=R(pp.y+BOFF[1])}}
+ if(t==='b'){const pp=personAt(p,7);o.holder=pp?pp.id:null;if(pp){const q=ballSpot(pp,p);o.x=q[0];o.y=q[1]}}
  f.tokens.push(o);return id;
 }
 // lines, balls and ends that travel with a figure while it is dragged
@@ -625,7 +625,10 @@ function onDown(e){
    leads:i===n&&RUNS.has(l.k)&&l.from!=null?f.lines.filter(m=>m.k==='pass'&&m.to===l.from&&dist(lastPt(m.pts),end)<.6):[]};
   e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();return}}
  if(tool==='sel'||TOKEN_T.has(tool)){
-  if(tk){const t=f.tokens.find(x=>x.id===tk.dataset.tk);if(t){selId=t.id;drag={t,o:[p[0]-t.x,p[1]-t.y],s:snap(),m:false,att:attachInfo(t)}}}
+  if(tk){const t=f.tokens.find(x=>x.id===tk.dataset.tk);
+   // the ball tool on a figure without a ball: the ball goes to her, to the rim where it was tapped
+   if(t&&tool==='b'&&PEOPLE(t)&&!f.tokens.some(x=>x.t==='b'&&x.holder===t.id)){mutate(()=>{selId=addToken('b',clampP(p))});e.preventDefault();return}
+   if(t){selId=t.id;drag={t,o:[p[0]-t.x,p[1]-t.y],s:snap(),m:false,att:attachInfo(t)}}}
   else if(ln&&tool==='sel'){const l=f.lines.find(x=>x.id===ln.dataset.ln);if(l){
    if(dbl('l'+l.id,p)&&selId===l.id){insertPoint(l,p);e.preventDefault();return}
    selId=l.id;const T=tokMap(f);
@@ -675,7 +678,7 @@ function endPtr(e){
  if(drag){const d=drag;drag=null;
   if(d.added&&!d.m){d.l.pts.splice(d.h,1);if(d.l.k==='pass'&&d.l.pts.length<3)delete d.l.curved;drawLayer();renderSel();return}
   if(d.m){
-   if(d.t&&d.t.t==='b'){const pp=personAt(tokPos(d.t),7);if(pp){d.t.holder=pp.id;d.t.x=R(pp.x+BOFF[0]);d.t.y=R(pp.y+BOFF[1])}else d.t.holder=null}
+   if(d.t&&d.t.t==='b'){const pp=personAt(tokPos(d.t),7);if(pp){d.t.holder=pp.id;const q=ballSpot(pp,tokPos(d.t));d.t.x=q[0];d.t.y=q[1]}else d.t.holder=null}
    if(d.h!=null){const l=d.l,n=l.pts.length-1;
     if(d.h===0)setStart(l,l.pts[0]);
     else if(d.h===n){setEnd(l,l.pts[n]);for(const m of d.kids)m.pts[0]=lastPt(l.pts).slice();for(const m of d.leads)m.pts[m.pts.length-1]=lastPt(l.pts).slice()}}
