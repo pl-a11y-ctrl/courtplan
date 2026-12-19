@@ -40,6 +40,7 @@ node tests/geraete-test.js
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
 - `hilfslinien-test.js`: Hilfslinien pro Schritt (Korb-Korb-Linie, Freiwurflinie und Zonenlinien verlängert, Ball-Korb-Linie) – auf der Tafel, in den Schrittbildern und gespeicherten Spielzügen, im Halb- und Ganzfeld
+- `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
 - `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel

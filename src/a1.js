@@ -37,7 +37,7 @@ const vb=c=>`-8 -8 ${COURT[c].w+16} ${COURT[c].h+16}`;
 const I={
  sel:'<path d="M6 3l12 9.5-5.2.8 3.1 6.1-2.6 1.3-3.1-6.2L6 18z" fill="currentColor"/>',
  o:'<circle cx="12" cy="12" r="8.5"/><text x="12" y="16.3" class="it">1</text>',
- d:'<circle cx="12" cy="12" r="8.5"/><text x="12" y="16.3" class="it">X</text>',
+ d:'<path d="M3 12Q12 -1 21 12Q12 6 3 12Z" fill="currentColor"/><circle cx="12" cy="16.5" r="4"/>',
  b:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6.5 5.8c3 3.3 3 9.1 0 12.4M17.5 5.8c-3 3.3-3 9.1 0 12.4" stroke-width="1.5"/>',
  k:'<path d="M12 4l5.5 13h-11z"/><path d="M4 19.5h16"/>',
  c:'<circle cx="12" cy="12" r="8.5"/><text x="12" y="16.3" class="it">T</text>',
@@ -157,6 +157,10 @@ const TRAD=t=>t.t==='b'?2.2:t.t==='k'?3.2:4.3;
 const tokPos=t=>[num(t.x),num(t.y)];
 const atTok=(p,t)=>!!t&&!!p&&dist(p,tokPos(t))<.6;
 const GAP=.8,BOFF=[3.6,-3.6],BESIDE=9.2,PAUSE=300,CATCH=6;
+// a ball held by a figure sits on a ring around her, on the side where the user let it go; BOFF is the standard side
+// (where a ball is caught, or given with "Hat den Ball", there is no point to go by)
+const BRING=Math.hypot(BOFF[0],BOFF[1]);
+function ballSpot(h,p){const dx=p[0]-h.x,dy=p[1]-h.y,L=Math.hypot(dx,dy),u=L<.5?[BOFF[0]/BRING,BOFF[1]/BRING]:[dx/L,dy/L];return [R(h.x+u[0]*BRING),R(h.y+u[1]*BRING)]}
 const LK=[['move','Laufweg'],['dribble','Dribbling'],['pass','Pass'],['screen','Block'],['handoff','Übergabe'],['shot','Wurf'],['free','Freihand']];
 const LKN=Object.fromEntries(LK);
 const ACT=new Set(['move','dribble','pass','screen','handoff','shot']);
@@ -377,12 +381,17 @@ function lineShapes(l,T,s=1,frac=1,rad=TRAD){
  return out;
 }
 const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in'};
-function tokenMarkup(t,sel){
+// a defender: a crescent whose back looks at the basket, with a small disc for the number in its hollow.
+// rot: degrees; 0 is the back up, as in the half court below the basket.
+const CRES='M-8 3.2Q0 -11.6 8 3.2Q0 -6.8 -8 3.2Z';
+function tokenMarkup(t,sel,rot=0){
  const ty=typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o';
  const a=`class="tk ${ty}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
  if(ty==='b')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.2" class="ring"/>':''}<circle r="2.2" class="bl"/><path d="M-2.2 0H2.2M0-2.2V2.2M-1.5-1.6Q-.4 0-1.5 1.6M1.5-1.6Q.4 0 1.5 1.6" class="sm"/></g></g>`;
  if(ty==='k')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.6" class="ring"/>':''}<path d="M0-3.2L2.7 2.4H-2.7Z" class="cn"/><path d="M-1.2-.4H1.2" class="cs"/><rect x="-3.4" y="2.2" width="6.8" height="1" rx=".3" class="cn"/></g></g>`;
  const lab=String(t.n??'').slice(0,3);
+ if(ty==='d'){const fs=lab.length>2?2.7:lab.length>1?3.4:4;
+  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="cr" d="${CRES}"/></g><circle r="3.2" class="bd"/><text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g></g>`}
  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="6.3" class="ring"/>':''}<circle r="4.3" class="bd"/><text y="${lab.length>1?1.35:1.7}" font-size="${lab.length>1?3.7:4.8}">${esc(lab)}</text></g></g>`;
 }
 // small numbers for the order of actions (only where the order is not all the same)
@@ -394,10 +403,14 @@ function badgeMarkup(fr,T,sel){
  return s;
 }
 const ORDER={k:0,c:1,d:2,o:3,b:4};
+// the back of a defender's crescent looks at the nearest basket (without a court it points up)
+function defRot(c,p){const K=BASKETS[c];if(!K)return 0;let k=K[0];for(const x of K)if(dist(x,p)<dist(k,p))k=x;
+ const a=Math.atan2(k[1]-p[1],k[0]-p[0])*180/Math.PI+90;return a>180?a-360:a}
 function layerMarkup(fr,o={}){
  const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{};
  const L=(Array.isArray(fr.lines)?fr.lines:[]).map(l=>lineMarkup(l,o.sel===l.id,T,al[l.id])).join('');
- const Tk=[...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0)).map(t=>{const p=o.pos&&o.pos[t.id];return tokenMarkup(p?{...t,x:p[0],y:p[1]}:t,o.sel===t.id)}).join('');
+ const Tk=[...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0)).map(t=>{const p=o.pos&&o.pos[t.id],u=p?{...t,x:p[0],y:p[1]}:t;
+  return tokenMarkup(u,o.sel===t.id,t.t==='d'&&o.court?defRot(o.court,[num(u.x),num(u.y)]):0)}).join('');
  return `${o.court?guideMarkup(o.court,fr,o.pos):''}<g>${L}</g><g>${Tk}</g>${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
 }
 function diagramSVG(dg,fi=0,small=false){
@@ -415,7 +428,7 @@ function toolIcon(id,size){
 }
 function legendHTML(){
  const lines=LK.map(([k,n])=>`<li><svg viewBox="0 0 34 14" class="dg" aria-hidden="true">${lineMarkup({id:'lg-'+k,k,c:k==='free'?'f':'o',pts:LEX[k],order:1},false,null)}</svg>${n.replace('ungs','ungs\u00ad')}</li>`).join('');
- const toks=[['o','1','Angriff'],['d','X1','Verteidigung'],['c','T','Trainer:in'],['b','','Ball'],['k','','Hütchen']].map(([t,n,name])=>`<li><svg viewBox="-7 -7 14 14" class="dg tok" aria-hidden="true">${tokenMarkup({id:'lg-'+t,t,n,x:0,y:0})}</svg>${name}</li>`).join('');
+ const toks=[['o','1','Angriff'],['d','X1','Verteidigung'],['c','T','Trainer:in'],['b','','Ball'],['k','','Hütchen']].map(([t,n,name])=>`<li><svg viewBox="-8 -8 16 16" class="dg tok" aria-hidden="true">${tokenMarkup({id:'lg-'+t,t,n,x:0,y:0})}</svg>${name}</li>`).join('');
  return `<ul class="leg">${lines}</ul><ul class="leg">${toks}</ul><p class="info">Liegt der Ball an einer Figur, hat sie den Ball. Zahlen an den Linien zeigen die Reihenfolge im Ablauf, gleiche Zahlen laufen gleichzeitig.</p>`;
 }
 
