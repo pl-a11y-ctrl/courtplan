@@ -1,87 +1,118 @@
+---
+name: Courtplan
+description: Taktiktafel, Bibliothek, Trainingsplaner und Video-Zeichnungen für Basketball-Trainer:innen. Ein warmes Hallenparkett als einziger Farbträger, darum ein ruhiger neutraler Rand und ein Akzent in Hallenband-Gelb.
+colors:
+  hallenweiss: "#f5f4f0"
+  bankgrau: "#ebeae5"
+  mappe: "#ffffff"
+  tafelschwarz: "#14171a"
+  kreide: "#eceae6"
+  nacht: "#0f1114"
+  nacht-flaeche: "#171a1e"
+  nacht-bank: "#1e2227"
+  hallenband: "#f2c200"
+  hallenband-tinte: "#7a5c00"
+  ball: "#f26a21"
+  parkett: "#e3c49b"
+  parkett-nacht: "#6a543e"
+  zone: "#2f6b7d"
+  zone-nacht: "#2a5563"
+  fehler: "#b3261e"
+  erfolg: "#1e7d3a"
+  warnung: "#9a6200"
+typography:
+  zahl-timer: {fontFamily: "Barlow Condensed", fontWeight: 700, fontSize: "clamp(3.5rem,12vw,7rem)", lineHeight: 1, fontFeature: "tabular-nums"}
+  titel: {fontFamily: "Barlow Condensed", fontWeight: 700, fontSize: "2rem", lineHeight: 1.05, letterSpacing: "0.01em"}
+  zahl: {fontFamily: "Barlow Condensed", fontWeight: 700, fontSize: "1rem", fontFeature: "tabular-nums"}
+  abschnitt: {fontFamily: "Barlow", fontWeight: 600, fontSize: "1rem", lineHeight: 1.15}
+  text: {fontFamily: "Barlow", fontWeight: 400, fontSize: "0.9375rem", lineHeight: 1.5}
+  knopf: {fontFamily: "Barlow", fontWeight: 600, fontSize: "0.875rem"}
+  hinweis: {fontFamily: "Barlow", fontWeight: 400, fontSize: "0.8125rem", lineHeight: 1.45}
+rounded: {feld: 6px, karte: 10px, blatt: 14px, rund: 9999px}
+spacing: {s1: 4px, s2: 8px, s3: 12px, s4: 16px, s5: 24px, s6: 32px}
+sizes: {steuerung: 36px, steuerung-kompakt: 32px, steuerung-gross: 44px, beruehrung: 44px, beruehrung-gross: 56px, werkzeug: 48px}
+---
+
 # Courtplan – Design
 
-Dieses Dokument legt fest, wie Courtplan aussehen und sich anfühlen soll. Es ist die Vorlage für alle Änderungen an `src/head.html` (Tokens und Stile) und `src/body.html` (Aufbau).
+Dieses Dokument legt fest, wie Courtplan aussieht und sich anfühlt. Es ist die Vorlage für Änderungen an `src/head.html` (Tokens, Stile) und `src/body.html` (Aufbau). Das Format folgt den DESIGN.md-Dateien aus dem Katalog von getdesign.md: Tokens oben, darunter Begründung und Regeln je Bereich.
 
-> **Hinweis zur Herkunft:** Die Mobbin-Suche nach Referenz-Screenshots war nicht möglich (Mobbin verlangt einen Bezahlplan). Die Richtung unten stammt deshalb aus dem Produkt selbst (Basketball-Training, Hallenboden, Taktikmappe) und aus bekannten Mustern der Nische: Taktiktafeln, Trainingsplaner, Video-Analyse. Liegen Screenshots vor, wird dieses Dokument daran geprüft und nachgeschärft.
+## Overview
 
-## 1. Wofür die App da ist
+**Wofür:** Trainer:innen zeichnen Spielzüge, legen sie ab, spielen sie ab, planen Einheiten mit Timer und markieren Szenen im Video. Am Hallenrand mit dem Tablet, zu Hause am Laptop, oft offline, mit Fingern statt Maus, bei schlechtem Licht.
 
-- **Wer:** Trainer:innen im Verein, am Hallenrand, am Laptop zu Hause und mit dem Tablet in der Hand.
-- **Aufgabe:** Spielzüge zeichnen, ablegen, abspielen; Trainingseinheiten planen und mit dem Timer durchführen; Szenen im Video markieren.
-- **Bedingungen:** laute Halle, schlechtes Licht, Finger statt Maus, oft offline. Die Oberfläche muss auf einen Blick lesbar sein und mit einer Hand zu bedienen.
+**Leitidee: Das Spielfeld ist die Farbe, alles andere ist Hallenrand.** Das Parkett ist das Einzige in der App mit Wärme und Charakter. Leisten, Listen und Dialoge sind neutral und treten zurück. Das gleiche Prinzip nutzt Nikes Oberfläche, deren Farbe allein aus den Fotos kommt; bei Courtplan kommt sie aus dem Spielfeld und seinen Daten.
 
-## 2. Leitidee: Die Tafel ist das Spielfeld, alles andere ist Hallenrand
+Drei Regeln folgen daraus:
 
-Das Spielfeld ist das Einzige in der App, das Farbe und Charakter haben darf. Es ist groß, warm und holzig. Alles drumherum (Leisten, Listen, Dialoge) ist ruhig, hell oder dunkel neutral und tritt zurück, wie der Hallenrand neben dem Parkett.
+1. **Der Ball bleibt das Orange.** Orange gehört dem Ball und den Daten auf dem Feld. Die Bedienung bekommt eine andere Akzentfarbe, damit Bedienelement und Spielinhalt nie verwechselt werden.
+2. **Zahlen sind Trikotnummern.** Schritt, Spielernummer, Dauer und Timer stehen in der schmalen Zahlenschrift, wie auf Trikot und Anzeigetafel.
+3. **Eine Handlungsfarbe.** Wie bei Todoist (eine einzige, greifbare Aktionsfarbe) hat die ganze Oberfläche genau einen Akzent. Er heißt „auswählen und handeln“ und sonst nichts.
 
-Daraus folgen drei Regeln:
+**Herkunft der Richtung:** Die Mobbin-Suche war nicht möglich (Bezahlplan nötig), und die getdesign.md-MCP braucht ein Login, das in dieser Sitzung fehlt. Gelesen wurden die frei zugänglichen Katalogeinträge Nike (Sport, Monochrom plus Inhalt), Todoist (ein Akzent, Planer), Loom (Video) und Figma (Werkzeugleiste und Zeichenfläche). Nichts davon wird nachgebaut; übernommen sind nur die Prinzipien oben.
 
-1. **Der Ball bleibt das Orange.** Orange gehört dem Ball und den Daten auf dem Feld. Die Bedienoberfläche bekommt eine andere Akzentfarbe, damit Bedienelemente und Spielinhalt nie verwechselt werden.
-2. **Zahlen sind Trikotnummern.** Schrittzähler, Spielernummern, Timer und Dauer werden in der schmalen Zahlenschrift gesetzt, wie auf Trikot und Anzeigetafel.
-3. **Struktur wird aus der Halle geborgt.** Linien, Klebeband-Streifen und Bänke stehen für echte Ordnung (Trennung, Auswahl, Reihenfolge), nicht als Schmuck.
+## Colors
 
-## 3. Farben
+### Oberfläche
 
-Die Namen folgen dem Ort, nicht der Funktion. Die Zuordnung zu den vorhandenen Variablen steht rechts.
+| Token | Hell | Dunkel | Variable |
+|---|---|---|---|
+| Grund | `hallenweiss` #f5f4f0 | `nacht` #0f1114 | `--bg` |
+| Leiste, Auswahl, Hover | `bankgrau` #ebeae5 | `nacht-bank` #1e2227 | `--pan` |
+| Karte, Dialog | `mappe` #ffffff | `nacht-flaeche` #171a1e | `--card` |
+| Text und Linien | `tafelschwarz` #14171a | `kreide` #eceae6 | `--ink` |
 
-| Name | Hell | Dunkel | Variable | Rolle |
-|---|---|---|---|---|
-| Hallenweiß | `#f5f4f0` | – | `--bg` | Grundfläche |
-| Bankgrau | `#ebeae5` | `#1e2227` | `--pan` | Leisten, Auswahl, Hover |
-| Mappe | `#ffffff` | `#171a1e` | `--card` | Karten, Dialoge |
-| Tafelschwarz | `#14171a` | `#0f1114` | `--ink` (hell) / `--bg` (dunkel) | Text, Dunkelmodus-Grund |
-| Kreide | `#14171a` auf Hell, `#eceae6` auf Dunkel | | `--ink` | Text und Linien |
-| Hallenband | `#f2c200` | `#f2c200` | `--acc` | der eine Akzent der Oberfläche |
-| Hallenband dunkel | `#7a5c00` | – | neu: `--acc-ink` | Akzent als Schrift oder Linie auf Hell |
-| Ball | `#f26a21` | `#f26a21` | `--ball` | nur Ball und Felddaten |
+### Akzent
 
-**Der Akzent ist Hallenband-Gelb**, die Farbe des Klebebands, mit dem Linien auf Hallenböden markiert werden, und des Textmarkers an der Taktikmappe. Er ist an Tafelschwarz als Text (`--acct`) mit über 10:1 Kontrast lesbar, im Dunkelmodus ebenso auf dem Grund.
+| Token | Wert | Variable | Einsatz |
+|---|---|---|---|
+| `hallenband` | #f2c200 | `--acc` | Füllung: Hauptknopf, gewähltes Werkzeug, Fortschritt, aktive Reiterkante |
+| `hallenband-tinte` | #7a5c00 (hell) | neu: `--acc-ink` | Akzent als Schrift oder dünne Linie auf Hell, über 5:1 |
+| `tafelschwarz` auf Gelb | #14171a | `--acct` | Schrift und Symbole auf Gelb, über 10:1 |
 
-Einsatz des Akzents, und nur hier:
+Hallenband-Gelb ist die Farbe des Klebebands, mit dem Linien auf Hallenböden markiert werden, und des Textmarkers an der Taktikmappe. Es ersetzt das bisherige Orange (`#c04a1a` / `#f0874f`), das dem Ball zu nahe lag.
 
-- Hauptknopf (Füllung gelb, Text schwarz): *Abspielen*, *Speichern*, *Starten*.
-- Gewählter Schritt, gewähltes Werkzeug, aktiver Reiter (gelbe Unterkante bzw. gelbe Füllung, kein farbiger Text).
-- Fokusring (`2px` Hallenband mit `2px` Abstand, dazu ein schwarzer Innenring, damit er auf Gelb und auf Holz sichtbar ist).
-- Fortschritt im Timer.
-
-Der Akzent steht nie als Textfarbe auf Hell. Dort gilt `--acc-ink`. Status bleibt wie bisher: Fehler `--bad`, Erfolg `--ok`, Warnung `--warn`.
-
-Hochkontrast-Modus (`data-contrast=high`) bleibt erhalten: Linien dunkler, Akzent unverändert, Schrift `--mute` stärker.
+**Gelb trägt immer schwarze Schrift, nie weiße.** Gelb auf hellem Grund hat nur etwa 1,5:1 Kontrast und genügt deshalb nicht als alleiniges Zeichen. Wo etwas „gewählt“ ist, kommt zur gelben Fläche eine zweite Markierung dazu: ein `2px`-Rahmen in `--ink` oder die gelbe Fläche selbst als gefüllte Form.
 
 ### Spielfeld
 
-Das Spielfeld behält Holz, Zonenfarbe und Linien. Es wird nicht gestylt, sondern nur sauber gehalten:
+Holz, Zone und Linien bleiben, wie sie sind (`--floor`, `--paint`, `--wood`, `--ln`):
 
-- Parkett `#e3c49b` (hell) / `#6a543e` (dunkel), Zone `#2f6b7d` bzw. `#2a5563`, Rand `#cfae86` bzw. `#4c3c2c`.
-- Spielerfiguren behalten schwarze Scheiben mit weißer Nummer (Angriff) und Mondsichel (Verteidigung).
-- Der Rand um das Feld ist so breit, dass er zugleich Platz für Griffe und Ziehflächen gibt.
+| Token | Hell | Dunkel |
+|---|---|---|
+| Parkett | #e3c49b | #6a543e |
+| Zone | #2f6b7d | #2a5563 |
+| Ball | #f26a21 | #f26a21 |
 
-## 4. Schrift
+### Status
 
-Die Schriften sind schon lokal eingebunden (offline, keine fremden Adressen, siehe CSP). Es bleibt bei **Barlow** und **Barlow Condensed**, aber mit klarer Aufgabenteilung:
+`fehler` #b3261e, `erfolg` #1e7d3a, `warnung` #9a6200 (hell; dunkel heller, wie bisher in `--bad`, `--ok`, `--warn`). Warnung ist Bernstein und bleibt vom Akzent getrennt.
 
-| Aufgabe | Schrift | Gewicht | Größe |
-|---|---|---|---|
-| Ansichtstitel (z. B. Name der Einheit) | Barlow Condensed | 700 | 2rem, Zeilenhöhe 1.05 |
-| Abschnittstitel in Seitenleiste und Dialogen | Barlow | 600 | 1rem, Satzschrift |
-| Fließtext, Felder, Knöpfe | Barlow | 400/600 | 0.875–1rem |
-| Zahlen: Schritt, Spielernummer, Dauer, Timer | Barlow Condensed | 700, tabellarisch | 1–3rem je nach Ort |
-| Nebentext, Hilfen | Barlow | 400 | 0.8125rem, `--mute` |
+## Typography
 
-Regeln:
+Die Schriften sind lokal eingebunden (offline, keine fremden Adressen, siehe Content-Security-Policy). Es bleibt bei **Barlow** und **Barlow Condensed**, nur die Aufgaben werden klarer verteilt.
 
-- **Abschnittstitel in der Seitenleiste (bisher GROSSBUCHSTABEN, gesperrt) werden in Satzschrift gesetzt**: „Legende“, „Aufstellung“, „Hilfslinien“. Großschreibung sagt dort nichts, die Gewichtung `600` genügt.
-- Der Timer im Training ist die größte Schrift der App (`clamp(3.5rem, 12vw, 7rem)`), schmale Zahlen, tabellarisch, damit sie aus fünf Metern lesbar ist.
-- Textzeilen bleiben unter 70 Zeichen. Alle Größen skalieren mit `--fsc` (Schriftgröße in „Ansicht anpassen“).
+| Rolle | Token | Einsatz |
+|---|---|---|
+| Ansichtstitel | `titel` | Name der Einheit, des Spielzugs, der Ansicht |
+| Abschnitt | `abschnitt` | Seitenleiste, Dialoge, in Satzschrift: „Legende“, „Aufstellung“ |
+| Zahlen | `zahl`, `zahl-timer` | Schrittnummer, Spielernummer, Dauer, Timer; immer tabellarisch |
+| Fließtext, Felder | `text` | Beschreibungen, Eingaben |
+| Knöpfe | `knopf` | alle Schaltflächen |
+| Nebentext | `hinweis` | Hilfen, Beispiel-Kennzeichnung, `--mute` |
 
-## 5. Form und Fläche
+### Grundsätze
 
-- **Radien nach Rang:** Felder und Knöpfe `6px`, Karten und Leisten `10px`, Dialoge und die Schrittleiste `14px`, Vorschaubilder der Schritte `6px` (wie das Feld selbst). Eine Stufe pro Rang statt ein Radius für alles.
-- **Linien statt Schatten.** Karten tragen eine `1px`-Linie (`--rule`), keinen Schatten. Schatten (`--sh`) gibt es nur für das, was über der Tafel schwebt: Menüs, Dialoge, die Werkzeugleiste am Handy.
-- **Dichte:** Die drei Stufen (kompakt `32px`, Standard `36px`, groß `44px`) und die Berührungsmaße (`44px`, bei großer Dichte `56px`) bleiben. Berührungsflächen sind nie kleiner als `44px`.
-- **Gelber Streifen als Wiedererkennung:** Genau eine Stelle trägt ihn: die `3px`-Unterkante unter dem aktiven Reiter der Hauptnavigation. Er sieht aus wie ein Stück Hallenband und ersetzt die bisherige orangefarbene Linie.
+- **Abschnittstitel in der Seitenleiste werden von GROSSBUCHSTABEN mit Sperrung auf Satzschrift umgestellt.** Die Großschreibung sagt dort nichts, das Gewicht 600 genügt.
+- Der **Timer** ist die größte Schrift der App und aus fünf Metern lesbar.
+- Zeilenlänge unter 70 Zeichen. Alle Größen skalieren mit `--fsc` („Ansicht anpassen“).
+- Schriftersatz: Fehlt Barlow, greift `system-ui`; die Zahlen verlieren dann nur ihre Schmalheit.
 
-## 6. Aufbau je Ansicht
+## Layout
+
+### Abstände und Raster
+
+Achtpunkt-Raster mit Viertelschritt (`s1` 4px bis `s6` 32px). Die Dichte (kompakt `32px`, Standard `36px`, groß `44px`) bleibt in „Ansicht anpassen“ wählbar. Berührungsflächen sind nie unter `44px`.
 
 ### Taktiktafel
 
@@ -97,84 +128,175 @@ Regeln:
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- Das Spielfeld bekommt allen freien Platz. Seitenleiste und Werkzeugleiste ziehen sich zusammen, bevor das Feld schrumpft.
-- **Werkzeugleiste links:** zwei Gruppen mit einer Trennlinie: *Figuren* (Auswahl, Spieler, Verteidiger, Ball, Hütchen, Text) und *Linien* (Lauf, Dribbling, Pass, Block u. a.). Das gewählte Werkzeug ist gelb gefüllt mit schwarzem Symbol. Mit „Beschriftungen“ (`data-labels`) steht der Name neben dem Symbol.
-- **Schrittleiste unten wie ein Filmstreifen:** Vorschaubilder mit Schrittnummer in Zahlenschrift, der aktive Schritt mit gelbem Rahmen. „+ Schritt“ als gestrichelte Fläche. Abspielen ist der einzige gelbe Vollknopf auf der Ansicht.
-- **Handy:** Feld oben, Schrittleiste darunter, Werkzeuge in einer unteren Leiste mit den häufigsten Werkzeugen und „Mehr“. Sie liegt über dem Sicherheitsrand (`--safe-b`).
+Das Feld bekommt allen freien Platz. Seitenleiste und Werkzeugleiste ziehen sich zusammen, bevor das Feld schrumpft.
 
 ### Bibliothek
 
-- Raster aus **Karten, die das Spielfeld zeigen**: Vorschaubild des ersten Schritts füllt die Karte, darunter Name, Kategorie, Schrittzahl in Zahlenschrift.
-- Filter als Reihe waagerecht scrollbarer Auswahlknöpfe (Angriff, Verteidigung, Übung, Eigene) oben, Suche darüber. Gewählter Filter ist gelb gefüllt.
-- Eigene und mitgelieferte Beispiele sind durch einen kleinen Hinweis („Beispiel“) in Nebentext unterscheidbar, nicht durch Farbe.
-- Leere Bibliothek: ein Satz und ein Knopf: „Noch nichts gespeichert. Zeichne einen Spielzug und speichere ihn.“ / *Zur Taktiktafel*.
+Raster aus Karten, die das Spielfeld zeigen (Vorschau des ersten Schritts füllt die Karte, darunter Name, Kategorie, Schrittzahl in Zahlenschrift). Oben Suche und eine waagerecht scrollbare Filterreihe. Beispiele sind durch einen Nebentext „Beispiel“ erkennbar, nicht durch Farbe.
 
 ### Training
 
-- **Eine Einheit ist eine Zeitleiste:** Blöcke stehen untereinander, ihre Höhe richtet sich nach der Dauer. Jeder Block zeigt Titel, Dauer in Zahlenschrift und das Vorschaubild der Übung. Die Summe steht oben.
-- Reihenfolge ändern durch Ziehen am Griff links (sichtbar, `44px` groß).
-- **Durchführung:** Vollbild, dunkel. Oben Name der Übung, in der Mitte der Timer in der größten Schrift, darunter Pause/Weiter in `56px`-Knöpfen. Der Fortschritt ist ein gelber Balken am unteren Rand. Das Vorschaubild der Übung steht daneben (quer) oder darüber (hoch).
+Eine Einheit ist eine **Zeitleiste**: Blöcke untereinander, ihre Höhe folgt der Dauer. Jeder Block zeigt Titel, Dauer und das Vorschaubild der Übung. Die Gesamtdauer steht oben. Reihenfolge ändern per Ziehen am Griff (`44px`).
+
+**Durchführung:** Vollbild, dunkel. Name der Übung, in der Mitte der Timer, darunter Pause und Weiter in `56px`-Knöpfen. Fortschritt als gelber Balken am unteren Rand. Das Vorschaubild steht daneben (quer) oder darüber (hoch).
 
 ### Video
 
-- Dunkle Bühne unabhängig vom Farbschema, damit Farben im Video nicht verfälscht werden.
-- Zeichenwerkzeuge in derselben Leiste und mit denselben Symbolen wie in der Tafel. Marken auf der Zeitleiste sind kleine gelbe Striche.
+Dunkle Bühne unabhängig vom Farbschema, damit Videofarben nicht verfälscht werden. Gleiche Zeichenwerkzeuge und Symbole wie in der Tafel. Marken auf der Zeitleiste sind kleine gelbe Striche.
 
-### Dialoge (Speichern, Ansicht anpassen, Datenschutz)
+## Elevation & Depth
 
-- Mittig am Rechner, als Blatt von unten am Handy. Titel in Satzschrift, der Hauptknopf unten rechts, „Abbrechen“ daneben als Textknopf.
-- Eine Sache pro Dialog. „Ansicht anpassen“ ist in Gruppen (Anzeige, Werkzeuge, Bibliothek, Einführung) mit Überschrift gegliedert.
+- **Linien statt Schatten.** Karten tragen eine `1px`-Linie (`--rule`), keinen Schatten.
+- Schatten (`--sh`) nur für Schwebendes: Menüs, Dialoge, die Werkzeugleiste am Handy.
+- Keine Verläufe, keine Glaseffekte.
 
-## 7. Texte
+## Shapes
 
-- Satzschrift, aktive Verben, ein Name pro Aktion durch den ganzen Ablauf: *Speichern* im Knopf, „Gespeichert“ in der Meldung.
-- Knöpfe sagen, was passiert: „Zu Bibliothek hinzufügen“, nicht „OK“.
-- Fehler sagen, was schiefging und was zu tun ist („Datei konnte nicht gelesen werden. Wähle eine Courtplan-Datei (.json).“). Keine Entschuldigung, keine Ausrufezeichen.
-- Anrede neutral und mit Doppelpunkt, wie im Rest der App („Trainer:innen“).
+| Token | Wert | Einsatz |
+|---|---|---|
+| `feld` | 6px | Felder, Knöpfe, Vorschaubilder der Schritte |
+| `karte` | 10px | Karten, Leisten, Seitenleisten-Blöcke |
+| `blatt` | 14px | Dialoge, Schrittleiste, Blatt am Handy |
+| `rund` | 9999px | Filterknöpfe, Status-Punkt |
 
-## 8. Bewegung
+Eine Stufe pro Rang statt ein Radius für alles.
 
-- **Auf Eingabe antworten, sonst ruhig.** Wählen, Ziehen, Einrasten und Dialoge dürfen sich bewegen (`.15s`, `--dur`), alles andere nicht.
-- **Ein inszenierter Moment:** Beim Abspielen laufen die Figuren und der Ball über das Feld. Das ist die einzige große Animation der App, und sie ist der Zweck der App.
+**Gelbe Kante:** Genau ein Zeichen der Marke: die `3px`-Unterkante unter dem aktiven Reiter der Hauptnavigation, wie ein Stück Hallenband.
+
+## Components
+
+Es gilt: **Hover ist nur Zugabe.** Jede Komponente ist im Ruhezustand und gedrückt vollständig verständlich, weil Tablets und Handys keinen Hover haben. Der Hover am Rechner färbt nur die Fläche leicht (`--pan`).
+
+### Buttons
+
+- **`knopf-haupt`:** Fläche `hallenband`, Schrift `tafelschwarz`, Radius `feld`, Höhe `--ctl`. Pro Ansicht genau einer (Abspielen, Speichern, Starten).
+- **`knopf-zweit`:** Fläche `mappe`, Rand `--rule2`, Schrift `--ink`.
+- **`knopf-text`:** ohne Rand und Fläche, für „Abbrechen“.
+- **`knopf-symbol`:** quadratisch (`--ctl`), Symbol `20px`, `aria-label` immer gesetzt.
+- **`knopf-gefahr`:** Schrift `fehler`, Hover mit 10 % Tönung; Löschen bestätigt immer.
+
+### Werkzeugleiste
+
+Zwei Gruppen mit einer Trennlinie: *Figuren* (Auswahl, Spieler, Verteidiger, Ball, Hütchen, Text) und *Linien* (Lauf, Dribbling, Pass, Block u. a.). Das gewählte Werkzeug hat gelbe Fläche, schwarzes Symbol und `2px`-Rahmen in `--ink`. Mit „Beschriftungen“ (`data-labels`) steht der Name neben dem Symbol. Am Handy liegt sie als untere Leiste über dem Sicherheitsrand (`--safe-b`) mit den häufigsten Werkzeugen und „Mehr“.
+
+### Schrittleiste (Filmstreifen)
+
+Vorschaubilder mit Schrittnummer in Zahlenschrift. Der **aktive Schritt** hat einen `2px`-Rahmen in `--ink` und einen gelben Nummernreiter oben links. „+ Schritt“ ist eine gestrichelte Fläche. Daneben: zurück, „Schritt 1 von 3“, weiter, Abspielen.
+
+### Reiter (Hauptnavigation)
+
+Text in `abschnitt`-Stärke, aktiver Reiter mit `--ink`-Schrift und gelber `3px`-Unterkante, inaktive in `--mute`.
+
+### Karten und Listen
+
+Karte `mappe` mit `1px`-Linie, Radius `karte`, Innenabstand `s4`. Beispiele tragen „Beispiel“ als Nebentext.
+
+### Felder und Auswahl
+
+Höhe `--ctl`, Rand `--line`, Radius `feld`; Fokus mit doppeltem Ring. Auf Touch-Geräten `1rem`, damit das Handy nicht heranzoomt.
+
+### Filterknöpfe
+
+Rund, `bankgrau`; gewählt: gelbe Fläche, schwarze Schrift, `1px`-Rand in `--ink`.
+
+### Dialoge
+
+Mittig am Rechner, als Blatt von unten am Handy. Titel in Satzschrift, Hauptknopf unten rechts, „Abbrechen“ als Textknopf daneben. Eine Sache pro Dialog; „Ansicht anpassen“ ist in Gruppen gegliedert.
+
+### Fokus
+
+`2px` Ring in `hallenband` mit `2px` Abstand, innen ein `1px`-Ring in `--ink`, damit er auf Gelb, Hell, Dunkel und Holz sichtbar bleibt.
+
+## Texte
+
+- Satzschrift, aktive Verben, ein Name je Aktion durch den ganzen Ablauf: *Speichern* im Knopf, „Gespeichert“ in der Meldung.
+- Knöpfe sagen, was passiert: „Zur Bibliothek hinzufügen“, nicht „OK“.
+- Fehler sagen, was schiefging und was zu tun ist („Datei konnte nicht gelesen werden. Wähle eine Courtplan-Datei (.json).“). Keine Entschuldigung.
+- Leere Bereiche laden zum Handeln ein: „Noch nichts gespeichert. Zeichne einen Spielzug und speichere ihn.“ / *Zur Taktiktafel*.
+- Neutrale Anrede mit Doppelpunkt, wie im Rest der App („Trainer:innen“).
+
+## Bewegung
+
+- **Auf Eingabe antworten, sonst ruhig.** Wählen, Ziehen, Einrasten und Dialoge dürfen sich bewegen (`.15s`, `--dur`).
+- **Ein inszenierter Moment:** Beim Abspielen laufen Figuren und Ball über das Feld. Das ist die einzige große Animation, und sie ist der Zweck der App.
 - Kein Einblenden von Abschnitten beim Laden, keine Hover-Bewegung auf Karten.
-- `prefers-reduced-motion` schaltet die Übergänge ab; das Abspielen springt dann von Schritt zu Schritt.
+- `prefers-reduced-motion` schaltet Übergänge ab; Abspielen springt dann von Schritt zu Schritt.
 
-## 9. Lesbarkeit und Bedienung
+## Do's and Don'ts
 
-- Kontrast mindestens 4.5:1 für Text, 3:1 für Bedienelemente und Spielfeldlinien. Gelb trägt immer schwarze Schrift, nie weiße.
-- Fokus ist auf Hell, Dunkel und auf Holz sichtbar (Ring aus zwei Farben).
-- Alle Funktionen sind per Tastatur erreichbar, Symbolknöpfe haben `aria-label`.
-- Ganze Oberfläche hell und dunkel (`light-dark()`), Wahl in „Ansicht anpassen“ oder vom System.
-- Prüfung auf 16 Geräten, hochkant und quer, wie in `tests/geraete-test.js`.
+### Do
 
-## 10. Was sich gegenüber heute ändert
+- Das Spielfeld groß und warm lassen, den Rand neutral.
+- Gelb nur für „auswählen und handeln“, immer mit schwarzer Schrift.
+- Zahlen in Barlow Condensed, tabellarisch.
+- Linien für Struktur, Schatten nur für Schwebendes.
+- Jede Auswahl mit zwei Zeichen markieren (Fläche und Rahmen).
 
-Heute: Barlow, neutrale Flächen, orangefarbener Akzent (`#c04a1a` / `#f0874f`), Abschnittstitel in gesperrten Großbuchstaben, Holz-Feld.
+### Don't
+
+- Kein Orange in der Bedienung; es gehört dem Ball.
+- Kein Gelb als Textfarbe auf Hell (dort `hallenband-tinte`) und keine weiße Schrift auf Gelb.
+- Keine Abschnittstitel in GROSSBUCHSTABEN, keine Eyebrow-Zeilen über Überschriften.
+- Kein Hover als einziges Zeichen für etwas.
+- Keine neuen Fremdadressen, keine Inline-Ereignisse (Content-Security-Policy).
+- Kein Farbverlauf, kein Schatten auf Karten.
+
+## Responsive Behavior
+
+### Breakpoints
+
+Wie bisher: bis `720px` Breite oder bei grobem Zeiger (`pointer:coarse`) gilt das Handy-Layout (`--ctl-c`, `44px`).
+
+### Touch Targets
+
+Mindestens `44px`; bei Dichte „groß“ `56px`. Griffe zum Ziehen sind `44px`.
+
+### Umbruch
+
+- Seitenleiste wandert unter das Feld, dann in den Einstellungs-Dialog.
+- Werkzeugleiste wird zur unteren Leiste.
+- Schrittleiste scrollt waagerecht.
+- Bibliothek: Raster von vier Spalten auf eine.
+
+### Bilder
+
+Spielfeld-Vorschauen behalten das Seitenverhältnis des Feldes und werden nie beschnitten.
+
+## Was sich gegenüber heute ändert
 
 | Bereich | Heute | Neu | Warum |
 |---|---|---|---|
 | Akzent | Orange, nahe am Ball | Hallenband-Gelb mit schwarzer Schrift | Bedienung und Ball nicht verwechseln, Kontrast in der Halle |
-| Aktiver Reiter | orange Unterkante | gelbe `3px`-Kante | einziges Wiedererkennungsmerkmal |
+| Aktiver Reiter | orange Unterkante | gelbe `3px`-Kante | ein Wiedererkennungsmerkmal |
+| Auswahl | nur Farbe | Farbe plus `--ink`-Rahmen | Gelb allein hat auf Hell zu wenig Kontrast |
 | Abschnittstitel | GROSSBUCHSTABEN, gesperrt | Satzschrift, Gewicht 600 | lesbarer, ruhiger |
-| Zahlen | gemischt | immer Barlow Condensed, tabellarisch | Trikot-/Anzeigetafel-Gefühl, Timer lesbar |
-| Karten | Linie plus Schatten | nur Linie; Schatten nur bei Schwebendem | ruhiger Hallenrand, Feld im Mittelpunkt |
-| Radien | 6 / 10 | 6 / 10 / 14 nach Rang | klare Hierarchie |
-| Bibliothek | Listen | Raster mit Spielfeld-Vorschau | das Feld ist das Bild der App |
+| Zahlen | gemischt | Barlow Condensed, tabellarisch | Anzeigetafel-Gefühl, Timer lesbar |
+| Karten | Linie plus Schatten | nur Linie | Feld im Mittelpunkt |
+| Radien | 6 / 10 | 6 / 10 / 14 | klare Rangfolge |
+| Bibliothek | Liste | Raster mit Spielfeld-Vorschau | das Feld ist das Bild der App |
 | Training | Liste | Zeitleiste nach Dauer, großer Timer | Übersicht, Lesbarkeit aus Distanz |
 
-Die Selbstprüfung vor dem Festlegen: Ein cremefarbener Grund mit Serif und Terrakotta, ein schwarzer Grund mit Neongrün oder eine Zeitungs-Optik hätten für jede App gepasst. Hallenband-Gelb und Trikotzahlen sind aus Basketball selbst abgeleitet. Das Gelb war zuerst auch für Warnungen vorgesehen und wurde davon getrennt (`--warn` bleibt Bernstein), damit der Akzent nur „auswählen und handeln“ bedeutet.
+Selbstprüfung: Cremefarbener Grund mit Serif und Terrakotta, Schwarz mit Neongrün oder Zeitungsoptik hätten zu jeder App gepasst. Hallenband-Gelb und Trikotzahlen stammen aus dem Basketball selbst.
 
-## 11. Umsetzung
+## Iteration Guide
 
 Reihenfolge, jeweils mit `sh build.sh` und den Prüfprogrammen aus der README (`geraete-test.js`, `hud-ueberarbeitung-test.js`, `onboarding-test.js`):
 
-1. **Tokens** in `src/head.html`: `--acc-l`, `--acc-d`, `--acct-l`, `--acct-d` ändern, `--acc-ink` ergänzen, Fokusring auf zwei Farben, `--r3:14px` ergänzen.
-2. **Schrift:** Abschnittstitel (`text-transform`, `letter-spacing`) zurücknehmen, Zahlen-Klasse `.num` auf Barlow Condensed.
-3. **Navigation und Werkzeugleiste:** Reiter-Kante und gewähltes Werkzeug in Gelb.
-4. **Schrittleiste:** Filmstreifen-Form, aktiver Rahmen, Abspielen als Hauptknopf.
+1. **Tokens** in `src/head.html`: `--acc-l`, `--acc-d`, `--acct-l`, `--acct-d` ändern, `--acc-ink` und `--r3:14px` ergänzen, Fokusring auf zwei Farben.
+2. **Schrift:** Abschnittstitel (`text-transform`, `letter-spacing`) zurücknehmen, `.num` auf Barlow Condensed.
+3. **Navigation und Werkzeugleiste:** Reiterkante und gewähltes Werkzeug.
+4. **Schrittleiste:** Filmstreifen-Form, aktiver Rahmen.
 5. **Bibliothek:** Kartenraster mit Vorschau, Filterreihe.
-6. **Training:** Zeitleiste und Durchführungsansicht.
+6. **Training:** Zeitleiste und Durchführung.
 7. **Video und Dialoge.**
-8. Alle Farbstellen prüfen, die heute `--acc` als Schriftfarbe auf Hell nutzen, und auf `--acc-ink` umstellen.
+8. Alle Stellen suchen, die `--acc` als Schriftfarbe auf Hell nutzen, und auf `--acc-ink` umstellen.
 
-Randbedingungen, die bleiben: eine Datei für die Claude-Version, Content-Security-Policy mit Prüfsumme (keine neuen Fremdadressen, keine Inline-Ereignisse), Schriften lokal, alles offline, Daten nur auf dem Gerät.
+Randbedingungen, die bleiben: eine Datei für die Claude-Version, Content-Security-Policy mit Prüfsumme, Schriften lokal, alles offline, Daten nur auf dem Gerät.
+
+## Known Gaps
+
+- **Keine Referenz-Screenshots gesehen.** Mobbin war nicht nutzbar; die Richtung beruht auf Katalogtexten und Produktwissen, nicht auf Bildern ähnlicher Apps.
+- **getdesign.md-MCP nicht verbunden.** Es wurden nur frei sichtbare Katalogseiten gelesen, keine Suche und kein Token-Export.
+- **Die Katalogeinträge beschreiben Marketing-Seiten**, keine Werkzeug-Oberflächen. Für Tafel, Timer und Video-Zeichnung gibt es dort keine Vorlage; diese Teile sind eigene Entscheidungen.
+- **Gelbe Flächen auf dem Holzfeld** (z. B. Markierungen im Video oder auf der Tafel) sind nicht geprüft; Parkett und Gelb liegen im Kontrast nah beieinander.
+- **Nicht gebaut und nicht getestet:** Nichts davon ist in der App umgesetzt, die Werte sind Vorschläge.
