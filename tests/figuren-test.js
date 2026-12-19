@@ -7,8 +7,8 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),int
 const URL='file://'+path.join(__dirname,'..','index.html');
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
-const A=new Function(rd('a1.js')+'\nreturn {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic};')();
-const {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic}=A;
+const A=new Function(rd('a1.js')+'\nreturn {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic,normDiagram};')();
+const {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic,normDiagram}=A;
 const near=(a,b,e=.15)=>Math.abs(a-b)<=e,d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const turn=(a,b)=>{const x=(((a-b)%360)+540)%360-180;return Math.abs(x)};   // difference of two angles in degrees
 
@@ -56,6 +56,24 @@ const turn=(a,b)=>{const x=(((a-b)%360)+540)%360-180;return Math.abs(x)};   // d
  ok([T*.3,T*.6,T].every(t=>d2(at(t),off)<.05),'playing: the ball keeps its side of the figure all the way');
  const nb=nextFrame(f).tokens,b=nb.find(t=>t.id==='b'),o=nb.find(t=>t.id==='o1');
  ok(b.holder==='o1'&&near(b.x-o.x,off[0],.15)&&near(b.y-o.y,off[1],.15),'next step: the ball keeps its side ('+(b.x-o.x).toFixed(1)+','+(b.y-o.y).toFixed(1)+')');
+}
+
+// ---------- facing direction: a saved angle a (0 looks right, 90 down); defenders turn their crescent, attackers get a wedge
+{
+ const lay=(t,o={})=>layerMarkup({tokens:[t],lines:[]},o);
+ const rotOf=h=>{const m=h.match(/class="crw" transform="rotate\((-?[\d.]+)\)"/);return m?+m[1]:null};
+ ok(rotOf(lay({id:'d1',t:'d',n:'X1',x:10,y:20,a:0}))===-90,'facing: a defender looking right has the crescent turned by -90');
+ ok(rotOf(lay({id:'d1',t:'d',n:'X1',x:10,y:20,a:90}))===0,'facing: looking down is the old default (0)');
+ ok(rotOf(lay({id:'d1',t:'d',n:'X1',x:75,y:60,a:180},{court:'half'}))===90,'facing: a saved angle beats the basket automatic');
+ ok(!/class="fc"/.test(lay({id:'o1',t:'o',n:'1',x:10,y:20})),'facing: an attacker without a saved angle has no wedge');
+ const w=lay({id:'o1',t:'o',n:'1',x:10,y:20,a:45});ok(/class="fc"[^>]*rotate\(45\)/.test(w)||/rotate\(45\)[^>]*class="fc"/.test(w),'facing: an attacker with an angle gets a wedge at 45');
+ ok(!/data-rot/.test(lay({id:'o1',t:'o',n:'1',x:10,y:20}))&&!/data-rot/.test(lay({id:'d1',t:'d',n:'1',x:10,y:20},{court:'half'})),'facing: no arrow in pictures, thumbnails or the legend');
+ const hm=lay({id:'o1',t:'o',n:'1',x:75,y:60},{court:'half',handle:true});
+ ok(/data-rot/.test(hm)&&/class="rh"[^>]*rotate\(-90\)/.test(hm),'facing: with the handle option the arrow points at the basket by default (up)');
+ ok(/class="rh"[^>]*rotate\(90\)/.test(lay({id:'d1',t:'d',n:'1',x:75,y:60},{court:'half',handle:true})),'facing: a defender looks away from the basket by default (down)');
+ ok(!/data-rot/.test(lay({id:'b',t:'b',x:10,y:20},{handle:true}))&&!/data-rot/.test(lay({id:'c',t:'c',n:'T',x:10,y:20},{handle:true})),'facing: ball and trainer have no arrow');
+ const dg=normDiagram({court:'half',frames:[{tokens:[{id:'o1',t:'o',n:'1',x:1,y:2,a:'<x>'},{id:'o2',t:'o',n:'2',x:1,y:2,a:30.04},{id:'o3',t:'o',n:'3',x:1,y:2,a:Infinity}],lines:[]}]});
+ const tk=dg.frames[0].tokens;ok(!('a' in tk[0])&&tk[1].a===30&&!('a' in tk[2]),'facing: import keeps only a real number for a');
 }
 
 // ---------- 3. the board
@@ -123,6 +141,25 @@ const pen=(cdp,type,q)=>cdp.send('Input.dispatchMouseEvent',{type,x:q.x,y:q.y,bu
   const t=(await board(p)),dd=tok(t,'d1');
   ok(turn(await angle(),Math.atan2(75-dd.y,(dd.x>140?264.25:15.75)-dd.x)*180/Math.PI+90)<1.5,'full court: turns to the nearer basket ('+await angle()+')');
   ok(!errs.length,'board: no page errors '+errs.join(' | '));
+
+  // facing direction: the arrow shows on hover, dragging it turns the figure
+  await p.evaluate(()=>{document.activeElement.blur();setTool('sel')});await p.mouse.move(5,5);
+  await fresh(p);await p.keyboard.press('a');await click(75,90);S=await board(p);await p.evaluate(()=>{document.activeElement.blur();setTool('sel')});await p.waitForTimeout(100);
+  const o1f=tok(S,'o1',S.cur);const fp=await scr(p,o1f.x,o1f.y);
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#board .tk.o .rh')).display)==='block','facing: a selected figure shows the arrow');
+  await click(20,30);await p.mouse.move(5,5);await p.waitForTimeout(100);
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#board .tk.o .rh')).display)==='none','facing: no arrow while nothing is hovered');
+  await p.mouse.move(fp.x,fp.y);await p.waitForTimeout(150);
+  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#board .tk.o .rh')).display)==='block','facing: hovering a figure shows the arrow');
+  const hp=await p.evaluate(()=>{const r=document.querySelector('#board .tk.o .rha').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+  await p.mouse.move(hp.x,hp.y);await p.mouse.down();
+  const fq=await scr(p,o1f.x+12,o1f.y+12);for(let i=1;i<=6;i++)await p.mouse.move(hp.x+(fq.x-hp.x)*i/6,hp.y+(fq.y-hp.y)*i/6);await p.mouse.up();
+  S=await board(p);ok(near(tok(S,'o1').a,45,6),'facing: dragging the arrow to the lower right turns the figure to about 45 ('+tok(S,'o1').a+')');
+  ok(near(tok(S,'o1').x,o1f.x,.01)&&near(tok(S,'o1').y,o1f.y,.01),'facing: the figure stays where it is');
+  await p.click('#f-add');await p.waitForTimeout(450);S=await board(p);ok(near(tok(S,'o1').a,45,6),'facing: a new step keeps the angle');
+  await p.keyboard.press('v');await click(tok(S,'o1').x,tok(S,'o1').y+1);await p.waitForTimeout(250);
+  await p.click('#s-face');S=await board(p);ok(tok(S,'o1').a===undefined,'facing: „Blickrichtung automatisch“ resets the angle');
+  await p.evaluate(()=>doUndo());S=await board(p);ok(near(tok(S,'o1').a,45,6),'facing: undo brings the angle back');
   await ctx.close();
 
   // a finger

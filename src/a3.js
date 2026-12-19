@@ -351,7 +351,7 @@ function handleMarkup(l,T,k=ctmPpu(svg)){
 function drawLayer(pos,alpha){
  if(VX){vDraw(pos,alpha);return}
  const f=fr(),T=tokMap(f);
- let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing,court:B.court});
+ let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing,court:B.court,handle:!playing&&tool==='sel'});
  if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
  if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:draft.tg.run?2.6:6.6}"/>`;
  if(!playing&&tool==='sel'){const l=f.lines.find(x=>x.id===selId);if(l)h+=handleMarkup(l,T)}
@@ -378,6 +378,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closes
 // quiet: chosen by the program (start, view change, after moving a line), not by the person: no hint
 function setTool(t,quiet){const T=TOOLS.find(x=>x[0]===t)||VTOOLS.find(x=>x[0]===t);if(!T)return;const was=tool;tool=t;$$('#board,#vboard,#vsvg').forEach(el=>el.dataset.tool=t);$$('.tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));const txt=`<b>${T[1]}:</b> ${(VX&&VHINT[t])||HINT[t]||''}`;$$('#hint,#vhint').forEach(h=>h.innerHTML=txt);
  if(!quiet&&t!==was&&HUDREADY&&HUD.board.hint&&!hudFocusOn())hintFlash($(view==='video'?'#vhint':'#hint'));else if(t!==was)hintHide();
+ if(t!==was&&(t==="sel"||was==="sel")&&typeof drawLayer==="function"&&!playing)drawLayer();
  hudTool(t)}
 
 function renderFrames(){
@@ -418,6 +419,7 @@ function renderSel(){
   body.innerHTML=`<p class="selt">${esc(TNAME[t.t]||'Figur')}</p>`
    +(named?`<label>Beschriftung<input id="s-label" maxlength="3" value="${esc(t.n)}" autocomplete="off"></label><label class="chk"><input type="checkbox" id="s-ball"${has?' checked':''}> Hat den Ball</label>`:'')
    +(t.t==='b'?`<p class="info">${hb?`Bei ${esc(tokName(hb))}: Der Ball geht mit ihr mit.`:'Frei. Auf eine Figur ziehen, um den Ballbesitz zu setzen.'}</p>`:'')
+   +((t.t==='o'||t.t==='d')&&hasFace(t)?`<button class="btn" id="s-face">Blickrichtung automatisch</button>`:'')
    +layerSeg(t,false)
    +`<button class="btn ghost danger" id="s-del" data-ic="trash">Entfernen</button>`;
  }else{
@@ -640,7 +642,10 @@ function onDown(e){
  stopAnim();
  surf=SURFS.get(e.currentTarget)||BSURF;if(surf.down&&surf.down(e)===false)return;
  const p=svgPt(e);if(!p)return;const f=fr(),tk=e.target.closest('[data-tk]'),ln=e.target.closest('[data-ln]'),hd=e.target.closest('[data-h]');
- const ga=e.target.closest('[data-a]');
+ const ga=e.target.closest('[data-a]'),rh=e.target.closest('[data-rot]');
+ if(tool==='sel'&&rh){const t=f.tokens.find(x=>x.id===rh.closest('[data-tk]')?.dataset.tk);if(t&&(t.t==='o'||t.t==='d')){
+  selId=t.id;if(dbl('r'+t.id,p)){if(hasFace(t))mutate(()=>{delete t.a});e.preventDefault();return}
+  drag={r:t,s:snap(),m:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();drawLayer();renderSel();return}}
  if(tool==='sel'&&ga){const l=f.lines.find(x=>x.id===selId);if(l){
   const i=+ga.dataset.a;
   if(dbl('a'+l.id+i,p)){insertPoint(l,p);e.preventDefault();return}
@@ -690,7 +695,8 @@ function onDown(e){
 function onMove(e){
  if(!drag&&!draft||palm(e))return;
  const p=svgPt(e);if(!p)return;
- if(drag&&drag.t){const q=clampP([p[0]-drag.o[0],p[1]-drag.o[1]]),a=drag.att;drag.t.x=R(q[0]);drag.t.y=R(q[1]);
+ if(drag&&drag.r){const t=drag.r,d=Math.atan2(p[1]-t.y,p[0]-t.x)*180/Math.PI;t.a=R(normA(Math.round(d/5)*5));drag.m=true;reqDraw()}
+ else if(drag&&drag.t){const q=clampP([p[0]-drag.o[0],p[1]-drag.o[1]]),a=drag.att;drag.t.x=R(q[0]);drag.t.y=R(q[1]);
   const dx=drag.t.x-a.p0[0],dy=drag.t.y-a.p0[1];
   for(const x of a.ls)x.l.pts=x.o.map((pt,i)=>[R(pt[0]+dx*x.w[i]),R(pt[1]+dy*x.w[i])]);
   for(const x of a.bs){x.b.x=R(x.o[0]+dx);x.b.y=R(x.o[1]+dy)}

@@ -282,6 +282,12 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .tk text{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-anchor:middle;fill:var(--ln-t);pointer-events:none}.tk.d text{fill:var(--def)}
 .tk.o .bd{fill:var(--ln);stroke:var(--ln-t);stroke-width:.5}.tk.d .bd{fill:var(--def-t);stroke:var(--def);stroke-width:.6}
 .tk.d .cr{fill:var(--def);stroke:var(--def-t);stroke-width:.35;stroke-linejoin:round}
+.tk .fc{fill:var(--ln)}
+.rh{display:none;cursor:grab;touch-action:none}
+.rh .rhh{stroke:transparent;stroke-width:5;fill:none}
+.rh .rhs{stroke:var(--acc);stroke-width:1;fill:none}
+.rh .rha{fill:var(--acc);stroke:#fff;stroke-width:.5;stroke-linejoin:round}
+#board[data-tool="sel"] .tk:hover .rh,#board[data-tool="sel"] .tk.on .rh,#board .rh.drag{display:block}
 .tk.c .bd{fill:var(--ln-t);stroke:var(--ln);stroke-width:.6}.tk.c text{fill:var(--ln)}
 .tk .bl{fill:var(--ball);stroke:#3a1a08;stroke-width:.3}.tk .sm{fill:none;stroke:#3a1a08;stroke-width:.25}
 .tk .cn{fill:var(--ball)}.tk .cs{stroke:#fff;stroke-width:.7}
