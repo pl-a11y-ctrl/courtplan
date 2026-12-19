@@ -60,7 +60,7 @@ function renderBlocks(){
  const ol=$('#p-blocks'),p=planById(curPlan);if(!ol||!p)return;
  const bl=blocksOf(p),st0=toMin(p.start);let acc=0;
  ol.innerHTML=bl.length?bl.map((b,i)=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null;
-  return `<li class="blk" data-b="${esc(b.id)}"><div class="bt"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>
+  return `<li class="blk" data-b="${esc(b.id)}"><div class="bt" style="--m:${num(b.minutes)}"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>
   <div class="bth">${it?`<button class="thb" data-view="${esc(it.id)}" aria-label="${esc(it.title)} ansehen">${diagramSVG(it.diagram,0,true)}</button>`:`<span class="cat0">${esc(b.cat||'')}</span>`}</div>
   <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off"></div></div>
   <div class="bc"><div class="bn"><button class="btn icon" data-act="dec" aria-label="Eine Minute weniger">−</button><input type="number" data-f="minutes" value="${num(b.minutes)}" min="1" max="240" inputmode="numeric" aria-label="Minuten"><button class="btn icon" data-act="inc" aria-label="Eine Minute mehr">+</button></div>
@@ -69,7 +69,7 @@ function renderBlocks(){
 }
 function patchTimes(){
  const p=planById(curPlan);if(!p)return;let acc=0;const st0=toMin(p.start);
- for(const b of blocksOf(p)){const el=$(`.blk[data-b="${CSS.escape(b.id)}"] .bt`);if(el)el.innerHTML=`<b>${hm(st0+acc)}</b><span>bis ${hm(st0+acc+num(b.minutes))}</span>`;acc+=num(b.minutes)}
+ for(const b of blocksOf(p)){const el=$(`.blk[data-b="${CSS.escape(b.id)}"] .bt`);if(el){el.innerHTML=`<b>${hm(st0+acc)}</b><span>bis ${hm(st0+acc+num(b.minutes))}</span>`;el.style.setProperty('--m',num(b.minutes))}acc+=num(b.minutes)}
 }
 function addBlock(b){
  const p=planById(curPlan);if(!p)return;const nb={id:uid(),itemId:null,title:b.title,cat:b.cat||'Spielform',minutes:num(b.minutes,10),note:''};
