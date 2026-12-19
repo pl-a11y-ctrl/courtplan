@@ -72,6 +72,7 @@ $('#guides').insertAdjacentHTML('beforeend',GUIDES.map(([id,n])=>`<label class="
 $('#guides').addEventListener('change',e=>{const id=e.target.dataset.g;if(!id)return;const on=e.target.checked;stopAnim();
  mutate(()=>{const f=fr(),g=guidesOf(f).filter(x=>x!==id);if(on)g.push(id);setGuides(f,g)});
  if(id==='bk'&&on&&!fr().tokens.some(t=>t.t==='b'))toast('Die Ball-Korb-Linie erscheint, sobald ein Ball auf dem Feld liegt')});
+{const c=$('#f-carry');c.checked=carryOn;c.addEventListener('change',()=>{carryOn=c.checked;ls.set('courtplan.carry',carryOn);toast(carryOn?'Kleine Änderungen gelten ab jetzt auch für alle folgenden Schritte':'Änderungen gelten nur noch für diesen Schritt')})}
 $('#g-all').addEventListener('click',()=>{const g=guidesOf(fr());stopAnim();mutate(()=>{for(const f of B.frames)setGuides(f,g)});
  toast(g.length?'Hilfslinien in allen Schritten wie hier':'Hilfslinien in allen Schritten aus',{label:'Rückgängig',fn:doUndo})});
 fillCats();
