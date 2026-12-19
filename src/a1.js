@@ -233,7 +233,7 @@ function autoOrder(prev,l,chain){
 function normFrame(f){
  f=f&&typeof f==='object'?f:{};
  const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null)
-  .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)}));
+  .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)})).map(t=>{if(typeof t.a==='number'&&isFinite(t.a))t.a=Math.round(t.a*10)/10;else delete t.a;return t});
  const T=new Map(toks.map(t=>[t.id,t]));
  const nearP=(p,r,ex)=>{let best=null,bd=r;for(const t of toks)if(PEOPLE(t)&&t.id!==ex){const dd=dist(tokPos(t),p);if(dd<=bd){bd=dd;best=t}}return best};
  for(const b of toks)if(b.t==='b'){
@@ -380,19 +380,25 @@ function lineShapes(l,T,s=1,frac=1,rad=TRAD){
   if(!nh)polys.push(headTri(w,L,h))}
  return out;
 }
+// facing: degrees, 0 looks right, 90 looks down (SVG). Only a number is kept.
+const normA=x=>{x=((x%360)+360)%360;return x>180?x-360:x};
+const hasFace=t=>typeof t.a==='number'&&isFinite(t.a);
+// the arrow the user turns a figure with: sits outside the rim, points where the figure looks
+const rotHandle=a=>`<g class="rh" data-rot="1" transform="rotate(${R(a)})"><path d="M6 0H11" class="rhh"/><path d="M6.6 0H11" class="rhs"/><path d="M10.6-2.6L15 0L10.6 2.6Z" class="rha"/></g>`;
+const faceWedge=a=>`<path class="fc" d="M4.9 0L6.7-1.8V1.8Z" transform="rotate(${R(a)})"/>`;
 const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in'};
 // a defender: a crescent whose back looks at the basket, with a small disc for the number in its hollow.
 // rot: degrees; 0 is the back up, as in the half court below the basket.
 const CRES='M-8 3.2Q0 -11.6 8 3.2Q0 -6.8 -8 3.2Z';
-function tokenMarkup(t,sel,rot=0){
+function tokenMarkup(t,sel,rot=0,o={}){
  const ty=typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o';
- const a=`class="tk ${ty}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
+ const a=`class="tk ${ty}${sel?' on':''}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
  if(ty==='b')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.2" class="ring"/>':''}<circle r="2.2" class="bl"/><path d="M-2.2 0H2.2M0-2.2V2.2M-1.5-1.6Q-.4 0-1.5 1.6M1.5-1.6Q.4 0 1.5 1.6" class="sm"/></g></g>`;
  if(ty==='k')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.6" class="ring"/>':''}<path d="M0-3.2L2.7 2.4H-2.7Z" class="cn"/><path d="M-1.2-.4H1.2" class="cs"/><rect x="-3.4" y="2.2" width="6.8" height="1" rx=".3" class="cn"/></g></g>`;
  const lab=String(t.n??'').slice(0,3);
  if(ty==='d'){const fs=lab.length>2?2.7:lab.length>1?3.4:4;
-  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="cr" d="${CRES}"/></g><circle r="3.2" class="bd"/><text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g></g>`}
- return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="6.3" class="ring"/>':''}<circle r="4.3" class="bd"/><text y="${lab.length>1?1.35:1.7}" font-size="${lab.length>1?3.7:4.8}">${esc(lab)}</text></g></g>`;
+  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="cr" d="${CRES}"/></g><circle r="3.2" class="bd"/><text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`}
+ return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="6.3" class="ring"/>':''}<circle r="4.3" class="bd"/>${o.wedge?faceWedge(o.face):''}<text y="${lab.length>1?1.35:1.7}" font-size="${lab.length>1?3.7:4.8}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`;
 }
 // small numbers for the order of actions (only where the order is not all the same)
 function badgeMarkup(fr,T,sel){
@@ -406,11 +412,17 @@ const ORDER={k:0,c:1,d:2,o:3,b:4};
 // the back of a defender's crescent looks at the nearest basket (without a court it points up)
 function defRot(c,p){const K=BASKETS[c];if(!K)return 0;let k=K[0];for(const x of K)if(dist(x,p)<dist(k,p))k=x;
  const a=Math.atan2(k[1]-p[1],k[0]-p[0])*180/Math.PI+90;return a>180?a-360:a}
+// where a figure looks: the saved angle, else defenders look away from the nearest basket, attackers at it
+function faceOf(t,c,p){if(hasFace(t))return normA(t.a);
+ if(!c||!BASKETS[c])return t.t==='d'?90:-90;
+ const r=defRot(c,p)-90;return t.t==='d'?normA(r+180):normA(r)}
 function layerMarkup(fr,o={}){
  const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{};
  const L=(Array.isArray(fr.lines)?fr.lines:[]).map(l=>lineMarkup(l,o.sel===l.id,T,al[l.id])).join('');
  const Tk=[...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0)).map(t=>{const p=o.pos&&o.pos[t.id],u=p?{...t,x:p[0],y:p[1]}:t;
-  return tokenMarkup(u,o.sel===t.id,t.t==='d'&&o.court?defRot(o.court,[num(u.x),num(u.y)]):0)}).join('');
+  if(t.t!=='d'&&t.t!=='o')return tokenMarkup(u,o.sel===t.id);
+  const fa=faceOf(t,o.court,[num(u.x),num(u.y)]);
+  return tokenMarkup(u,o.sel===t.id,t.t==='d'?normA(fa-90):0,{face:fa,wedge:t.t==='o'&&hasFace(t),handle:!!o.handle&&!p})}).join('');
  return `${o.court?guideMarkup(o.court,fr,o.pos):''}<g>${L}</g><g>${Tk}</g>${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
 }
 function diagramSVG(dg,fi=0,small=false){
