@@ -565,3 +565,42 @@ function animate(dg,start,draw,done){
  raf=requestAnimationFrame(step);
  return ()=>{stop=true;cancelAnimationFrame(raf)};
 }
+// ---------- free notes in an own training block, after the logic of Apple Notes: lines of text, headings, bullets,
+// numbers and a checklist; Enter continues a list, Enter on an empty item ends it, Backspace at the start turns it into text.
+// A line: {k: t text | h heading | s subheading | ul bullets | ol numbers | cl checklist, x: text, i: indent 0-2 (lists), d: ticked (checklist)}
+const NLK=['t','h','s','ul','ol','cl'],NL_LIST=new Set(['ul','ol','cl']);
+function normLines(a){
+ if(!Array.isArray(a))return [];
+ return a.slice(0,300).filter(l=>l&&typeof l==='object').map(l=>{
+  const k=NLK.includes(l.k)?l.k:'t',o={k,x:String(l.x??'').replace(/[\r\n]+/g,' ').slice(0,1000)},i=Math.round(Number(l.i));
+  if(k==='cl'&&l.d===true)o.d=true;
+  if(NL_LIST.has(k)&&i>0)o.i=Math.min(2,i);
+  return o});
+}
+// the lines of a block; an old single-line note becomes plain lines
+function noteLines(b){
+ const L=normLines(b&&b.lines);if(L.length||!b||!b.note)return L;
+ return normLines(String(b.note).split(/\r?\n/).map(x=>({k:'t',x})));
+}
+// the numbers of the numbered lines: they count on in a run at the same indent and start again after text
+function noteNums(L){
+ const c=[0,0,0],n=[];
+ for(const l of L){const i=l.i||0;
+  if(l.k==='ol'){c[i]++;for(let j=i+1;j<3;j++)c[j]=0;n.push(c[i])}
+  else{n.push(0);if(NL_LIST.has(l.k))for(let j=i;j<3;j++)c[j]=0;else c.fill(0)}}
+ return n;
+}
+// plain text, for the copied plan
+function linesText(L){
+ const n=noteNums(L);
+ return L.map((l,j)=>{const pad='  '.repeat(l.i||0),m=l.k==='ul'?'• ':l.k==='ol'?n[j]+'. ':l.k==='cl'?(l.d?'☑ ':'☐ '):'';return pad+m+l.x});
+}
+// one line of a note, to read (edit false) or to write (edit true)
+function linesHTML(L,edit){
+ const n=noteNums(L);if(edit&&!L.length)L=[{k:'t',x:''}];
+ return L.map((l,j)=>{
+  const mk=l.k==='ul'?'<span class="nm" aria-hidden="true">•</span>':l.k==='ol'?`<span class="nm">${n[j]}.</span>`
+   :l.k==='cl'?`<button type="button" class="ck" data-ck="${j}" role="checkbox" aria-checked="${l.d?'true':'false'}" aria-label="Abhaken"></button>`:'';
+  const tx=edit?`<textarea class="nlt" rows="1" data-i="${j}" aria-label="Notiz, Zeile ${j+1}"${L.length===1&&!l.x?' placeholder="Notizen: Text, Liste, Checkliste …"':''}>${esc(l.x)}</textarea>`:`<span class="nlx">${esc(l.x)||'&nbsp;'}</span>`;
+  return `<div class="nl k-${l.k} in${l.i||0}${l.d?' dn':''}">${mk}${tx}</div>`}).join('');
+}

@@ -62,10 +62,11 @@ function renderBlocks(){
  ol.innerHTML=bl.length?bl.map((b,i)=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null;
   return `<li class="blk" data-b="${esc(b.id)}"><div class="bt"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>
   <div class="bth">${it?`<button class="thb" data-view="${esc(it.id)}" aria-label="${esc(it.title)} ansehen">${diagramSVG(it.diagram,0,true)}</button>`:`<span class="cat0">${esc(b.cat||'')}</span>`}</div>
-  <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select><input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off"></div></div>
+  <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>${b.itemId?`<input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off">`:''}</div>${b.itemId?'':noteEditor(b)}</div>
   <div class="bc"><div class="bn"><button class="btn icon" data-act="dec" aria-label="Eine Minute weniger">−</button><input type="number" data-f="minutes" value="${num(b.minutes)}" min="1" max="240" inputmode="numeric" aria-label="Minuten"><button class="btn icon" data-act="inc" aria-label="Eine Minute mehr">+</button></div>
   <div class="bo"><button class="btn icon ghost" data-act="up" aria-label="Nach oben"${i?'':' disabled'}>${ic('up',18)}</button><button class="btn icon ghost" data-act="down" aria-label="Nach unten"${i<bl.length-1?'':' disabled'}>${ic('down',18)}</button><button class="btn icon ghost danger" data-act="del" aria-label="Block entfernen">${ic('x',18)}</button></div></div></li>`}).join('')
   :'<li class="bempty">Noch keine Blöcke. Füge Übungen aus der Bibliothek oder eigene Blöcke hinzu.</li>';
+ $$('.nlt',ol).forEach(noteSize);
 }
 function patchTimes(){
  const p=planById(curPlan);if(!p)return;let acc=0;const st0=toMin(p.start);
@@ -88,7 +89,7 @@ function blockAct(id,act){
 function planText(p){
  const st0=toMin(p.start);let acc=0;
  const rows=blocksOf(p).map(b=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null,pts=it?ptsArr(it.points).slice(0,2):[];
-  return `${hm(s)}–${hm(s+num(b.minutes))}  ${b.title} (${num(b.minutes)} Min)${b.note?' – '+b.note:''}${pts.length?'\n              '+pts.join(' · '):''}`});
+  return `${hm(s)}–${hm(s+num(b.minutes))}  ${b.title} (${num(b.minutes)} Min)${b.itemId&&b.note?' – '+b.note:''}${b.itemId?'':noteIndent(b)}${pts.length?'\n              '+pts.join(' · '):''}`});
  const head=[p.title||'Training',[fmtDate(p.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),`${hm(st0)}–${hm(st0+acc)} Uhr`,p.team].filter(Boolean).join(' · ')];
  if(p.focus)head.push('Schwerpunkt: '+p.focus);
  const out=[...head,'',...rows,'',`Gesamt: ${acc} Min`];
@@ -110,4 +111,101 @@ function refresh(col){
  if(curPlan&&!planById(curPlan)){renderTraining();return}
  renderPlanList();const ed=$('#p-ed');
  if(ed&&ed.contains(document.activeElement)&&document.activeElement!==document.body)edDirty=true;else{edDirty=false;renderEditor()}
+}
+
+// ---------- free notes in an own block (logic of Apple Notes, see linesHTML in a1.js)
+const NOTE_BAR=[['h','Überschrift'],['s','Zwischenüberschrift'],['t','Text'],['ul','• Liste'],['ol','1. Liste'],['cl','Checkliste']];
+const noteIndent=b=>{const t=linesText(noteLines(b)).join('\n              ');return t?'\n              '+t:''};
+function noteEditor(b){
+ return `<div class="nt" data-nb="${esc(b.id)}"><div class="nbody">${linesHTML(noteLines(b),true)}</div>
+ <div class="nbar" role="toolbar" aria-label="Formatierung">${NOTE_BAR.map(([k,n])=>`<button type="button" class="nb" data-nk="${k}">${n}</button>`).join('')}<button type="button" class="nb" data-nind="-1" aria-label="Ausrücken">←</button><button type="button" class="nb" data-nind="1" aria-label="Einrücken">→</button></div></div>`;
+}
+let noteCur={b:null,i:0};
+const noteOf=id=>{const p=planById(curPlan);return p?blocksOf(p).find(x=>x.id===id):null};
+// the lines of an own block as data we may change (an old note moves in as lines)
+function noteData(b){
+ if(!Array.isArray(b.lines)||!b.lines.length){b.lines=noteLines(b);b.note=''}
+ else b.lines=normLines(b.lines);
+ if(!b.lines.length)b.lines=[{k:'t',x:''}];
+ return b.lines;
+}
+const noteSize=ta=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px'};
+function noteDraw(id,i,pos){
+ const b=noteOf(id),nt=$(`.nt[data-nb="${CSS.escape(id)}"] .nbody`);if(!b||!nt)return;
+ nt.innerHTML=linesHTML(noteData(b),true);$$('.nlt',nt).forEach(noteSize);
+ if(i!=null){const ta=$(`.nlt[data-i="${i}"]`,nt);if(ta){ta.focus();const q=pos==null?ta.value.length:Math.min(pos,ta.value.length);ta.setSelectionRange(q,q)}}
+}
+function noteSave(){const p=planById(curPlan);if(p)touchPlan(p)}
+// the kind of a line; text and headings take no indent and no tick
+function noteKind(l,k){l.k=k;if(!NL_LIST.has(k))delete l.i;if(k!=='cl')delete l.d}
+// Markdown-like shortcuts at the start of a plain line turn it into a heading or a list
+function noteShort(l){
+ if(l.k!=='t')return false;const m=l.x.match(/^(#{1,2}|[-*•]|\d+[.)]|\[\s?\])\s/);if(!m)return false;
+ const t=m[1];noteKind(l,t==='#'?'h':t==='##'?'s':/^\d/.test(t)?'ol':t[0]==='['?'cl':'ul');l.x=l.x.slice(m[0].length);return true;
+}
+function noteInput(ta){
+ const li=ta.closest('.nt'),b=li&&noteOf(li.dataset.nb);if(!b)return;const L=noteData(b),i=+ta.dataset.i,l=L[i];if(!l)return;
+ l.x=ta.value.replace(/[\r\n]+/g,' ').slice(0,1000);
+ if(noteShort(l)){noteSave();noteDraw(b.id,i,0);return}
+ noteSize(ta);noteSave();
+}
+// Enter: split the line; Enter in an empty list item ends the list; after a heading comes text
+function noteEnter(ta){
+ const b=noteOf(ta.closest('.nt').dataset.nb),L=noteData(b),i=+ta.dataset.i,l=L[i],at=ta.selectionStart,x=l.x;
+ if(NL_LIST.has(l.k)&&!x){if(l.i>0)l.i--;else noteKind(l,'t');noteSave();noteDraw(b.id,i,0);return}
+ const nl={k:NL_LIST.has(l.k)?l.k:'t',x:x.slice(at)};if(NL_LIST.has(l.k)&&l.i)nl.i=l.i;
+ l.x=x.slice(0,at);L.splice(i+1,0,nl);noteSave();noteDraw(b.id,i+1,0);
+}
+// Backspace at the start: a list or heading becomes text (a list first steps out), text joins the line above
+function noteBack(ta,ev){
+ if(ta.selectionStart||ta.selectionEnd)return;
+ const b=noteOf(ta.closest('.nt').dataset.nb),L=noteData(b),i=+ta.dataset.i,l=L[i];
+ if(l.k!=='t'){ev.preventDefault();if(l.i>0)l.i--;else noteKind(l,'t');noteSave();noteDraw(b.id,i,0);return}
+ if(i>0){ev.preventDefault();const q=L[i-1].x.length;L[i-1].x=(L[i-1].x+l.x).slice(0,1000);L.splice(i,1);noteSave();noteDraw(b.id,i-1,q)}
+}
+// the key right of the cursor at the end of a line joins the next line
+function noteForward(ta,ev){
+ const b=noteOf(ta.closest('.nt').dataset.nb),L=noteData(b),i=+ta.dataset.i;
+ if(ta.selectionStart!==ta.value.length||ta.selectionEnd!==ta.value.length||i>=L.length-1)return;
+ ev.preventDefault();const q=L[i].x.length;L[i].x=(L[i].x+L[i+1].x).slice(0,1000);L.splice(i+1,1);noteSave();noteDraw(b.id,i,q);
+}
+function noteFmt(kind,ind){
+ const b=noteOf(noteCur.b);if(!b)return;const L=noteData(b),i=Math.min(noteCur.i,L.length-1),l=L[i];
+ if(kind)noteKind(l,l.k===kind&&kind!=='t'?'t':kind);
+ if(ind&&NL_LIST.has(l.k))l.i=Math.max(0,Math.min(2,(l.i||0)+ind));
+ if(!l.i)delete l.i;
+ noteSave();noteDraw(b.id,i);
+}
+function noteTick(box){
+ const b=noteOf(box.closest('.nt').dataset.nb),L=noteData(b),l=L[+box.dataset.ck];if(!l||l.k!=='cl')return;
+ const ae=document.activeElement,had=ae&&ae.classList&&ae.classList.contains('nlt')&&ae.closest('.nt')===box.closest('.nt');
+ if(l.d)delete l.d;else l.d=true;noteSave();noteDraw(b.id,had?+ae.dataset.i:undefined,had?ae.selectionStart:undefined);
+}
+function notePaste(ta,ev){
+ const t=(ev.clipboardData||window.clipboardData)?.getData('text')||'';if(!/[\r\n]/.test(t))return;
+ ev.preventDefault();
+ const b=noteOf(ta.closest('.nt').dataset.nb),L=noteData(b),i=+ta.dataset.i,l=L[i],a=ta.selectionStart,e=ta.selectionEnd;
+ const parts=t.replace(/\r/g,'').split('\n').slice(0,200),tail=l.x.slice(e);
+ l.x=(l.x.slice(0,a)+parts[0]).slice(0,1000);
+ const add=parts.slice(1).map(x=>{const n={k:NL_LIST.has(l.k)?l.k:'t',x:x.slice(0,1000)};if(NL_LIST.has(l.k)&&l.i)n.i=l.i;return n});
+ if(!add.length){l.x=(l.x+tail).slice(0,1000);noteSave();noteDraw(b.id,i,l.x.length-tail.length);return}
+ const last=add[add.length-1],q=last.x.length;last.x=(last.x+tail).slice(0,1000);
+ L.splice(i+1,0,...add);noteSave();noteDraw(b.id,i+add.length,q);
+}
+{
+ const tr=$('#tr'),isNlt=t=>!!(t&&t.classList&&t.classList.contains('nlt'));
+ tr.addEventListener('input',e=>{if(isNlt(e.target))noteInput(e.target)});
+ tr.addEventListener('beforeinput',e=>{if(isNlt(e.target)&&(e.inputType==='insertParagraph'||e.inputType==='insertLineBreak')){e.preventDefault();noteEnter(e.target)}});
+ tr.addEventListener('keydown',e=>{const t=e.target;if(!isNlt(t)||e.isComposing)return;
+  if(e.key==='Backspace')noteBack(t,e);else if(e.key==='Delete')noteForward(t,e);
+  else if(e.key==='Tab'){const b=noteOf(t.closest('.nt').dataset.nb),l=b&&noteData(b)[+t.dataset.i];if(l&&NL_LIST.has(l.k)){e.preventDefault();noteCur={b:b.id,i:+t.dataset.i};noteFmt(null,e.shiftKey?-1:1)}}
+  else if((e.key==='ArrowUp'||e.key==='ArrowDown')&&!e.shiftKey&&t.selectionStart===t.selectionEnd){
+   const up=e.key==='ArrowUp',edge=up?t.selectionStart===0:t.selectionStart===t.value.length,nx=$(`.nlt[data-i="${+t.dataset.i+(up?-1:1)}"]`,t.closest('.nbody'));
+   if(edge&&nx){e.preventDefault();nx.focus();const q=up?nx.value.length:0;nx.setSelectionRange(q,q)}}});
+ tr.addEventListener('paste',e=>{if(isNlt(e.target))notePaste(e.target,e)});
+ tr.addEventListener('focusin',e=>{if(isNlt(e.target))noteCur={b:e.target.closest('.nt').dataset.nb,i:+e.target.dataset.i}});
+ // the format buttons and the ticks keep the focus where it is
+ tr.addEventListener('mousedown',e=>{if(e.target.closest('.nbar,.ck'))e.preventDefault()});
+ tr.addEventListener('click',e=>{const b=e.target.closest('.nb,.ck');if(!b||!b.closest('.nt'))return;
+  if(b.classList.contains('ck'))noteTick(b);else noteFmt(b.dataset.nk||null,b.dataset.nind?+b.dataset.nind:0)});
 }
