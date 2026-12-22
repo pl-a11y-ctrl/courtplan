@@ -250,7 +250,11 @@
    <p class="lnext" id="l-next"></p>
    <div class="row"><button class="btn" id="l-prev">Zurück</button><button class="btn pri" id="l-toggle">Start</button><button class="btn" id="l-skip">Weiter</button></div>
   </div>
-  <div class="ldiag" id="l-diag"><div class="lsv"><svg id="l-svg" class="dg"></svg></div><div class="row"><button class="btn" id="l-dplay">Ablauf abspielen</button></div><ul class="cps" id="l-pts"></ul></div>
+  <div class="ldiag" id="l-diag"><div class="lsv"><svg id="l-svg" class="dg"></svg></div><div class="ldctl" id="l-dctl" role="group" aria-label="Übung Stück für Stück ansehen">
+    <button class="btn icon" id="l-dprev" data-ic="prev" title="Vorherige Aktion" aria-label="Vorherige Aktion"></button>
+    <p role="status"><b id="l-dn"></b><span id="l-dwhat"></span></p>
+    <button class="btn icon" id="l-dnext" data-ic="next" title="Nächste Aktion" aria-label="Nächste Aktion"></button>
+    <div class="ldmore"><button class="btn" id="l-dagain">Wiederholen</button><button class="btn" id="l-dplay">Ablauf abspielen</button></div></div><ul class="cps" id="l-pts"></ul></div>
  </div>
  <div class="lsteps" id="l-steps"></div>
 </div>
