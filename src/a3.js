@@ -429,6 +429,7 @@ function renderSel(){
   const cv=l.k==='free'?(l.c==='d'?'d':l.c==='s'?'s':'f'):(l.c==='d'?'d':l.c==='f'?'f':'o');
   body.innerHTML=`<label>Linienart<select id="s-kind">${LK.map(([k,n])=>`<option value="${k}"${k===l.k?' selected':''}>${n}</option>`).join('')}</select></label>`
    +(act?`<p class="info">${ft?`Von ${esc(tokName(ft))}`:'Nicht mit einer Figur verbunden'}${tt?` zu ${esc(tokName(tt))}`:''}</p><label>Reihenfolge im Ablauf <small>gleiche Zahl = gleichzeitig</small><select id="s-order">${Array.from({length:Math.min(20,Math.max(maxO,o)+1)},(_,i)=>`<option value="${i+1}"${i+1===o?' selected':''}>${i+1}</option>`).join('')}</select></label>`:'')
+   +stealSeg(f,l)
    +(bendable(l)?`<div class="seg" role="group" aria-label="Form der Linie"><button id="s-straight" aria-pressed="${!isCurved(l)}">Gerade</button><button id="s-curve" aria-pressed="${isCurved(l)}">Bogen</button></div>`:'')
    +(!ft||l.k==='free'?`<label>Farbe<select id="s-col">${cols.map(([v,n])=>`<option value="${v}"${v===cv?' selected':''}>${n}</option>`).join('')}</select></label>`:'')
    +layerSeg(l,true)
@@ -437,6 +438,11 @@ function renderSel(){
  if(VX)vSel(body,l,t);
  icons(body);
 }
+// the choice "Steal" for a defender's run through a pass: yes, the ball goes to her there and moves with her
+function stealSeg(f,l){const m=stealPass(f,l);if(!m)return '';const on=l.steal===true;
+ return `<div class="lay"><span class="cap" id="s-stl">Steal</span><div class="seg" role="group" aria-labelledby="s-stl" aria-label="Steal"><button id="s-steal1" aria-pressed="${on}" title="Der Laufweg fängt den Pass ab: Ab dort geht der Ball mit der Verteidigung mit">Ja</button><button id="s-steal0" aria-pressed="${!on}" title="Der Pass kommt an">Nein</button></div>`
+  +(on&&ordOf(m)!==ordOf(l)?`<p class="info">Pass und Laufweg laufen nicht gleichzeitig. Für den Steal beide auf dieselbe Zahl in der Reihenfolge stellen.</p>`:'')+`</div>`}
+function setSteal(l,on){if((l.steal===true)===on)return;mutate(()=>{if(on)l.steal=true;else delete l.steal})}
 // the choice "Ebene" for a figure or a line: in the back or in the front of the others
 function layerSeg(o,line){const z=layerOf(o,line);
  return `<div class="lay"><span class="cap" id="s-layl">Ebene</span><div class="seg" role="group" aria-labelledby="s-layl" aria-label="Ebene"><button id="s-back" aria-pressed="${z==='b'}" title="Wird hinter den Dingen im Vordergrund gezeichnet">Hintergrund</button><button id="s-front" aria-pressed="${z==='f'}" title="Wird vor den Dingen im Hintergrund gezeichnet">Vordergrund</button></div></div>`}
@@ -454,7 +460,7 @@ function removeSel(){
 }
 // line editing
 function setKind(l,v){mutate(()=>{
- l.k=v;
+ l.k=v;if(v!=='move')delete l.steal;
  if(v==='pass'){if(l.pts.length>2)l.curved=true}else delete l.curved;
  if(v==='shot'){const e=lastPt(l.pts);let b=BASKETS[B.court][0];for(const x of BASKETS[B.court])if(dist(x,e)<dist(b,e))b=x;l.pts[l.pts.length-1]=b.slice();delete l.to}
  const ft=fr().tokens.find(x=>x.id===l.from);

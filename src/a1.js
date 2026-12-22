@@ -247,7 +247,7 @@ function normFrame(f){
  }
  const lines=(Array.isArray(f.lines)?f.lines:[]).filter(l=>l&&typeof l==='object')
   .map(l=>({...l,id:String(l.id??'l'+uid()),k:LKN[l.k]?l.k:'move',pts:cleanPts(l)})).filter(l=>l.pts.length>1);
- for(const l of lines)if(l.z!=='f'&&l.z!=='b')delete l.z;
+ for(const l of lines){if(l.z!=='f'&&l.z!=='b')delete l.z;if(l.steal!==true||l.k!=='move')delete l.steal}
  const legacy=new Set(lines.filter(l=>!('order' in l)));
  for(const l of lines){
   if(!legacy.has(l)){l.order=ordOf(l);if(l.from!=null&&!PEOPLE(T.get(l.from)))delete l.from;if(l.to!=null&&!PEOPLE(T.get(l.to)))delete l.to;continue}
@@ -458,6 +458,19 @@ function legendHTML(){
  return `<ul class="leg">${lines}</ul><ul class="leg">${toks}</ul><p class="info">Liegt der Ball an einer Figur, hat sie den Ball. Zahlen an den Linien zeigen die Reihenfolge im Ablauf, gleiche Zahlen laufen gleichzeitig.</p>`;
 }
 
+// where a pass comes closest to a run: how far apart (dd), how far along the run (s) and along the pass (u, 0 to 1).
+// pos(u) gives the pass at u; the pass is sampled about every half unit
+function crossAt(run,pos,L){const n=Math.max(16,Math.min(400,Math.ceil(L*2)));let b={dd:Infinity,s:0,u:0};
+ for(let i=0;i<=n;i++){const u=i/n,a=along(run,pos(u));if(a.dd<b.dd-1e-9)b={dd:a.dd,s:a.s,u}}return b}
+// a defender's run (Laufweg) that goes through a pass of the same step: the pass it crosses, else null. Only then can
+// the run be a steal (Steal: ja); the ball then goes to the defender where she meets it, see simulate
+function stealPass(f,l){
+ if(!l||l.k!=='move'||!f)return null;const p=(f.tokens||[]).find(t=>t.id===l.from);if(!p||p.t!=='d')return null;
+ const d=rawPath(l);if(d.length<2)return null;let best=null;
+ for(const m of f.lines||[]){if(m.k!=='pass'||m===l)continue;const e=rawPath(m);if(e.length<2)continue;const w=walker(e);
+  const c=crossAt(d,u=>w.at(u*w.L),w.L);if(c.dd<=CATCH&&(!best||c.dd<best.dd))best={m,dd:c.dd}}
+ return best&&best.m;
+}
 // ---------- engine: what happens in one step, used for "Neuer Schritt" and for the animation
 function simulate(f){
  const toks=f.tokens||[],T=new Map(toks.map(t=>[t.id,t])),cur={},trk={},BT={},hold={};
@@ -482,7 +495,7 @@ function simulate(f){
    let d=rawPath(l);if(l.to!=null&&PEOPLE(T.get(l.to)))d=trimEnd(d,Math.min(BESIDE,plen(d)-.5));
    const w=walker(d);if(w.L<.3)continue;
    const s0=Math.max(t0,lastEnd(p.id)),dt=Math.max(800,Math.min(1300,650+6*w.L)),q=cur[p.id];
-   trk[p.id].segs.push({t0:s0,t1:s0+dt,w,d,k:l.k,o0:[q[0]-d[0][0],q[1]-d[0][1]],e:lastPt(d).slice()});
+   trk[p.id].segs.push({t0:s0,t1:s0+dt,w,d,k:l.k,steal:l.k==='move'&&l.steal===true&&p.t==='d',o0:[q[0]-d[0][0],q[1]-d[0][1]],e:lastPt(d).slice()});
    cur[p.id]=lastPt(d).slice();end=Math.max(end,s0+dt)}
   // a pass or hand-off that ends on a team mate's run (Laufweg) of this group is caught there: when she gets to that
   // point (or, if the ball cannot be there so early, a little further on her run), and from then on the ball moves with her
@@ -531,10 +544,22 @@ function simulate(f){
    const a=ballAt(b.id,s0),e=lastPt(d),t1=s0+fd;
    // caught on the run: into her hands where she is when the ball arrives; else where she ends up, or the end of the line
    const tg=ca?hand(at(rec.id,t1)):rec?hand(cur[rec.id]):lastPt(d).slice();
-   ph.push({t0:s0,t1,fly:1,w:walker(d),o0:[a[0]-d[0][0],a[1]-d[0][1]],o1:[tg[0]-e[0],tg[1]-e[1]]});
+   ph.push({t0:s0,t1,fly:1,k:l.k,d,w:walker(d),o0:[a[0]-d[0][0],a[1]-d[0][1]],o1:[tg[0]-e[0],tg[1]-e[1]]});
    ph.push(rec?{t0:t1,h:rec.id,off:BOFF.slice()}:{t0:t1,p:tg});
    hold[b.id]=rec?rec.id:null;cur[b.id]=rec?hand(cur[rec.id]):tg;end=Math.max(end,t1)}
   if(left.length===todo.length)break;todo=left}
+  // a steal: a defender's run (Steal: ja) through a pass of this group. The ball flies only up to where she meets it,
+  // arrives there together with her, and from then on moves with her; what that ball was to do after it in this group
+  // is dropped. A run that is over before the pass is thrown steals nothing
+  for(const p of toks){if(p.t!=='d')continue;for(const s of trk[p.id].segs){if(!s.steal||s.used)continue;let best=null;
+   for(const b of balls){const ph=BT[b.id];for(let i=0;i<ph.length;i++){const x=ph[i];if(!x.fly||x.k!=='pass'||x.t0<t0||s.t1<x.t0)continue;
+    const pos=u=>{const q=x.w.at(u*x.w.L);return [q[0]+x.o0[0]*(1-u)+x.o1[0]*u,q[1]+x.o0[1]*(1-u)+x.o1[1]*u]};
+    const c=crossAt(s.d,pos,x.w.L);if(c.dd>CATCH)continue;const tb=x.t0+c.u*(x.t1-x.t0);
+    if(!best||tb<best.tb)best={b,i,x,c,tb,tc:s.t0+unease(Math.min(1,c.s/s.w.L))*(s.t1-s.t0)}}}
+   if(!best)continue;const {b,i,x,c}=best,ph=BT[b.id],ti=Math.max(best.tc,best.tb,x.t0+80),hand=q=>[q[0]+BOFF[0],q[1]+BOFF[1]];
+   const d=sub(x.d,0,c.u*x.w.L),P=lastPt(d),tg=hand(at(p.id,ti));
+   ph.splice(i,ph.length-i,{t0:x.t0,t1:ti,fly:1,k:'steal',d,w:walker(d),o0:x.o0.slice(),o1:[tg[0]-P[0],tg[1]-P[1]]},{t0:ti,h:p.id,off:BOFF.slice()});
+   hold[b.id]=p.id;cur[b.id]=hand(cur[p.id]);s.used=true;end=Math.max(end,ti)}}
   groups.push({o,t0,t1:end,ids:G.map(l=>l.id)});t=end>t0?end+PAUSE:t0;
  }
  const TT=groups.length?Math.max(...groups.map(g=>g.t1)):0;

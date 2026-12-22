@@ -43,6 +43,7 @@ node tests/geraete-test.js
 - `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat, sowie die Blickrichtung (Pfeil beim Überfahren, Drehen, Zurücksetzen)
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `losball-test.js`: Laufweg durch einen freien Ball – die Angreiferin bekommt ihn unterwegs und er läuft mit ihr weiter
+- `steal-test.js`: Laufweg einer Verteidigerin durch einen Pass – im Auswahl-Fenster „Steal: Ja / Nein“; bei Ja bekommt sie den Ball dort, wo sie den Pass kreuzt, und er läuft mit ihr weiter
 - `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
 - `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
