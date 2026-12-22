@@ -55,6 +55,7 @@ const I={
  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
  save:'<path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h7V4M8.5 20v-6h8v6"/>',
+ left:'<path d="M19 12H5M10 7l-5 5 5 5"/>',right:'<path d="M5 12h14M14 7l5 5-5 5"/>',
  prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',
  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',

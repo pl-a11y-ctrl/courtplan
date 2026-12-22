@@ -76,9 +76,9 @@ async function tablet(br){
   await p.touchscreen.tap(t1.x,t1.y);await p.waitForTimeout(300);
   ok(await selShown(p),'tablet: a tap on the player selects it while the sheet is open');
   // swipe to the right closes it
-  // (from the bare sheet, away from fields, labels and buttons: a swipe that starts on a slider, a field or a drawing surface is not one)
+  // (from a spot of the sheet away from fields, labels and buttons: a swipe that starts on a slider, a field or a drawing surface is not one)
   const sr=await rect(p,'#side-tafel');
-  const sy=sr?await p.evaluate(({x,y0,h})=>{const bare=y=>[-8,0,8].every(d=>{const e=document.elementFromPoint(x,y+d);return !!e&&e.id==='side-tafel'});
+  const sy=sr?await p.evaluate(({x,y0,h})=>{const bare=y=>[-8,0,8].every(d=>{const e=document.elementFromPoint(x,y+d);return !!e&&!!e.closest('#side-tafel')&&!e.closest('input,select,textarea,svg,canvas,label,button,summary')});
    for(let d=0;d<h/2;d+=6)for(const y of [y0+h/2+d,y0+h/2-d])if(bare(y))return Math.round(y);return Math.round(y0+h/2)},{x:Math.round(sr.x+60),y0:sr.y,h:sr.h}):0;
   if(sr){await swipe(cdp,{x:Math.round(sr.x+60),y:sy},{x:Math.round(sr.x+220),y:sy});await p.waitForTimeout(400)}
   ok(await sheet(p)!=='open','tablet: swiping to the right closes the sheet');

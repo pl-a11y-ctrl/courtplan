@@ -56,9 +56,12 @@ $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]')
 $$('[data-court]').forEach(b=>b.addEventListener('click',()=>setCourt(b.dataset.court)));
 $('#b-undo').addEventListener('click',doUndo);$('#b-redo').addEventListener('click',doRedo);
 $('#b-clear').addEventListener('click',()=>{if(!fr().lines.length){toast('In diesem Schritt gibt es keine Linien');return}mutate(()=>{fr().lines=[];selId=null});toast('Linien gelöscht',{label:'Rückgängig',fn:doUndo})});
-$('#fstrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-add'){stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,nextFrame(fr()));B.cur++;selId=null});const a=$('#f-add');a&&a.scrollIntoView({block:'nearest',inline:'nearest'});return}if(b.dataset.fi!=null)gotoFrame(+b.dataset.fi)});
+$('#fstrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-add'){stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,nextFrame(fr()));B.cur++;selId=null});const a=$('#f-add');a&&a.scrollIntoView({block:'nearest',inline:'nearest'});return} if(b.dataset.fi!=null)gotoFrame(+b.dataset.fi)});
 $('#f-prev').addEventListener('click',()=>gotoFrame(B.cur-1));$('#f-next').addEventListener('click',()=>gotoFrame(B.cur+1));
 $('#f-play').addEventListener('click',playBoard);
+$('#f-dup').addEventListener('click',()=>{stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,clone(fr()));B.cur++;selId=null});toast('Schritt dupliziert')});
+for(const [id,d] of [['#f-left',-1],['#f-right',1]])$(id).addEventListener('click',()=>{const i=B.cur,j=i+d;if(j<0||j>=B.frames.length)return;stopAnim();
+ mutate(()=>{[B.frames[i],B.frames[j]]=[B.frames[j],B.frames[i]];B.cur=j;selId=null})});
 $('#f-del').addEventListener('click',()=>{if(B.frames.length<2)return;stopAnim();mutate(()=>{B.frames.splice(B.cur,1);B.cur=Math.max(0,B.cur-1);selId=null});toast('Schritt gelöscht',{label:'Rückgängig',fn:doUndo})});
 $('#savedlg').addEventListener('input',e=>{const k=FMAP[e.target.id];if(k){B.meta[k]=k==='minutes'?num(e.target.value,10):e.target.value;if(k==='kind'){fillCats();if(!catsFor(B.meta.kind).includes(B.meta.cat))B.meta.cat=catsFor(B.meta.kind)[0];$('#f-cat').value=B.meta.cat}saveDraft()}});
 $('#f-save').addEventListener('click',()=>{if(saveItem(false))closeSave(true)});$('#f-copy').addEventListener('click',()=>{if(saveItem(true))closeSave(true)});$('#f-new').addEventListener('click',()=>{closeSave(true);newBoard()});

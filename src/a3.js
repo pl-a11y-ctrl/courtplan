@@ -389,7 +389,7 @@ function renderFrames(){
 function markFrame(){
  $$('.fth[data-fi]').forEach(b=>b.setAttribute('aria-current',+b.dataset.fi===B.cur));
  $('#f-count').innerHTML=`<span class="fcw">Schritt </span>${B.cur+1} von ${B.frames.length}`;
- renderGuides();$('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
+ renderGuides();$('#f-del').disabled=B.frames.length<2;$('#f-left').disabled=B.cur<1;$('#f-right').disabled=B.cur>=B.frames.length-1;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
 }
 // the guides of the shown step in the side panel; "Für alle Schritte übernehmen" only while the steps differ
 function renderGuides(){
