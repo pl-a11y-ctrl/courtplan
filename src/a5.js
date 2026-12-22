@@ -62,7 +62,7 @@ function renderBlocks(){
  ol.innerHTML=bl.length?bl.map((b,i)=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null;
   return `<li class="blk" data-b="${esc(b.id)}"><div class="bt"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>
   <div class="bth">${it?`<button class="thb" data-view="${esc(it.id)}" aria-label="${esc(it.title)} ansehen">${diagramSVG(it.diagram,0,true)}</button>`:`<span class="cat0">${esc(b.cat||'')}</span>`}</div>
-  <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>${b.itemId?`<input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off">`:''}</div>${b.itemId?'':noteEditor(b)}</div>
+  <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>${b.itemId?`<input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off">`:''}</div>${b.itemId?'':noteEditor(b)}<div class="sbs">${subsHTML(b)}</div></div>
   <div class="bc"><div class="bn"><button class="btn icon" data-act="dec" aria-label="Eine Minute weniger">−</button><input type="number" data-f="minutes" value="${num(b.minutes)}" min="1" max="240" inputmode="numeric" aria-label="Minuten"><button class="btn icon" data-act="inc" aria-label="Eine Minute mehr">+</button></div>
   <div class="bo"><button class="btn icon ghost" data-act="up" aria-label="Nach oben"${i?'':' disabled'}>${ic('up',18)}</button><button class="btn icon ghost" data-act="down" aria-label="Nach unten"${i<bl.length-1?'':' disabled'}>${ic('down',18)}</button><button class="btn icon ghost danger" data-act="del" aria-label="Block entfernen">${ic('x',18)}</button></div></div></li>`}).join('')
   :'<li class="bempty">Noch keine Blöcke. Füge Übungen aus der Bibliothek oder eigene Blöcke hinzu.</li>';
@@ -79,17 +79,59 @@ function addBlock(b){
 }
 function blockAct(id,act){
  const p=planById(curPlan);if(!p)return;const bl=blocksOf(p),i=bl.findIndex(b=>b.id===id);if(i<0)return;const b=bl[i];
- if(act==='inc'||act==='dec'){b.minutes=Math.max(1,num(b.minutes)+(act==='inc'?1:-1));const inp=$(`.blk[data-b="${CSS.escape(id)}"] input[data-f=minutes]`);if(inp)inp.value=b.minutes;touchPlan(p);renderSum();patchTimes();renderPlanList();return}
+ if(act==='inc'||act==='dec'){b.minutes=Math.max(1,num(b.minutes)+(act==='inc'?1:-1));const inp=$(`.blk[data-b="${CSS.escape(id)}"] input[data-f=minutes]`);if(inp)inp.value=b.minutes;subInfo(b);touchPlan(p);renderSum();patchTimes();renderPlanList();return}
  if(act==='up'&&i>0)[bl[i-1],bl[i]]=[bl[i],bl[i-1]];
  if(act==='down'&&i<bl.length-1)[bl[i+1],bl[i]]=[bl[i],bl[i+1]];
  if(act==='del'){bl.splice(i,1);toast(`„${b.title}“ entfernt`,{label:'Rückgängig',fn:()=>{const q=planById(p.id);if(!q)return;blocksOf(q).splice(i,0,b);touchPlan(q,0);if(curPlan===q.id){renderSum();renderBlocks();renderPlanList()}}})}
  touchPlan(p,0);renderSum();renderBlocks();renderPlanList();
  if(act==='up'||act==='down'){const btn=$(`.blk[data-b="${CSS.escape(id)}"] [data-act="${act}"]`);(btn&&!btn.disabled?btn:$(`.blk[data-b="${CSS.escape(id)}"] .bti`)).focus()}
 }
+// ---------- sub-timers: a block split into parts that run one after the other
+const subBox=id=>$(`.blk[data-b="${CSS.escape(id)}"] .sbs`);
+function subInfoText(b){
+ const d=Math.round(num(b.minutes)*60)-subsSum(subsOf(b));
+ return d>0?`noch ${mmss(d)} frei`:d<0?`<em>${mmss(-d)} länger als der Block</em>`:'füllt den Block genau';
+}
+function subsHTML(b){
+ const L=subsOf(b);if(!L.length)return '<button type="button" class="nb" data-sact="split">In Untertimer aufteilen</button>';
+ return `<ol class="sbl" aria-label="Untertimer">${L.map((s,i)=>`<li data-si="${i}"><input data-sf="title" value="${esc(s.title)}" maxlength="100" placeholder="Teil ${i+1}" aria-label="Name von Untertimer ${i+1}" autocomplete="off"><span class="sbt"><input type="number" data-sf="m" min="0" max="240" inputmode="numeric" value="${Math.floor(s.sec/60)}" aria-label="Minuten von Untertimer ${i+1}"><b>:</b><input type="number" data-sf="s" min="0" max="59" step="5" inputmode="numeric" value="${pad(s.sec%60)}" aria-label="Sekunden von Untertimer ${i+1}"></span><button type="button" class="btn icon ghost danger" data-sact="del" aria-label="Untertimer ${i+1} entfernen">${ic('x',18)}</button></li>`).join('')}</ol>
+ <div class="sbf"><button type="button" class="nb" data-sact="add"${L.length<30?'':' disabled'}>+ Untertimer</button><button type="button" class="nb" data-sact="even">Gleich lang</button><span class="sbi" role="status">${subInfoText(b)}</span></div>`;
+}
+function subInfo(b){const el=$('.sbi',subBox(b.id)||document.createElement('i'));if(el)el.innerHTML=subInfoText(b)}
+// a block is never shorter than its sub-timers once an entry is finished
+function subFit(b){
+ const m=Math.min(240,Math.ceil(subsSum(subsOf(b))/60));if(m<=num(b.minutes))return;
+ b.minutes=m;const inp=$(`.blk[data-b="${CSS.escape(b.id)}"] input[data-f=minutes]`);if(inp)inp.value=m;
+}
+const subEven=(n,tot)=>Array.from({length:n},(_,i)=>Math.floor(tot*(i+1)/n)-Math.floor(tot*i/n));
+function subDone(p,b){touchPlan(p);renderSum();patchTimes();renderPlanList();subInfo(b)}
+function subAct(id,act,i){
+ const p=planById(curPlan),b=p&&blocksOf(p).find(x=>x.id===id);if(!b)return;
+ const L=subsOf(b),tot=Math.max(1,Math.round(num(b.minutes)))*60;let foc=null;
+ if(act==='split'){subEven(2,tot).forEach(sec=>L.push({title:'',sec}));foc=0}
+ if(act==='add'){const free=tot-subsSum(L);L.push({title:'',sec:free>0?free:L.length?L[L.length-1].sec||60:60});foc=L.length-1}
+ if(act==='even')subEven(L.length,tot).forEach((sec,j)=>{L[j].sec=sec});
+ if(act==='del'){L.splice(i,1);foc=Math.min(i,L.length-1)}
+ if(L.length)b.subs=L;else delete b.subs;
+ if(act==='add')subFit(b);
+ const box=subBox(id);if(box){box.innerHTML=subsHTML(b);
+  const f=act==='del'&&foc>=0?$(`[data-si="${foc}"] [data-sact=del]`,box):foc!=null&&foc>=0?$(`[data-si="${foc}"] [data-sf=title]`,box):$(act==='even'?'[data-sact=even]':'[data-sact=split]',box);if(f)f.focus()}
+ subDone(p,b);
+}
+function subInput(t,done){
+ const p=planById(curPlan),li=t.closest('.blk'),b=p&&li&&blocksOf(p).find(x=>x.id===li.dataset.b);if(!b)return;
+ const row=t.closest('[data-si]'),L=subsOf(b),s=L[+row.dataset.si];if(!s)return;
+ if(t.dataset.sf==='title')s.title=t.value.slice(0,100);
+ else{const v=k=>Math.max(0,Math.round(num($(`[data-sf=${k}]`,row).value)));s.sec=Math.min(14400,Math.min(240,v('m'))*60+Math.min(59,v('s')))}
+ b.subs=L;
+ if(done&&t.dataset.sf!=='title'){$('[data-sf=m]',row).value=Math.floor(s.sec/60);$('[data-sf=s]',row).value=pad(s.sec%60);subFit(b)}
+ subDone(p,b);
+}
+const subIndent=b=>subsOf(b).map((s,i)=>`\n              ${mmss(s.sec)}  ${s.title||'Teil '+(i+1)}`).join('');
 function planText(p){
  const st0=toMin(p.start);let acc=0;
  const rows=blocksOf(p).map(b=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null,pts=it?ptsArr(it.points).slice(0,2):[];
-  return `${hm(s)}–${hm(s+num(b.minutes))}  ${b.title} (${num(b.minutes)} Min)${b.itemId&&b.note?' – '+b.note:''}${b.itemId?'':noteIndent(b)}${pts.length?'\n              '+pts.join(' · '):''}`});
+  return `${hm(s)}–${hm(s+num(b.minutes))}  ${b.title} (${num(b.minutes)} Min)${b.itemId&&b.note?' – '+b.note:''}${b.itemId?'':noteIndent(b)}${subIndent(b)}${pts.length?'\n              '+pts.join(' · '):''}`});
  const head=[p.title||'Training',[fmtDate(p.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),`${hm(st0)}–${hm(st0+acc)} Uhr`,p.team].filter(Boolean).join(' · ')];
  if(p.focus)head.push('Schwerpunkt: '+p.focus);
  const out=[...head,'',...rows,'',`Gesamt: ${acc} Min`];
