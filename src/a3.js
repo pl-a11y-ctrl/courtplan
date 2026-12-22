@@ -161,7 +161,7 @@ function ioPlan(o){
  const bl=Array.isArray(o.blocks)?o.blocks:[];if(bl.length>300)return null;
  return {id:o.id,title:ioStr(o.title,200),date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:todayStr(),start:/^\d{2}:\d{2}$/.test(o.start)?o.start:'18:00',team:ioStr(o.team,120),
   target:Math.min(300,Math.max(10,num(o.target,90))),focus:ioStr(o.focus,200),notes:ioStr(o.notes,20000),
-  blocks:bl.filter(ioObj).map(b=>({id:ioId(b.id)||uid(),itemId:ioId(b.itemId),title:ioStr(b.title,200),cat:ioStr(b.cat,80)||'Spielform',minutes:Math.max(0,Math.min(600,num(b.minutes,10))),note:ioStr(b.note,2000)})),
+  blocks:bl.filter(ioObj).map(b=>({id:ioId(b.id)||uid(),itemId:ioId(b.itemId),title:ioStr(b.title,200),cat:ioStr(b.cat,80)||'Spielform',minutes:Math.max(0,Math.min(600,num(b.minutes,10))),note:ioStr(b.note,2000),lines:normLines(b.lines)})).map(b=>{if(!b.lines.length)delete b.lines;return b}),
   updated:ioNum(o.updated,0)};
 }
 function ioVideo(o){
@@ -596,8 +596,23 @@ function addToken(t,p){
  f.tokens.push(o);return id;
 }
 // lines, balls and ends that travel with a figure while it is dragged
-function attachInfo(t){
- const f=fr(),ls=[],bs=[];
+// setting (off by default): a small nudge or turn of a figure is also made in all later steps
+let carryOn=ls.get('courtplan.carry',false)===true;
+const CARRY_D=6,CARRY_A=30;
+function carryShift(d){
+ const t=d.t||d.r;if(!carryOn||!t||!PEOPLE(t))return;
+ let dx=0,dy=0,da=0;
+ if(d.t){dx=t.x-d.att.p0[0];dy=t.y-d.att.p0[1];if(!(Math.hypot(dx,dy)>0)||Math.hypot(dx,dy)>CARRY_D)return}
+ else{da=normA(t.a-d.f0);if(!da||Math.abs(da)>CARRY_A)return}
+ for(let i=B.cur+1;i<B.frames.length;i++){const g=B.frames[i],u=g.tokens.find(x=>x.id===t.id);if(!u)continue;
+  if(d.t){const inf=attachInfo(u,g);
+   u.x=R(u.x+dx);u.y=R(u.y+dy);
+   for(const x of inf.ls)x.l.pts=x.o.map((pt,j)=>[R(pt[0]+dx*x.w[j]),R(pt[1]+dy*x.w[j])]);
+   for(const x of inf.bs){x.b.x=R(x.o[0]+dx);x.b.y=R(x.o[1]+dy)}}
+  else if(PEOPLE(u)&&(u.t==='o'||u.t==='d'))u.a=R(normA(faceOf(u,B.court,[u.x,u.y])+da))}
+}
+function attachInfo(t,f=fr()){
+ const ls=[],bs=[];
  for(const l of f.lines){if(l.k==='free')continue;
   const s=l.from===t.id&&atTok(l.pts[0],t),e=l.to===t.id&&atTok(lastPt(l.pts),t);if(!s&&!e)continue;
   const cum=[0];for(let i=1;i<l.pts.length;i++)cum.push(cum[i-1]+dist(l.pts[i],l.pts[i-1]));const L=cum[cum.length-1]||1;
@@ -651,7 +666,7 @@ function onDown(e){
  const ga=e.target.closest('[data-a]'),rh=e.target.closest('[data-rot]');
  if(tool==='sel'&&rh){const t=f.tokens.find(x=>x.id===rh.closest('[data-tk]')?.dataset.tk);if(t&&(t.t==='o'||t.t==='d')){
   selId=t.id;if(dbl('r'+t.id,p)){if(hasFace(t))mutate(()=>{delete t.a});e.preventDefault();return}
-  drag={r:t,s:snap(),m:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();drawLayer();renderSel();return}}
+  drag={r:t,s:snap(),m:false,f0:faceOf(t,B.court,[t.x,t.y])};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();drawLayer();renderSel();return}}
  if(tool==='sel'&&ga){const l=f.lines.find(x=>x.id===selId);if(l){
   const i=+ga.dataset.a;
   if(dbl('a'+l.id+i,p)){insertPoint(l,p);e.preventDefault();return}
@@ -728,7 +743,7 @@ function endPtr(e){
     else if(d.h===n){setEnd(l,l.pts[n]);for(const m of d.kids)m.pts[0]=lastPt(l.pts).slice();for(const m of d.leads)m.pts[m.pts.length-1]=lastPt(l.pts).slice()}}
    if(d.l&&d.h==null){setStart(d.l,d.l.pts[0]);setEnd(d.l,lastPt(d.l.pts))}
    if(d.rd)reride(d.rd);else if(d.att)reride(d.att.rd);
-   pushUndo(d.s);renderFrames();saveDraft()}
+   carryShift(d);pushUndo(d.s);renderFrames();saveDraft()}
   drawLayer();renderSel();return}
  if(draft){const d=draft;draft=null;finishLine(d)}
 }

@@ -5,7 +5,7 @@
 var HUDREADY=false;
 const HUD_KEY='courtplan.hud';
 const HAREA={tafel:{name:'Taktiktafel',tools:TOOLS,bar:'#tools',side:'#side-tafel'},video:{name:'Video',tools:VTOOLS,bar:'#vtools',side:'#side-video'}};
-const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien']],
+const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien'],['folgeschritte','Folgeschritte']],
  video:[['feld','Feld'],['szene','Szene'],['darstellung','Darstellung'],['spielzug','Spielzug und Tafel'],['export','Speichern'],['video','Video']]};
 // id, name, light, dark, text on light, text on dark: each pair checked for 4.5:1 text and 3:1 against the surfaces
 const ACCENTS=[['orange','Orange','#c04a1a','#f0874f','#ffffff','#1a0b02'],['blau','Blau','#1f5fbf','#7fb0f5','#ffffff','#0b1526'],['petrol','Petrol','#11707a','#4fc3c9','#ffffff','#04191b'],
@@ -15,7 +15,7 @@ const tIds=a=>HAREA[a].tools.map(t=>t==='|'?'|':t[0]);
 const tDef=(a,id)=>HAREA[a].tools.find(t=>Array.isArray(t)&&t[0]===id);
 function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',accent:'orange',density:'normal',font:100,contrast:false,
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
- side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
+ side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend','folgeschritte']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
  board:{court:'wood',mine:[],numbers:'auto',tokenScale:1,hint:true},
  lib:{samples:true},
  steps:{strip:'thumbs',speed:1},

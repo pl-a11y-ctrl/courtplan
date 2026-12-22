@@ -55,6 +55,10 @@
     <p class="info">Gelten für diesen Schritt. Ein neuer Schritt übernimmt sie.</p>
     <button class="btn" id="g-all" disabled>Für alle Schritte übernehmen</button>
    </div></details>
+   <details class="sb" data-sec="folgeschritte" open><summary><h3>Folgeschritte</h3></summary><div class="sbb">
+    <label class="chk"><input type="checkbox" id="f-carry"> Kleine Änderungen übernehmen</label>
+    <p class="info">Eine kleine Verschiebung oder Drehung einer Figur gilt dann auch in den folgenden Schritten. Große Änderungen bleiben im Schritt.</p>
+   </div></details>
   </aside>
  </div>
 </section>
@@ -238,7 +242,7 @@
 </dialog>
 
 <div id="live" class="live" hidden role="dialog" aria-modal="true" aria-labelledby="l-title">
- <div class="lh"><div><p id="l-plan"></p><h2 id="l-title"></h2><p class="lnote" id="l-note"></p></div><button class="btn" id="l-close">Beenden</button></div>
+ <div class="lh"><div><p id="l-plan"></p><h2 id="l-title"></h2><div class="lnote" id="l-note"></div></div><button class="btn" id="l-close">Beenden</button></div>
  <div class="lg">
   <div>
    <div class="clock" id="l-time" aria-live="off">0:00</div>

@@ -40,6 +40,8 @@ node tests/geraete-test.js
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
 - `hilfslinien-test.js`: Hilfslinien pro Schritt (Korb-Korb-Linie, Freiwurflinie und Zonenlinien verlängert, Ball-Korb-Linie) – auf der Tafel, in den Schrittbildern und gespeicherten Spielzügen, im Halb- und Ganzfeld
+- `notizen-test.js`: freie Notizen in eigenen Trainingsblöcken nach der Logik von Apple Notes (Überschriften, Listen, Checkliste, Enter/Rücktaste/Tab, Kürzel, Einfügen, Timer-Ansicht, Textexport)
+- `folgeschritte-test.js`: die Einstellung „Kleine Änderungen in Folgeschritte“ (aus, bis man sie anschaltet): kleine Verschiebungen und Drehungen einer Figur gelten auch in den späteren Schritten, große nicht, Rückgängig nimmt alles zurück
 - `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat, sowie die Blickrichtung (Pfeil beim Überfahren, Drehen, Zurücksetzen)
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `losball-test.js`: Laufweg durch einen freien Ball – die Angreiferin bekommt ihn unterwegs und er läuft mit ihr weiter

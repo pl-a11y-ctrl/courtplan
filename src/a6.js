@@ -19,7 +19,7 @@ function renderLive(){
  const p=planById(LV.p);if(!p){closeLive();return}const bl=blocksOf(p),b=bl[LV.i],nx=bl[LV.i+1],it=b.itemId?findItem(b.itemId):null;
  const st0=toMin(p.start)+bl.slice(0,LV.i).reduce((a,x)=>a+num(x.minutes),0);
  $('#l-plan').textContent=`${p.title||'Training'} · Block ${LV.i+1} von ${bl.length} · geplant ab ${hm(st0)} Uhr`;
- $('#l-title').textContent=b.title||'Block';$('#l-note').textContent=b.note||'';
+ $('#l-title').textContent=b.title||'Block';$('#l-note').innerHTML=b.itemId?esc(b.note||''):linesHTML(noteLines(b),false);
  $('#l-next').textContent=nx?`Danach: ${nx.title} · ${num(nx.minutes)} Min`:'Letzter Block';
  $('#l-toggle').innerHTML=ic(LV.run?'pause':'play')+(LV.run?'Pause':'Start');
  $('#l-prev').disabled=LV.i<1;$('#l-skip').textContent=nx?'Weiter':'Fertig';
@@ -40,6 +40,9 @@ function liveToggle(){
  renderLive();
 }
 function beep(){try{const ac=LV.ac;if(!ac)return;const t=ac.currentTime;[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.25);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.3)})}catch(e){}}
+$('#l-note').addEventListener('click',e=>{const k=e.target.closest('.ck');if(!k)return;
+ const p=planById(LV.p),b=p&&blocksOf(p)[LV.i];if(!b||b.itemId)return;const L=noteData(b),l=L[+k.dataset.ck];if(!l||l.k!=='cl')return;
+ if(l.d)delete l.d;else l.d=true;touchPlan(p);$('#l-note').innerHTML=linesHTML(L,false)});
 $('#l-toggle').addEventListener('click',liveToggle);
 $('#l-skip').addEventListener('click',()=>liveGo(1));
 $('#l-prev').addEventListener('click',()=>liveGo(-1));
@@ -72,6 +75,7 @@ $('#guides').insertAdjacentHTML('beforeend',GUIDES.map(([id,n])=>`<label class="
 $('#guides').addEventListener('change',e=>{const id=e.target.dataset.g;if(!id)return;const on=e.target.checked;stopAnim();
  mutate(()=>{const f=fr(),g=guidesOf(f).filter(x=>x!==id);if(on)g.push(id);setGuides(f,g)});
  if(id==='bk'&&on&&!fr().tokens.some(t=>t.t==='b'))toast('Die Ball-Korb-Linie erscheint, sobald ein Ball auf dem Feld liegt')});
+{const c=$('#f-carry');c.checked=carryOn;c.addEventListener('change',()=>{carryOn=c.checked;ls.set('courtplan.carry',carryOn);toast(carryOn?'Kleine Änderungen gelten ab jetzt auch für alle folgenden Schritte':'Änderungen gelten nur noch für diesen Schritt')})}
 $('#g-all').addEventListener('click',()=>{const g=guidesOf(fr());stopAnim();mutate(()=>{for(const f of B.frames)setGuides(f,g)});
  toast(g.length?'Hilfslinien in allen Schritten wie hier':'Hilfslinien in allen Schritten aus',{label:'Rückgängig',fn:doUndo})});
 fillCats();
