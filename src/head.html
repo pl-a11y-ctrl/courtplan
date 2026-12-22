@@ -379,6 +379,13 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .nbar{display:none;flex-wrap:wrap;gap:4px}.nt:focus-within .nbar{display:flex}
 .nb{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--rule2);background:var(--card);font-size:.8125rem;font-weight:500;cursor:pointer}
 .nb:hover{background:var(--pan)}
+/* sub-timers of a block */
+.sbl{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:4px}
+.sbl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center}
+.sbt{display:flex;align-items:center;gap:3px}.sbt input{width:52px;text-align:center;padding:6px 2px;font-variant-numeric:tabular-nums}
+.sbf{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.sbi{font-size:.8125rem;color:var(--mute);font-variant-numeric:tabular-nums}.sbi em{font-style:normal;font-weight:600;color:var(--bad)}
+@media (pointer:coarse){.sbs .nb{min-height:44px}}
 .padd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
 .chip{min-height:var(--ctl);padding:0 12px;border-radius:999px;border:1px solid var(--rule2);background:var(--card);cursor:pointer;font-weight:500;font-size:.875rem}
 .chip:hover{background:var(--pan)}
@@ -465,6 +472,14 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 .live.over .clock{color:var(--acc)}
 .lbar{height:8px;border-radius:4px;background:rgb(255 255 255/.12);overflow:hidden;margin:18px 0 10px}
 .lbar i{display:block;height:100%;background:var(--acc);width:0}
+.lsub{margin:0 0 10px;font:700 clamp(1.5rem,3vw,2.25rem)/1.1 'Barlow Condensed',sans-serif;color:#fff;overflow-wrap:anywhere}
+.lrem{margin:0 0 12px;font-size:1.125rem;color:#c9ccd0;font-variant-numeric:tabular-nums}
+.lsubs{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:4px;max-height:34dvh;overflow:auto}
+.lsubs button{width:100%;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 14px;border:0;border-radius:var(--r1);background:rgb(255 255 255/.06);color:#eceae6;font:inherit;font-size:1.0625rem;text-align:left;cursor:pointer}
+.lsubs button:hover{background:rgb(255 255 255/.12)}
+.lsubs span{overflow-wrap:anywhere;min-width:0}.lsubs b{font-variant-numeric:tabular-nums}
+.lsubs .done{color:#a2a6ab}.lsubs .cur{background:var(--acc);color:var(--acct)}.lsubs .cur:hover{background:var(--acc)}
+.lsub[hidden],.lrem[hidden],.lsubs[hidden]{display:none}
 .lnext{margin:0 0 18px;font-size:1.125rem;color:#c9ccd0}
 .live .btn{background:rgb(255 255 255/.1);border-color:transparent;color:#fff;min-height:56px;font-size:1.125rem;padding:0 22px}
 .live .btn:hover{background:rgb(255 255 255/.16)}

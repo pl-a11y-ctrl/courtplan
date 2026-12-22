@@ -1,5 +1,5 @@
 // ---------- live mode
-const LV={p:null,i:0,run:false,t0:0,acc:0,beeped:false,iv:0,ac:null,stop:null,wl:null,st:null};
+const LV={p:null,i:0,run:false,t0:0,acc:0,beeped:false,iv:0,seg:-1,ac:null,stop:null,wl:null,st:null};
 const liveEl=()=>LV.acc+(LV.run?Date.now()-LV.t0:0);
 function startLive(){
  const p=planById(curPlan);if(!p||!blocksOf(p).length)return;
@@ -9,10 +9,20 @@ function startLive(){
 function closeLive(){clearInterval(LV.iv);lvStop();LV.st=null;LV.run=false;$('#live').hidden=true;document.body.classList.remove('noscroll');try{LV.wl&&LV.wl.release()}catch(e){}LV.wl=null;const b=$('#p-live');if(b)b.focus()}
 function tickLive(){
  const p=planById(LV.p);if(!p){closeLive();return}const b=blocksOf(p)[LV.i];if(!b)return;
- const tot=num(b.minutes)*60000,rem=tot-liveEl(),secs=rem>=0?Math.ceil(rem/1000):Math.floor(-rem/1000);
- $('#l-time').textContent=(rem<0?'+':'')+Math.floor(secs/60)+':'+pad(secs%60);
+ const sg=subSegs(b),el=liveEl(),tot=sg.length?subsSum(sg)*1000:num(b.minutes)*60000,rem=tot-el;
+ // with sub-timers the big clock and the bar show the running part, the line below what is left of the block
+ let i=0,from=0;while(i<sg.length-1&&el>=from+sg[i].sec*1000){from+=sg[i].sec*1000;i++}
+ const ptot=sg.length?sg[i].sec*1000:tot,prem=from+ptot-el,secs=prem>=0?Math.ceil(prem/1000):Math.floor(-prem/1000);
+ $('#l-time').textContent=(prem<0?'+':'')+mmss(secs);
+ if(sg.length){
+  $('#l-rem').textContent=rem>=0?`Block noch ${mmss(Math.ceil(rem/1000))}`:'Block ist vorbei';
+  if(i!==LV.seg){if(LV.run&&LV.seg>=0&&i>LV.seg)beep(1);LV.seg=i;
+   $('#l-sub').textContent=sg[i].title;
+   $$('#l-subs button').forEach((x,j)=>{x.className=j<i?'done':j===i?'cur':'';if(j===i)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
+   const c=$('#l-subs .cur');if(c)c.scrollIntoView({block:'nearest'})}
+ }
  $('#live').classList.toggle('over',rem<0);
- $('#l-prog').style.width=Math.min(100,liveEl()/tot*100).toFixed(1)+'%';
+ $('#l-prog').style.width=Math.min(100,ptot?(el-from)/ptot*100:100).toFixed(1)+'%';
  if(rem<=0&&LV.run&&!LV.beeped){LV.beeped=true;beep()}
 }
 function renderLive(){
@@ -23,6 +33,8 @@ function renderLive(){
  $('#l-next').textContent=nx?`Danach: ${nx.title} · ${num(nx.minutes)} Min`:'Letzter Block';
  $('#l-toggle').innerHTML=ic(LV.run?'pause':'play')+(LV.run?'Pause':'Start');
  $('#l-prev').disabled=LV.i<1;$('#l-skip').textContent=nx?'Weiter':'Fertig';
+ const sg=subSegs(b);LV.seg=-1;$('#l-sub').hidden=$('#l-rem').hidden=$('#l-subs').hidden=!sg.length;
+ $('#l-subs').innerHTML=sg.map((s,i)=>`<li><button type="button" data-lseg="${i}"><span>${esc(s.title)}</span><b>${mmss(s.sec)}</b></button></li>`).join('');
  const box=$('#l-diag');box.hidden=!it;
  if(it){lvDiagram(p,b,it);$('#l-pts').innerHTML=ptsArr(it.points).map(x=>`<li>${esc(x)}</li>`).join('')}
  else{lvStop();LV.st=null}
@@ -89,10 +101,15 @@ function liveToggle(){
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{LV.wl=w},()=>{})}catch(e){}}
  renderLive();
 }
-function beep(){try{const ac=LV.ac;if(!ac)return;const t=ac.currentTime;[0,.35,.7].forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.25);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.3)})}catch(e){}}
+// n tones: one when a sub-timer changes, three at the end of the block
+function beep(n=3){try{const ac=LV.ac;if(!ac)return;const t=ac.currentTime;[0,.35,.7].slice(0,n).forEach(d=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.25);o.connect(g);g.connect(ac.destination);o.start(t+d);o.stop(t+d+.3)})}catch(e){}}
 $('#l-note').addEventListener('click',e=>{const k=e.target.closest('.ck');if(!k)return;
  const p=planById(LV.p),b=p&&blocksOf(p)[LV.i];if(!b||b.itemId)return;const L=noteData(b),l=L[+k.dataset.ck];if(!l||l.k!=='cl')return;
  if(l.d)delete l.d;else l.d=true;touchPlan(p);$('#l-note').innerHTML=linesHTML(L,false)});
+// a tap on a sub-timer jumps to its start
+$('#l-subs').addEventListener('click',e=>{const x=e.target.closest('[data-lseg]');if(!x)return;
+ const p=planById(LV.p),b=p&&blocksOf(p)[LV.i];if(!b)return;
+ LV.acc=subsSum(subSegs(b).slice(0,+x.dataset.lseg))*1000;LV.t0=Date.now();LV.beeped=false;LV.seg=-1;tickLive()});
 $('#l-toggle').addEventListener('click',liveToggle);
 $('#l-skip').addEventListener('click',()=>liveGo(1));
 $('#l-prev').addEventListener('click',()=>liveGo(-1));
@@ -166,14 +183,17 @@ $('#tr').addEventListener('click',e=>{
  if(A[b.id]){A[b.id]();return}
  if(b.dataset.quick!=null){addBlock(QUICK[+b.dataset.quick]);return}
  if(b.dataset.view){openItem(b.dataset.view);return}
- const li=b.closest('.blk');if(li&&b.dataset.act)blockAct(li.dataset.b,b.dataset.act);
+ const li=b.closest('.blk');if(li&&b.dataset.sact){const r=b.closest('[data-si]');subAct(li.dataset.b,b.dataset.sact,r?+r.dataset.si:-1);return}
+ if(li&&b.dataset.act)blockAct(li.dataset.b,b.dataset.act);
 });
 $('#tr').addEventListener('input',e=>{
  const p=planById(curPlan);if(!p)return;const t=e.target,li=t.closest('.blk');
- if(li&&t.dataset.f){const b=blocksOf(p).find(x=>x.id===li.dataset.b);if(!b)return;b[t.dataset.f]=t.dataset.f==='minutes'?Math.max(0,Math.min(240,Math.round(num(t.value)))):t.value}
+ if(t.dataset.sf){subInput(t,false);return}
+ if(li&&t.dataset.f){const b=blocksOf(p).find(x=>x.id===li.dataset.b);if(!b)return;b[t.dataset.f]=t.dataset.f==='minutes'?Math.max(0,Math.min(240,Math.round(num(t.value)))):t.value;if(t.dataset.f==='minutes')subInfo(b)}
  else{const f=PF[t.id];if(!f)return;p[f]=f==='target'?num(t.value,90):t.value;if(f==='start')patchTimes()}
  touchPlan(p);renderSum();patchTimes();renderPlanList();
 });
+$('#tr').addEventListener('change',e=>{if(e.target.dataset.sf)subInput(e.target,true)});
 $('#tr').addEventListener('focusout',()=>{setTimeout(()=>{const ed=$('#p-ed');if(edDirty&&ed&&!ed.contains(document.activeElement)){edDirty=false;renderEditor()}},0)});
 // keyboard
 document.addEventListener('keydown',e=>{

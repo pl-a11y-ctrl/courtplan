@@ -161,7 +161,7 @@ function ioPlan(o){
  const bl=Array.isArray(o.blocks)?o.blocks:[];if(bl.length>300)return null;
  return {id:o.id,title:ioStr(o.title,200),date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:todayStr(),start:/^\d{2}:\d{2}$/.test(o.start)?o.start:'18:00',team:ioStr(o.team,120),
   target:Math.min(300,Math.max(10,num(o.target,90))),focus:ioStr(o.focus,200),notes:ioStr(o.notes,20000),
-  blocks:bl.filter(ioObj).map(b=>({id:ioId(b.id)||uid(),itemId:ioId(b.itemId),title:ioStr(b.title,200),cat:ioStr(b.cat,80)||'Spielform',minutes:Math.max(0,Math.min(600,num(b.minutes,10))),note:ioStr(b.note,2000),lines:normLines(b.lines)})).map(b=>{if(!b.lines.length)delete b.lines;return b}),
+  blocks:bl.filter(ioObj).map(b=>({id:ioId(b.id)||uid(),itemId:ioId(b.itemId),title:ioStr(b.title,200),cat:ioStr(b.cat,80)||'Spielform',minutes:Math.max(0,Math.min(600,num(b.minutes,10))),note:ioStr(b.note,2000),lines:normLines(b.lines),subs:normSubs(b.subs)})).map(b=>{if(!b.lines.length)delete b.lines;if(!b.subs.length)delete b.subs;return b}),
   updated:ioNum(o.updated,0)};
 }
 function ioVideo(o){

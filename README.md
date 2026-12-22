@@ -41,6 +41,7 @@ node tests/geraete-test.js
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
 - `hilfslinien-test.js`: Hilfslinien pro Schritt (Korb-Korb-Linie, Freiwurflinie und Zonenlinien verlängert, Ball-Korb-Linie) – auf der Tafel, in den Schrittbildern und gespeicherten Spielzügen, im Halb- und Ganzfeld
 - `notizen-test.js`: freie Notizen in eigenen Trainingsblöcken nach der Logik von Apple Notes (Überschriften, Listen, Checkliste, Enter/Rücktaste/Tab, Kürzel, Einfügen, Timer-Ansicht, Textexport)
+- `untertimer-test.js`: Untertimer in Trainingsblöcken – aufteilen, Zeiten in Minuten und Sekunden, Textexport, Import, Ablauf und Springen in der Timer-Ansicht
 - `live-uebung-test.js`: die Übung im laufenden Training Stück für Stück ansehen – vor, zurück, wiederholen, ganzer Ablauf, Pfeiltasten, unabhängig vom Timer
 - `folgeschritte-test.js`: die Einstellung „Kleine Änderungen in Folgeschritte“ (aus, bis man sie anschaltet): kleine Verschiebungen und Drehungen einer Figur gelten auch in den späteren Schritten, große nicht, Rückgängig nimmt alles zurück
 - `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat, sowie die Blickrichtung (Pfeil beim Überfahren, Drehen, Zurücksetzen)

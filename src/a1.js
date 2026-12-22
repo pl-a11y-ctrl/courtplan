@@ -601,6 +601,16 @@ function animate(dg,start,draw,done){
 // numbers and a checklist; Enter continues a list, Enter on an empty item ends it, Backspace at the start turns it into text.
 // A line: {k: t text | h heading | s subheading | ul bullets | ol numbers | cl checklist, x: text, i: indent 0-2 (lists), d: ticked (checklist)}
 const NLK=['t','h','s','ul','ol','cl'],NL_LIST=new Set(['ul','ol','cl']);
+// sub-timers of a training block: [{title,sec}], at most 30, each up to 4 hours
+function normSubs(a){return (Array.isArray(a)?a:[]).filter(s=>s&&typeof s==='object').slice(0,30).map(s=>({title:typeof s.title==='string'?s.title.slice(0,100):'',sec:Math.max(0,Math.min(14400,Math.round(num(s.sec))))}))}
+const subsOf=b=>normSubs(b&&b.subs);
+const subsSum=L=>L.reduce((a,s)=>a+s.sec,0);
+const mmss=s=>Math.floor(s/60)+':'+pad(s%60);
+// what the timer runs through: the sub-timers, then the rest of the block; without sub-timers none
+function subSegs(b){
+ const L=subsOf(b).map((s,i)=>({title:s.title||'Teil '+(i+1),sec:s.sec})).filter(s=>s.sec>0);if(!L.length)return L;
+ const rest=Math.round(num(b.minutes)*60)-subsSum(L);if(rest>0)L.push({title:'Restzeit',sec:rest});return L;
+}
 function normLines(a){
  if(!Array.isArray(a))return [];
  return a.slice(0,300).filter(l=>l&&typeof l==='object').map(l=>{
