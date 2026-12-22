@@ -471,6 +471,10 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 .live .btn.pri{background:var(--acc);color:var(--acct)}
 .ldiag{background:rgb(255 255 255/.04);border:1px solid rgb(255 255 255/.08);border-radius:var(--r2);padding:14px;display:grid;gap:10px}
 .lsv{background:var(--wood);border-radius:var(--r1);overflow:hidden}.lsv svg{display:block;width:100%;height:auto;max-height:46dvh}
+.lsv[hidden],.ldctl[hidden]{display:none}
+.ldctl{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px;align-items:center}
+.ldctl p{margin:0;display:grid;text-align:center;line-height:1.3}.ldctl b{font-size:1.125rem;font-variant-numeric:tabular-nums}.ldctl span{color:#c9ccd0}
+.ldctl .btn.icon{width:56px}.ldmore{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.ldmore .btn{flex:1 1 auto;padding:0 12px}
 .ldiag .cps{font-size:1.0625rem}
 .lsteps{display:flex;gap:3px;height:10px}
 .lsteps i{border-radius:3px;background:rgb(255 255 255/.16);min-width:4px}.lsteps i.done{background:rgb(255 255 255/.5)}.lsteps i.cur{background:var(--acc)}
