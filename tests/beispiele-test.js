@@ -4,8 +4,8 @@
 // opens it; the empty library says why and offers a button to show them again. Presets keep the choice, „Auf Standard
 // zurücksetzen“ shows the examples again. Old settings without the field show them. Runs against dist/ (the app) and
 // index.html (the Claude build). Build first with ./build.sh. Ends with ALL SAMPLE CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),introSeen=require('./intro-seen'),path=require('path');
-const ROOT=path.join(__dirname,'..'),APP='file://'+path.join(ROOT,'dist','index.html'),CLAUDE='file://'+path.join(ROOT,'index.html');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),serve=require('./serve');
+let APP,CLAUDE; // dist/index.html and index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 
 let br;
@@ -19,16 +19,13 @@ const titles=p=>p.evaluate(()=>[...document.querySelectorAll('#lib-grid .card .h
 const opts=p=>p.evaluate(()=>[...document.querySelectorAll('#vl-item option')].map(o=>o.value).filter(Boolean));
 const stored=p=>p.evaluate(()=>{try{return JSON.parse(localStorage.getItem('courtplan.hud'))}catch(e){return null}});
 const OWN=`put('items',{id:'own1',kind:'drill',title:'Eigene Übung',cat:'Dribbling',level:'U10',minutes:5,diagram:{court:'half',frames:[{tokens:[],lines:[]}]},updated:Date.now()});renderLib()`;
-// Reload and wait. Under load Chromium sometimes drops a localStorage value written just before a reload of a file:// page
-// (the app never removes it). If the value is gone afterwards, put it back and reload once more, so the check still shows
-// that the app starts from the stored choice.
-const reloadKeep=async(p,st)=>{for(let i=0;i<3;i++){await p.reload();await p.waitForTimeout(900);if(await stored(p))return;await p.evaluate(v=>localStorage.setItem('courtplan.hud',JSON.stringify(v)),st)}};
 const panel=async p=>{if(await p.evaluate(()=>document.querySelector('#hud').hidden)){await p.click('#hud-open');await p.waitForTimeout(300)}};
 const unpanel=async p=>{if(!await p.evaluate(()=>document.querySelector('#hud').hidden)){await p.click('#hud .hph [data-hact="close"]');await p.waitForTimeout(300)}};
 const flip=async p=>{await panel(p);await p.click('#hud label:has([data-k="lib.samples"])');await p.waitForTimeout(350)};
 const swState=p=>p.evaluate(()=>{const i=document.querySelector('#hud [data-k="lib.samples"]');return i?{on:i.checked,role:i.getAttribute('role'),label:i.closest('label').textContent.trim(),sec:i.closest('section').querySelector('h3').textContent,inMore:!!i.closest('#hud-more')}:null});
 
 (async()=>{
+ const srv=await serve();APP=srv.url+'dist/index.html';CLAUDE=srv.url+'index.html';
  br=introSeen(await chromium.launch());
  try{
   // 1. the app: shown at first, then switched off
@@ -45,7 +42,7 @@ const swState=p=>p.evaluate(()=>{const i=document.querySelector('#hud [data-k="l
    ok(await p.evaluate(()=>document.querySelector('#lf-mine').closest('label').hidden),'off: „Nur meine“ is hidden (everything is mine)');
    ok(/Aktiv: Standard/.test(await p.textContent('#hud-state')),'off: the preset still reads „Aktiv: Standard“');
    const st=await stored(p);ok(st&&st.lib&&st.lib.samples===false,'off: the choice is stored '+JSON.stringify(st&&st.lib));
-   await unpanel(p);await reloadKeep(p,st);
+   await unpanel(p);await p.reload();await p.waitForTimeout(900);
    ok(await cards(p)===0,'off: still off after a reload');
    await p.evaluate(OWN);await p.waitForTimeout(200);
    ok(await cards(p)===1&&(await titles(p))[0]==='Eigene Übung','off: an own entry shows, and only that');
@@ -101,6 +98,6 @@ const swState=p=>p.evaluate(()=>{const i=document.querySelector('#hud [data-k="l
    await flip(p);ok(await cards(p)===0,'Claude build: the switch hides them');
    ok(errs.length===0,'Claude build: no page errors '+errs.join(' | '));await ctx.close()}
  }catch(e){ok(false,'run: '+(e&&e.stack||e))}
- finally{await br.close()}
+ finally{await br.close();srv.close()}
  console.log(fails?fails+' SAMPLE CHECKS FAILED':'ALL SAMPLE CHECKS PASSED');process.exit(fails?1:0);
 })();

@@ -3,11 +3,11 @@
 // "Standard" and "Spielfeldrand": nothing cut off, covered, too small for a finger or under the notch / home bar,
 // no sideways scrolling, no text running out of its box, no page errors; turning the device keeps the state.
 // Default file: dist/index.html when it exists, else index.html. Ends with ALL DEVICE CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),introSeen=require('./intro-seen'),path=require('path'),fs=require('fs');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),serve=require('./serve'),path=require('path'),fs=require('fs');
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:(process.argv[i+1]||d)},has=k=>process.argv.includes(k);
 const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist','index.html');
 const FILE=path.resolve(arg('--file',fs.existsSync(DIST)?DIST:path.join(ROOT,'index.html')));
-const URL=/^https?:/.test(arg('--file',''))?arg('--file',''):'file://'+FILE;
+let URL=/^https?:/.test(arg('--file',''))?arg('--file',''):''; // a file is served on http://localhost, see below
 const QUICK=has('--quick'),ONLY=arg('--only',''),SHOTS=arg('--shots',''),PREFIX=arg('--prefix',''),JSONOUT=arg('--json','');
 
 // name, width, height (upright), touch, insets upright, insets on the side
@@ -137,15 +137,16 @@ async function job(br,d,q,preset,video){
 }
 
 (async()=>{
- if(!fs.existsSync(FILE)&&!/^https?:/.test(URL)){console.log('FAIL file missing '+FILE);process.exit(1)}
- console.log('file',URL);if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
+ if(!URL&&!fs.existsSync(FILE)){console.log('FAIL file missing '+FILE);process.exit(1)}
+ const srv=URL?null:await serve(path.dirname(FILE));if(srv)URL=srv.url+encodeURIComponent(path.basename(FILE));
+ console.log('file',srv?FILE:URL);if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
  const br=introSeen(await chromium.launch()),video=await makeVideo(br).catch(()=>null);
  const jobs=[];
  for(const d of DEVICES){if(QUICK&&!QUICKSET.includes(d.name))continue;if(ONLY&&!d.name.toLowerCase().includes(ONLY.toLowerCase()))continue;
   for(const q of d.pc?[false]:[false,true])for(const preset of d.pc?['Standard']:['Standard','Spielfeldrand'])jobs.push([d,q,preset])}
  let i=0;const worker=async()=>{while(i<jobs.length){const [d,q,pr]=jobs[i++];try{await job(br,d,q,pr,pr==='Standard'?video:null)}catch(e){note(`${d.name} ${q?'quer':'hochkant'} ${pr}`,['crash '+e.message.split('\n')[0].slice(0,160)])}}};
  await Promise.all([worker(),worker(),worker(),worker()]);
- await br.close();
+ await br.close();if(srv)srv.close();
  if(JSONOUT)fs.writeFileSync(JSONOUT,JSON.stringify({sum,report},null,1));
  console.log('summary',JSON.stringify(sum),'combinations failing:',fails,'of jobs',jobs.length);
  console.log(fails?`${fails} DEVICE CHECKS FAILED`:'ALL DEVICE CHECKS PASSED');process.exit(fails?1:0);

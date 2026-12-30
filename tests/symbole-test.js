@@ -3,11 +3,12 @@
 // the shot is a clear double arrow (lines further apart, wider head).
 // Checks the board drawing (lineMarkup), the video floor shapes (lineShapes) and the tool icons.
 // Runs against index.html (build first with ./build.sh). Ends with ALL SYMBOL CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 
 (async()=>{
+ const srv=await serve();URL=srv.url+'index.html';
  const br=await chromium.launch(),p=await br.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  try{
@@ -59,6 +60,6 @@ let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
   ok(!!old&&old.heads===1,'old diagram: the slide line is kept and drawn as a Laufweg '+JSON.stringify(old));
  }catch(e){ok(false,'crash: '+e.message)}
  ok(!errs.length,'no page errors '+errs.join(' | '));
- await br.close();
+ await br.close();srv.close();
  console.log(fails?`${fails} SYMBOL CHECKS FAILED`:'ALL SYMBOL CHECKS PASSED');process.exit(fails?1:0);
 })();

@@ -1,8 +1,8 @@
 // node tests/hud-ueberarbeitung-test.js – the reworked HUD: save window, tool icons and names, hint on tool change,
 // phone tool bar, shorter view panel. Runs against index.html (build first with ./build.sh).
 // Ends with ALL HUD CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const fresh=async(p,hash)=>{await p.goto(URL+hash);await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(400)};
 const secs=p=>p.$$eval('#side-tafel>[data-sec]',s=>s.map(x=>x.dataset.sec).join(','));
@@ -206,9 +206,10 @@ async function panel(br){
 }
 
 (async()=>{
+ const srv=await serve();URL=srv.url+'index.html';
  const br=await chromium.launch();
  try{await saveDlg(br);await toolIcons(br);await hint(br);await phone(br);await panel(br)}
  catch(e){ok(false,'crash: '+e.message)}
- await br.close();
+ await br.close();srv.close();
  console.log(fails?`${fails} HUD CHECKS FAILED`:'ALL HUD CHECKS PASSED');process.exit(fails?1:0);
 })();

@@ -36,6 +36,8 @@ Die Prüfprogramme in `tests/` laufen mit Node und Playwright (Chromium), nach `
 node tests/geraete-test.js
 ```
 
+Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sondern über `tests/serve.js`: ein kleiner Server auf `http://localhost` mit freiem Port, der mit dem Prüfprogramm startet und endet (nichts extra zu starten). Über `file://` kommt Chromium ohne Fenster nach dem Neuladen manchmal mit älterem `localStorage` zurück. Der Server liefert kein `sw.js`, damit der Service Worker die Messung nicht verändert; ihn prüfen `app-pwa-test.js` und `csp-test.js` mit eigenem Server.
+
 - `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek
