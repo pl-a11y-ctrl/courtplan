@@ -4,6 +4,9 @@
 const CD_KEYS=['floor','oob','paint','t3','lines','ink','def','free'];
 const CD_MAX=12;
 const COURTS=[
+ // the standard: smoked glass, almost without colour, so that players, ball and lines stand out. In the page the floor lets
+ // the light through and the three-point area glows towards its line (stylesheet, data-court-style=glas); these are its solid colours
+ ['glas','Glas','Rauchglas, der Dreierbogen leuchtet',{floor:['#e9edf1','#1b1f24'],oob:['#d9dfe5','#111418'],paint:['#cfd7df','#2b3138'],t3:['#e1e6eb','#22272d'],lines:['#6f7a86','#a3aeba'],ink:['#14181d','#f3f5f7'],def:['#c0262f','#ff9b8f'],free:['#1546c8','#9cc7ff'],lw:'n',pk:0}],
  ['wood','Holz','Parkett, Zone petrol',{floor:['#e3c49b','#3b332c'],oob:['#cfae86','#29241f'],paint:['#2f6b7d','#25434d'],t3:null,lines:['#fdfaf3','#f3ede2'],ink:['#16161a','#f6f3ee'],def:['#cf2530','#ff9d8f'],free:['#1546c8','#9cc7ff'],lw:'n',pk:1}],
  ['ahorn','Ahorn hell','Helles Parkett, dunkle Linien',{floor:'#f2e3c8',oob:'#e2cba6',paint:'#dcc195',t3:null,lines:'#2b2a28',ink:'#16161a',def:'#c0262f',free:'#1546c8',lw:'d',pk:1}],
  ['blau','Blaue Zone','Parkett, Zone und Rand blau, Dreierbereich getönt',{floor:['#e4c99e','#6a543e'],oob:['#1f4e8c','#1a3d6b'],paint:['#1f4e8c','#1d467c'],t3:['#d6b687','#5d4936'],lines:'#ffffff',ink:['#16161a','#f6f3ee'],def:['#cf2530','#ff9d8f'],free:['#1546c8','#9cc7ff'],lw:'n',pk:1}],
@@ -38,7 +41,7 @@ function cdGet(id){
  const b=COURTS.find(c=>c[0]===id);if(b)return {id,name:b[1],info:b[2],own:false,...b[3]};
  const m=HUD.board.mine.find(x=>x.id===id);return m?{...m,own:true}:null;
 }
-const cdCur=()=>cdGet(HUD.board.court)||cdGet('wood');
+const cdCur=()=>cdGet(HUD.board.court)||cdGet('glas');
 const cdAll=()=>[...CD_IDS.map(cdGet),...HUD.board.mine.map(m=>({...m,own:true}))];
 function cdApply(){const R=document.documentElement,v=cdVars(cdCur());for(const k in v)R.style.setProperty(k,String(v[k]));R.dataset.courtStyle=HUD.board.court}
 // own designs from stored data: unknown fields are dropped, a wrong colour falls back to the design it came from

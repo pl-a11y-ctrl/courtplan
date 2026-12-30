@@ -5,7 +5,7 @@
 <!--CSP-->
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Courtplan Basketball-Coaching</title>
-<meta name="claude:search" content="Eine Basketball-Coaching-App auf Deutsch mit Taktiktafel, Bibliothek für Übungen und Spielzüge und Trainingsplaner mit Live-Timer. Trainer:innen zeichnen Spieler, Laufwege, Dribblings, Pässe und Blöcke in mehreren Schritten, spielen sie als Animation ab und stellen Trainingseinheiten zusammen. Schlichtes, professionelles Design mit Holzboden-Spielfeld; Werkzeugleiste, Seitenleiste und Ansicht lassen sich anpassen. Ähnlich wie Taktikboard-, Playbook- oder Coaching-Apps.">
+<meta name="claude:search" content="Eine Basketball-Coaching-App auf Deutsch mit Taktiktafel, Bibliothek für Übungen und Spielzüge und Trainingsplaner mit Live-Timer. Trainer:innen zeichnen Spieler, Laufwege, Dribblings, Pässe und Blöcke in mehreren Schritten, spielen sie als Animation ab und stellen Trainingseinheiten zusammen. Schlichtes, professionelles Design mit Spielfeld aus Rauchglas; Werkzeugleiste, Seitenleiste und Ansicht lassen sich anpassen. Ähnlich wie Taktikboard-, Playbook- oder Coaching-Apps.">
 <!--FONTS-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -909,6 +909,20 @@ input[type=range],input[type=checkbox],input[type=radio]{padding:0}
 .vstage{border-radius:var(--r2)}label.vpick{display:inline-flex}
 :root[data-lay=tab] .tafel>.side,:root[data-side=hidden] .tafel>.side{background:var(--thick);box-shadow:var(--rim),var(--sh)}
 
+/* the glass court (a8.js: glas): the board is a pane like the others. The light of the page comes through the floor and
+   gathers at the three-point line. The previews in the settings and the always dark timer keep its solid colours. */
+#gl-t3 .g0{stop-color:light-dark(#fff,#a9bac9);stop-opacity:0}#gl-t3 .g1{stop-color:light-dark(#fff,#a9bac9);stop-opacity:.09}
+#gl-t3 .g2{stop-color:light-dark(#fff,#a9bac9);stop-opacity:.24}
+:root[data-court-style=glas]{--gfloor:light-dark(rgb(255 255 255/.34),rgb(255 255 255/.045));--gpaint:light-dark(rgb(60 78 98/.15),rgb(190 206 222/.13))}
+:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .fl{fill:var(--gfloor)}
+:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .mk .pt{fill:var(--gpaint)}
+:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .mk .t3{fill:url(#gl-t3)}
+:root[data-court-style=glas] :is(.card,.fth,.thb,.mstage,.pth,.vbd) .oob{fill:transparent}
+:root[data-court-style=glas] :is(.card .th,.fth:not(.add),.thb,.mstage,.pth,.vbd){background:var(--pan)}
+:root[data-court-style=glas] #board .oob{fill:var(--glass);stroke:var(--rule2);stroke-width:1px;vector-effect:non-scaling-stroke;rx:4px}
+:root[data-court-style=glas] #board .fl{rx:1px}
+:root[data-court-style=glas] .hpre:not(.hcd) .f{fill:var(--rule2)}
+
 /* library, training */
 h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.empty h2,.vdrop h2,.lh h2,.in-txt h2{letter-spacing:-.01em}
 .card{padding:6px;transition:background-color var(--dur),border-color var(--dur)}.card:hover{background:var(--fill2);box-shadow:var(--rim)}
@@ -940,7 +954,8 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 /* solid surfaces: the high contrast setting, more contrast or less transparency asked for in the system */
 :root[data-contrast=high]{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--main:light-dark(#1e242b,#4a525a);--pan:light-dark(#e3e7eb,#2a2f35)}
 :root[data-contrast=high] .aura{display:none}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--main:light-dark(#1e242b,#4a525a);--pan:light-dark(#e3e7eb,#2a2f35);--rule2:light-dark(#8d949c,#69717a)}.aura{display:none}}
+:root[data-contrast=high][data-court-style=glas]{--gfloor:var(--floor);--gpaint:var(--paint)}:root[data-contrast=high][data-court-style=glas] #board .oob{fill:var(--wood)}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--main:light-dark(#1e242b,#4a525a);--pan:light-dark(#e3e7eb,#2a2f35);--rule2:light-dark(#8d949c,#69717a)}.aura{display:none}:root[data-court-style=glas]{--gfloor:var(--floor);--gpaint:var(--paint)}:root[data-court-style=glas] #board .oob{fill:var(--wood)}}
 </style>
 <!--APPHEAD-->
 </head>

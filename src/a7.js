@@ -16,7 +16,7 @@ const tDef=(a,id)=>HAREA[a].tools.find(t=>Array.isArray(t)&&t[0]===id);
 function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',accent:'orange',density:'normal',font:100,contrast:false,
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
  side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend','folgeschritte']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
- board:{court:'wood',mine:[],numbers:'auto',tokenScale:1,hint:true},
+ board:{court:'glas',std:2,mine:[],numbers:'auto',tokenScale:1,hint:true},
  lib:{samples:true},
  steps:{strip:'thumbs',speed:1},
  video:{thumbs:true,bars:true,ctl:{rate:true,loop:true,scene:true,zoom:true},tl:'normal',hundredths:true},
@@ -65,7 +65,10 @@ function hudValid(r){
  h.tools.pos=one(t.pos,['left','right','bottom'],'left');h.tools.size=nu(t.size,[40,48,56],48);h.tools.labels=bo(t.labels,false);h.tools.keys=bo(t.keys,false);
  for(const a of ['tafel','video']){h.tools[a]=hudToolCfg(a,o(t[a]));h.side[a]=hudSecCfg(a,o(s[a]))}
  h.side.pos=one(s.pos,['left','right','hidden'],'right');h.side.width=nu(s.width,[280,330,400],330);
- h.board.mine=cdValidMine(b.mine);h.board.court=[...CD_IDS,...h.board.mine.map(m=>m.id)].includes(b.court)?b.court:'wood';h.board.numbers=one(b.numbers,['auto','always','never'],'auto');h.board.tokenScale=nu(b.tokenScale,[.9,1,1.2],1);h.board.hint=bo(b.hint,true);
+ h.board.mine=cdValidMine(b.mine);h.board.court=[...CD_IDS,...h.board.mine.map(m=>m.id)].includes(b.court)?b.court:'glas';
+ // wood was the standard before the glass court: settings from then move over once; wood picked again later stays
+ if(b.std!==2&&h.board.court==='wood')h.board.court='glas';
+ h.board.numbers=one(b.numbers,['auto','always','never'],'auto');h.board.tokenScale=nu(b.tokenScale,[.9,1,1.2],1);h.board.hint=bo(b.hint,true);
  h.lib.samples=bo(li.samples,true);
  h.steps.strip=one(st.strip,['thumbs','numbers','hidden'],'thumbs');h.steps.speed=nu(st.speed,[.75,1,1.5],1);
  h.video.thumbs=bo(vi.thumbs,true);h.video.bars=bo(vi.bars,true);h.video.tl=one(vi.tl,['compact','normal'],'normal');h.video.hundredths=bo(vi.hundredths,true);

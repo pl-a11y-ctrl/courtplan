@@ -27,6 +27,19 @@ const solid=s=>!s.ribbon&&s.panes.every(a=>a===1);
   ok(solid(await state(p)),scheme+': less transparency in the system: the same');
   ok(!errs.length,scheme+': no page errors '+errs.join(' | '));await ctx.close();
  }
+ // the glass court: the standard, also for settings from before it; a design picked by hand stays; solid with high contrast
+ {const errs=[];let ctx,p;
+  // the settings are there before the page starts, in a fresh context each time (a file:// page can lose localStorage on a reload)
+  const court=async hud=>{if(ctx)await ctx.close();ctx=await br.newContext({viewport:{width:1280,height:800},colorScheme:'dark'});p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
+   if(hud)await p.addInitScript(h=>localStorage.setItem('courtplan.hud',h),JSON.stringify(hud));await p.goto(URL+'#tafel');await p.waitForTimeout(500);
+   return p.evaluate(()=>document.documentElement.dataset.courtStyle)};
+  const fl=()=>p.evaluate(()=>getComputedStyle(document.querySelector('#board .fl')).fill);
+  ok(await court(null)==='glas','court: glass is the standard');
+  await p.evaluate(()=>{document.documentElement.dataset.contrast='high'});ok(await fl()==='rgb(27, 31, 36)','court: solid with high contrast');
+  ok(await court({v:1,board:{court:'wood'}})==='glas','court: wood from old settings (it was the standard) becomes glass');
+  ok(await court({v:1,board:{court:'kreide'}})==='kreide','court: another design from old settings stays');
+  ok(await court({v:1,board:{court:'wood',std:2}})==='wood','court: wood picked since then stays');
+  ok(!errs.length,'court: no page errors '+errs.join(' | '));await ctx.close()}
  // less motion: the light jumps, nothing slides in
  const ctx=await br.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'}),p=await ctx.newPage();await p.goto(URL+'#tafel');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.tools')).animationName==='none'&&/^0s/.test(getComputedStyle(document.querySelector('.aura i')).transitionDuration)||getComputedStyle(document.querySelector('.aura i')).transitionProperty==='none'),'less motion: no movement');
