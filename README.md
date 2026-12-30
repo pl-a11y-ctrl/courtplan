@@ -22,7 +22,7 @@ Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine
 
 ## Aussehen
 
-Die Oberfläche ist Rauchglas über einem Lichtband: der Dreierlinie, groß und unscharf, die beim Wechsel zwischen Taktiktafel, Bibliothek und Training weiterwandert. Alles dazu steht im letzten Abschnitt von `src/head.html`, die Farben stehen ganz oben. Feste Leisten und Fenster zeichnen den Hintergrund weich, Karten und Listen im Inhalt sind nur durchscheinend. Mit „Mehr Kontrast“ in der App oder „Transparenz reduzieren“ bzw. „Kontrast erhöhen“ im System sind alle Flächen deckend. Auch das Spielfeld ist im Standard aus Glas (Design „Glas“ in `src/a8.js`): fast ohne Farbe, der Dreierbereich leuchtet zur Linie hin. Holz und die übrigen Designs stehen unter „Ansicht anpassen“ zur Wahl. Schrift: Figtree (gleich breite Ziffern für die Uhr), auf dem Feld Barlow Condensed.
+Die Oberfläche ist Rauchglas über einem Lichtband: der Dreierlinie, groß und unscharf, die beim Wechsel zwischen Taktiktafel, Bibliothek und Training weiterwandert. Alles dazu steht im letzten Abschnitt von `src/head.html`, die Farben stehen ganz oben. Knöpfe haben nur eine feine Kante; was aktiv ist und der Hauptknopf stehen auf einem Lichtbogen (`--arc`). Feste Leisten und Fenster zeichnen den Hintergrund weich, Karten und Listen im Inhalt sind nur durchscheinend. Mit „Mehr Kontrast“ in der App oder „Transparenz reduzieren“ bzw. „Kontrast erhöhen“ im System sind alle Flächen deckend. Auch das Spielfeld ist im Standard aus Glas (Design „Glas“ in `src/a8.js`): fast ohne Farbe, der Dreierbereich leuchtet zur Linie hin. Holz und die übrigen Designs stehen unter „Ansicht anpassen“ zur Wahl. Schrift: Figtree (gleich breite Ziffern für die Uhr), auf dem Feld Barlow Condensed.
 
 ## Mac-App
 
@@ -59,7 +59,7 @@ node tests/geraete-test.js
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
 - `onboarding-test.js`: die Einführung beim ersten Start – genau einmal, nie für bisherige Nutzer:innen, Datei beim Start, ohne Speicher, Wischen, Tastatur, weniger Bewegung, 8 Geräte hell und dunkel
 - `beispiele-test.js`: die mitgelieferten Beispiele lassen sich unter „Ansicht anpassen“ → „Bibliothek“ dauerhaft ausblenden – Bibliothek, Übungsauswahl und Video zeigen dann nur eigene Einträge, Pläne mit Beispielen öffnen sie weiter, Voreinstellungen behalten die Wahl, „Auf Standard zurücksetzen“ bringt sie zurück
-- `glas-test.js`: die Glasflächen, das Lichtband und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
+- `glas-test.js`: die Glasflächen, das Lichtband, der Lichtbogen an aktiven Knöpfen und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

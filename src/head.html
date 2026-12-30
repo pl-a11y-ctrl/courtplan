@@ -20,7 +20,7 @@
 /* the material: glass = panels that lie on the light, thick = windows and menus above everything, fill = a control on glass */
 --glass:light-dark(rgb(250 252 254/.56),rgb(34 39 45/.5));--thick:light-dark(rgb(240 243 246/.86),rgb(24 28 32/.82));
 --fill:light-dark(rgb(255 255 255/.62),rgb(255 255 255/.08));--fill2:light-dark(#fff,rgb(255 255 255/.16));
---main:light-dark(rgb(30 36 43/.9),rgb(255 255 255/.19));--mainb:light-dark(rgb(30 36 43/.5),rgb(255 255 255/.36));
+
 --rim:inset 0 1px 0 light-dark(rgb(255 255 255/.9),rgb(255 255 255/.16)),inset 0 0 0 1px light-dark(rgb(255 255 255/.35),rgb(255 255 255/.03));
 --lit1:light-dark(rgb(255 255 255/.22),rgb(150 168 184/.13));--lit2:light-dark(rgb(255 255 255/.8),rgb(150 168 184/.27));--lit3:light-dark(rgb(255 255 255/.62),rgb(150 168 184/.22));
 --acc-l:#c04a1a;--acc-d:#f0874f;--acct-l:#ffffff;--acct-d:#1a0b02;
@@ -853,52 +853,58 @@ dialog::backdrop{background:light-dark(rgb(30 38 48/.32),rgb(0 0 0/.52))}
 .hlist li{background:transparent}.hlist li.drag{background:var(--card)}.hlist li.sep{background:var(--pan)}
 .hlist,.hcde,.hpre label{border-radius:18px}.tmore{border-radius:22px}.tmore button{border-radius:999px}
 
-/* controls: capsules, icons in circles, no coloured buttons. The main action is the strongest glass (bright in the dark,
-   smoked in the light) with a glimmer of the accent in one corner; red shows only where a delete button is pointed at. */
-.btn,.chip,.nb,.st[role=button]{border-radius:999px}
-.btn,.chip,.nb,.vplist button{background:var(--fill);border-color:var(--rule2);box-shadow:var(--rim)}
-.btn:hover,.chip:hover,.nb:hover,.vplist button:hover{background:var(--fill2)}
-.btn:disabled:hover{background:var(--fill)}
-.btn.ghost{background:transparent;border-color:transparent;box-shadow:none}.btn.ghost:hover{background:var(--fill)}
-.btn.pri,.btn.go,.live .btn.pri,.vbar .btn.pri{--gl:color-mix(in srgb,var(--acc-d) 34%,transparent);background:radial-gradient(75% 150% at 10% 115%,var(--gl),transparent 75%),var(--main);border-color:var(--mainb);color:#fff;box-shadow:inset 0 1px 0 rgb(255 255 255/.22)}
-.btn.pri:hover,.btn.go:hover,.live .btn.pri:hover,.vbar .btn.pri:hover{--gl:color-mix(in srgb,var(--acc-d) 42%,transparent);background:radial-gradient(95% 170% at 14% 115%,var(--gl),transparent 78%),var(--main);border-color:var(--mainb)}
+/* controls: a fine edge and hardly any surface. What is active, and the main action, stands on an arc of light like the
+   three-point line (--arc); the main action also has the brightest edge. Red shows only where a delete button is pointed at. */
+:root{--rc:13px;--edge:light-dark(rgb(24 34 46/.32),rgb(255 255 255/.26));--edge2:light-dark(rgb(24 34 46/.75),rgb(255 255 255/.62));--lift:light-dark(rgb(255 255 255/.55),rgb(255 255 255/.07));
+ --arc:radial-gradient(62% 9px at 50% 100%,light-dark(rgb(43 49 56/.95),rgb(238 246 253/.95)),light-dark(rgb(43 49 56/.35),rgb(190 210 230/.38)) 45%,transparent 100%) no-repeat border-box,radial-gradient(75% 85% at 50% 118%,light-dark(rgb(43 49 56/.18),rgb(176 198 220/.4)),transparent 100%) no-repeat border-box}
+.live,.vbar{color-scheme:dark}
+.btn,.chip,.nb,.st[role=button]{border-radius:var(--rc)}
+.btn,.chip,.nb,.vplist button,.live .btn,.vbar .btn{background:transparent;border-color:var(--edge);box-shadow:none}
+.btn:hover,.chip:hover,.nb:hover,.vplist button:hover,.live .btn:hover,.vbar .btn:hover{background:var(--arc);border-color:var(--edge2)}
+.btn:disabled:hover{background:transparent;border-color:var(--edge)}
+.btn.ghost,.btn.ghost:hover{border-color:transparent}.btn.ghost:hover{background:var(--fill)}
+.btn.pri,.btn.go,.live .btn.pri,.vbar .btn.pri{color:var(--ink);background:var(--arc),var(--lift);border-color:var(--edge2);box-shadow:0 6px 18px -8px light-dark(rgb(24 34 46/.6),rgb(190 212 234/.75))}
+.live .btn.pri,.vbar .btn.pri{color:#fff}
+.btn.pri:hover,.btn.go:hover,.live .btn.pri:hover,.vbar .btn.pri:hover{background:var(--arc),var(--arc),var(--fill2);border-color:var(--edge2)}
 .btn.icon.danger:not(:hover,:focus-visible){color:var(--mute)}
 input[type=range],input[type=checkbox],input[type=radio],.vseek,.vtol input{accent-color:light-dark(#2b3138,#dfe4e9)}
 .hsw input:checked,.ck[aria-checked=true]{background:light-dark(#2b3138,#dfe4e9);border-color:transparent}
 .hsw input:checked::after{background:light-dark(#fff,#1c2024)}.ck[aria-checked=true]::after{border-color:light-dark(#fff,#1c2024)}
 .hpre label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--fill)}.hpre .a{fill:var(--mute)}
-#vp-loop[aria-pressed=true]{background:var(--fill2);color:var(--ink);border-color:var(--line)}
-.lsubs .cur,.lsubs .cur:hover{background:rgb(255 255 255/.24);color:#fff}#toast .tb{color:#fff;background:rgb(255 255 255/.12)}
-.btn.hbtn{background:var(--fill);border-color:var(--rule);box-shadow:var(--rim)}
-.hbtn[aria-pressed=true],.hbtn[aria-expanded=true]{color:var(--ink);background:var(--fill2);border-color:var(--rule2)}
-input,select,textarea{border-radius:14px;background-color:var(--fill);padding-inline:14px}
-input[type=search]{border-radius:999px;padding-inline:18px}
-select{border-radius:999px;-webkit-appearance:none;appearance:none;padding-right:34px;text-overflow:ellipsis;background-repeat:no-repeat;background-position:right 19px center,right 14px center;background-size:5.5px 5.5px;
+#vp-loop[aria-pressed=true]{background:var(--arc);color:var(--ink);border-color:var(--edge2)}
+.lsubs .cur,.lsubs .cur:hover{background:var(--arc),rgb(255 255 255/.1);color:#fff}#toast .tb{color:#fff;background:rgb(255 255 255/.12)}
+.btn.hbtn{border-color:var(--edge)}
+.hbtn[aria-pressed=true],.hbtn[aria-expanded=true]{color:var(--ink);background:var(--arc);border-color:var(--edge2)}
+input,select,textarea{border-radius:var(--rc);background-color:transparent;padding-inline:14px}
+select{border-radius:var(--rc);-webkit-appearance:none;appearance:none;padding-right:34px;text-overflow:ellipsis;background-repeat:no-repeat;background-position:right 19px center,right 14px center;background-size:5.5px 5.5px;
  background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50% 68%,transparent 68%),linear-gradient(-45deg,transparent 50%,var(--mute) 50% 68%,transparent 68%)}
 select option,select optgroup{background:var(--card);color:var(--ink)}
 input[type=range],input[type=checkbox],input[type=radio]{padding:0}
+.chk input{-webkit-appearance:none;appearance:none;width:20px;height:20px;border:1.5px solid var(--line);border-radius:6px;display:grid;place-items:center}
+.chk input:checked{background:light-dark(#16161a,#f3f5f7);border-color:transparent}
+.chk input:checked::after{content:'';width:5px;height:9px;margin-top:-2px;border:solid light-dark(#fff,#14181d);border-width:0 2px 2px 0;transform:rotate(45deg)}
+@media(forced-colors:active){.chk input{-webkit-appearance:auto;appearance:auto}.chk input::after{display:none}}
 .bn input,.sbt input{padding-inline:2px}.hcolr input{padding:2px;border-radius:12px}
-.seg,.hseg,.htabs{border-radius:999px;box-shadow:inset 0 0 0 1px var(--rule)}
-.seg button,.hseg span,.htabs button{border-radius:999px;font-weight:500}
-.hseg{border-radius:22px}
-.seg button[aria-pressed=true],.hseg input:checked+span,.htabs button[aria-selected=true]{background:var(--fill2);box-shadow:var(--rim),0 0 0 1px var(--rule2)}
+.seg,.hseg,.htabs{border-radius:16px;background:transparent;box-shadow:inset 0 0 0 1px var(--edge)}
+.seg button,.hseg span,.htabs button{border-radius:var(--rc);font-weight:500}
+.seg button[aria-pressed=true],.hseg input:checked+span,.htabs button[aria-selected=true]{background:var(--arc);box-shadow:none}
 :is(.ttl,.bti,.nlt){background:transparent}.ttl{padding-inline:0;border-radius:0}.bti,.nlt{padding-inline:8px;border-radius:10px}
 
-/* header: the area you are in is a lit capsule */
+/* header: the area you are in stands on the light */
 .top{border-bottom-color:var(--rule)}
 .brand{font-weight:500}.brand svg{color:var(--ink)}
 .nav{gap:4px;align-items:center}
-.nav a{min-height:var(--ctl);border-radius:999px;padding:0 16px;font-weight:500;border:1px solid transparent;box-shadow:none;transition:background-color .25s,color .25s,border-color .25s}
+.nav a{min-height:var(--ctl);border-radius:var(--rc);padding:0 16px;font-weight:500;border:1px solid transparent;box-shadow:none;transition:background-color .25s,color .25s,border-color .25s}
 .nav a:hover{background:var(--pan)}
-.nav a[aria-current=page]{background:var(--fill2);border-color:var(--rule2);box-shadow:var(--rim)}
-@media(max-width:700px){.nav{border-top:0;padding-bottom:6px}.nav a{padding:0 6px}.btn.hbtn:not([aria-pressed=true],[aria-expanded=true]){background:transparent;border-color:transparent;box-shadow:none}}
+.nav a[aria-current=page]{background:var(--arc);box-shadow:none}
+@media(max-width:700px){.nav{border-top:0;padding-bottom:6px}.nav a{padding:0 6px}}
 
 /* work spaces */
-.tools{border-radius:calc(var(--tool)/2 + 7px)}.tools button{border-radius:999px}
-.tools button[aria-pressed=true],.tools .more.on,.tmore button[aria-checked=true]{background:var(--fill2);color:var(--ink);box-shadow:var(--rim),inset 0 0 0 1px var(--rule2)}
+.tools{border-radius:22px}.tools button{border-radius:15px}
+.tools button[aria-pressed=true],.tools .more.on,.tmore button[aria-checked=true]{background:var(--arc);color:var(--ink);box-shadow:none}
 :root[data-tbar=fix] .tafel>.tools{border-radius:24px 24px 0 0;background:var(--thick)}
 :root[data-tools=bottom] .tafel>.tools{background:var(--thick)}
-.frames{border-radius:28px;padding:10px 12px}.fth{border-radius:14px}.fth>span{border-radius:999px;left:5px;top:5px;padding:0 6px}
+.frames{border-radius:22px;padding:10px 12px}.fth{border-radius:11px}.fth>span{border-radius:7px;left:5px;top:5px;padding:0 6px}
 .fth[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 :root[data-strip=numbers] .fth[aria-current=true],:root[data-lay=phone-l]:not([data-strip=hidden]) .fth[aria-current=true]{background:var(--fill2)}
 :root[data-strip=numbers] .fth,:root[data-lay=phone-l]:not([data-strip=hidden]) .fth{background:var(--fill)}
@@ -937,11 +943,11 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 
 /* live timer: the same light, always dark */
 .live{--glass:rgb(34 39 45/.5);background:radial-gradient(circle 90vmax at 8% 118%,rgb(150 168 184/0) 62%,rgb(150 168 184/.07) 82%,rgb(150 168 184/.22) 94%,rgb(150 168 184/.16) 96.5%,rgb(150 168 184/0) 100%) fixed,#07080a;color:#f3f5f7}
-.live .btn{border-color:rgb(255 255 255/.16)}
-.lsubs button{border-radius:999px;padding-inline:18px}
+.live .btn{border-radius:16px}
+.lsubs button{border-radius:var(--rc);padding-inline:18px}
 .ldiag{background:var(--glass);box-shadow:var(--rim)}.lsv{border-radius:16px}.clock{letter-spacing:-.03em}
-#toast,#upd{background:rgb(30 34 39/.94);border-color:rgb(255 255 255/.16);border-radius:999px;padding-left:20px}#toast .tb{border-radius:999px}
-.vbar{border-radius:999px;padding-left:18px}.vbusy{border-radius:999px;padding-left:18px}
+#toast,#upd{background:rgb(30 34 39/.94);border-color:rgb(255 255 255/.16);border-radius:18px;padding-left:20px}#toast .tb{border-radius:var(--rc)}
+.vbar{border-radius:20px;padding-left:18px}.vbusy{border-radius:999px;padding-left:18px}
 
 :root[data-lay=phone] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg,#intro),:root[data-lay=phone-l] dialog:is(#dlg,#savedlg,#iodlg,#instdlg,#dsdlg,#intro),:root[data-lay=phone] .hudp,:root[data-lay=phone-l] .hudp{border-radius:28px 28px 0 0}
 
@@ -952,10 +958,10 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
  .view.on .frames{animation-delay:.03s}.view.on .side{animation-delay:.06s}
 }
 /* solid surfaces: the high contrast setting, more contrast or less transparency asked for in the system */
-:root[data-contrast=high]{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--main:light-dark(#1e242b,#4a525a);--pan:light-dark(#e3e7eb,#2a2f35)}
+:root[data-contrast=high]{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--edge:var(--line);--edge2:var(--ink);--lift:var(--fill2);--arc:linear-gradient(var(--ink),var(--ink)) 50% 100%/62% 3px no-repeat border-box,linear-gradient(var(--fill2),var(--fill2));--pan:light-dark(#e3e7eb,#2a2f35)}
 :root[data-contrast=high] .aura{display:none}
 :root[data-contrast=high][data-court-style=glas]{--gfloor:var(--floor);--gpaint:var(--paint)}:root[data-contrast=high][data-court-style=glas] #board .oob{fill:var(--wood)}
-@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--main:light-dark(#1e242b,#4a525a);--pan:light-dark(#e3e7eb,#2a2f35);--rule2:light-dark(#8d949c,#69717a)}.aura{display:none}:root[data-court-style=glas]{--gfloor:var(--floor);--gpaint:var(--paint)}:root[data-court-style=glas] #board .oob{fill:var(--wood)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--glass:var(--card);--thick:var(--card);--hd:var(--card);--fill:light-dark(#fff,#262b30);--fill2:light-dark(#fff,#3a4148);--edge:var(--line);--edge2:var(--ink);--lift:var(--fill2);--arc:linear-gradient(var(--ink),var(--ink)) 50% 100%/62% 3px no-repeat border-box,linear-gradient(var(--fill2),var(--fill2));--pan:light-dark(#e3e7eb,#2a2f35);--rule2:light-dark(#8d949c,#69717a)}.aura{display:none}:root[data-court-style=glas]{--gfloor:var(--floor);--gpaint:var(--paint)}:root[data-court-style=glas] #board .oob{fill:var(--wood)}}
 </style>
 <!--APPHEAD-->
 </head>
