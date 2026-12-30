@@ -29,7 +29,7 @@ const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirec
  p.on('pageerror',e=>errs.push(e.message));
  await ctx.route('**/*',r=>{const u=r.request().url();if(u.startsWith('file:')||u.startsWith('data:')||u.startsWith('blob:'))return r.continue();net.push(u);return r.abort()});
  await p.goto('file://'+app+'#tafel');await p.waitForTimeout(800);
- const f=await p.evaluate(async()=>{const want=['400 16px Barlow','500 16px Barlow','600 16px Barlow','700 16px Barlow','600 16px "Barlow Condensed"','700 16px "Barlow Condensed"'];
+ const f=await p.evaluate(async()=>{const want=['400 16px Figtree','500 16px Figtree','600 16px Figtree','700 16px Figtree','600 16px "Barlow Condensed"','700 16px "Barlow Condensed"'];
   const got=[];for(const w of want){try{const l=await document.fonts.load(w,'Aä');got.push(w+':'+l.filter(x=>x.status==='loaded').length)}catch(e){got.push(w+':error')}}return got});
  ok(f.every(x=>/:[1-9]/.test(x)),'app offline: all six font styles load from the app '+JSON.stringify(f));
  ok(!net.length,'app: no request leaves the device '+net.slice(0,3).join(' '));

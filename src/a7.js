@@ -345,7 +345,7 @@ function introCards(){
  return c;
 }
 function introArt(a){
- if(a==='logo')return '<svg class="in-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M2 16h28M16 2v28M6.5 6c5 5 5 15 0 20M25.5 6c-5 5-5 15 0 20" fill="none" stroke="var(--pan)" stroke-width="1.8"/></svg>';
+ if(a==='logo')return '<svg class="in-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="currentColor"/><path d="M2 16h28M16 2v28M6.5 6c5 5 5 15 0 20M25.5 6c-5 5-5 15 0 20" fill="none" stroke="var(--card)" stroke-width="1.8"/></svg>';
  if(a==='board'){const dg=normDiagram(INTRO_DG);return `<svg class="dg sm" viewBox="${INTRO_VB}" preserveAspectRatio="xMidYMid meet">${courtMarkup(dg.court)}${layerMarkup(dg.frames[0])}</svg>`}
  if(a==='stack')return `<div class="in-stack">${['zone','grp','play'].map(n=>`<span>${ic(n,18)}<b></b><b></b></span>`).join('')}</div>`;
  return `<span class="in-ico">${ic(a,44)}</span>`;

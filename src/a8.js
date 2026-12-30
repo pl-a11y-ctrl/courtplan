@@ -4,7 +4,7 @@
 const CD_KEYS=['floor','oob','paint','t3','lines','ink','def','free'];
 const CD_MAX=12;
 const COURTS=[
- ['wood','Holz','Parkett, Zone petrol',{floor:['#e3c49b','#6a543e'],oob:['#cfae86','#4c3c2c'],paint:['#2f6b7d','#2a5563'],t3:null,lines:['#fdfaf3','#f3ede2'],ink:['#16161a','#f6f3ee'],def:['#cf2530','#ff9d8f'],free:['#1546c8','#9cc7ff'],lw:'n',pk:1}],
+ ['wood','Holz','Parkett, Zone petrol',{floor:['#e3c49b','#3b332c'],oob:['#cfae86','#29241f'],paint:['#2f6b7d','#25434d'],t3:null,lines:['#fdfaf3','#f3ede2'],ink:['#16161a','#f6f3ee'],def:['#cf2530','#ff9d8f'],free:['#1546c8','#9cc7ff'],lw:'n',pk:1}],
  ['ahorn','Ahorn hell','Helles Parkett, dunkle Linien',{floor:'#f2e3c8',oob:'#e2cba6',paint:'#dcc195',t3:null,lines:'#2b2a28',ink:'#16161a',def:'#c0262f',free:'#1546c8',lw:'d',pk:1}],
  ['blau','Blaue Zone','Parkett, Zone und Rand blau, Dreierbereich getönt',{floor:['#e4c99e','#6a543e'],oob:['#1f4e8c','#1a3d6b'],paint:['#1f4e8c','#1d467c'],t3:['#d6b687','#5d4936'],lines:'#ffffff',ink:['#16161a','#f6f3ee'],def:['#cf2530','#ff9d8f'],free:['#1546c8','#9cc7ff'],lw:'n',pk:1}],
  ['dunkel','Dunkles Holz','Dunkles Parkett, helle Figuren',{floor:'#6b4a31',oob:'#4a3222',paint:'#2c3136',t3:null,lines:'#f1e9dc',ink:'#f6f3ee',def:'#ff8a7a',free:'#8fc1ff',lw:'n',pk:2}],
