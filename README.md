@@ -36,6 +36,8 @@ Die Prüfprogramme in `tests/` laufen mit Node und Playwright (Chromium), nach `
 node tests/geraete-test.js
 ```
 
+`folgeschritte-test.js`, `notizen-test.js` und `app-daten-test.js` laden die Seite neu und öffnen sie deshalb über `tests/serve-repo.js` unter `http://localhost` auf einem freien Port: Als `file://`-Seite bekommt Chromium nach dem Neuladen manchmal einen älteren Speicherstand zurück. Der Server startet und endet mit dem Prüfprogramm, der Service Worker bleibt dabei aus.
+
 - `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
 - `hud-ueberarbeitung-test.js`, `symbole-test.js`, `actions-test.js`: Oberfläche, Linien und Symbole, Actions-Bibliothek

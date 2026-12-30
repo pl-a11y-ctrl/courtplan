@@ -266,11 +266,18 @@ $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
  {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()}];
-let laySkip=0;
+// history.back() takes effect a moment later. An address change in between (a tap on the navigation right after closing) would
+// be undone by it, so that address is noted and opened again once the step back has arrived.
+let laySkip=0,layFrom='',layLost=null,layT=0;
+function layBack(){
+ if(!laySkip){layFrom=location.href;layLost=null}
+ laySkip++;clearTimeout(layT);layT=setTimeout(()=>{laySkip=0},1000); // a browser may also drop the step: then stop waiting for it
+ history.back();
+}
 function laySync(){
  for(const d of LAYDEF){const o=d.open(),i=LAY.indexOf(d.k);
   if(o&&i<0){LAY.push(d.k);history.pushState({...(history.state||{}),cpLayer:LAY.length},'')}
-  else if(!o&&i>=0){LAY.splice(i,1);setTimeout(()=>{const s=history.state;if(s&&s.cpLayer>LAY.length){laySkip++;history.back()}},0)}}
+  else if(!o&&i>=0){LAY.splice(i,1);setTimeout(()=>{const s=history.state;if(s&&s.cpLayer>LAY.length)layBack()},0)}}
 }
 function layInit(){
  if(inFrame)return;
@@ -281,7 +288,13 @@ function layInit(){
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
  for(const s of ['#tmore','#hud','#live'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{
-  if(laySkip){laySkip--;return}
+  if(laySkip){
+   if(location.href!==layFrom){layLost=location.hash;return}
+   if(--laySkip)return;
+   clearTimeout(layT);
+   if(layLost!==null){const h=layLost;layLost=null;location.hash=h}
+   return;
+  }
   const d=(e.state&&e.state.cpLayer)||0;
   while(LAY.length>d){const k=LAY.pop(),def=LAYDEF.find(x=>x.k===k);try{def.close()}catch(x){}}
  });

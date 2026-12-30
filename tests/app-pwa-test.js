@@ -168,6 +168,18 @@ async function back(br,url){
  await p.click('#hud-open');await p.waitForTimeout(250);
  await p.goBack();await p.waitForTimeout(400);
  ok(await p.evaluate(()=>document.querySelector('#hud').hidden&&location.hash==='#bibliothek'),'back: Zurück closes the settings panel');
+ // an address change right after closing a layer, before the browser has stepped back, is kept (5 delays around that moment)
+ const lost=[];
+ for(const ms of [0,1,2,4,8]){
+  await go(p,'tafel');await p.click('#hud-open');await p.waitForTimeout(250);
+  await p.evaluate(ms=>new Promise(r=>{const b=history.back;history.back=function(){history.back=b;b.call(history);setTimeout(()=>{location.hash='bibliothek';r()},ms)};hudClose()}),ms);
+  await p.waitForTimeout(400);
+  const at=await p.evaluate(()=>location.hash+' '+document.querySelector('.view.on').id);
+  await p.goBack();await p.waitForTimeout(400);
+  const bk=await p.evaluate(()=>location.hash);
+  if(at!=='#bibliothek v-bibliothek'||bk!=='#tafel')lost.push(ms+' ms: '+at+', back '+bk);
+ }
+ ok(!lost.length,'back: a change of area right after closing the settings panel is kept, and Zurück leads back '+lost.join(' | '));
  ok(!errs.length,'back: no page errors '+errs.join(' | '));
  await ctx.close();
  // closing a layer (Esc or Zurück) leaves the page where it was: no jump that pushes the board under the top bar

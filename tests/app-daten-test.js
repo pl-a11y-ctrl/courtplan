@@ -3,8 +3,8 @@
 // export and import as a file (preview, undo, bad files, samples, the board draft, drag and drop, sharing), downloads without Claude.
 // Runs against dist/index.html (the app) and index.html (Claude); build first with ./build.sh.
 // Ends with ALL DATA CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),introSeen=require('./intro-seen'),path=require('path');
-const APP='file://'+path.join(__dirname,'..','dist','index.html'),CLAUDE='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),serveRepo=require('./serve-repo');
+let APP,CLAUDE;
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const LSK='courtplan.data.v1';
 // a short test video, recorded in the browser
@@ -308,6 +308,7 @@ async function claudeIO(br){
 
 (async()=>{
  const br=introSeen(await chromium.launch());
+ const url=await serveRepo(br);APP=url+'dist/index.html';CLAUDE=url+'index.html';
  const only=process.argv.includes('--io');
  try{const vid=await makeVideo(br);
   for(const f of [...(only?[]:[migrate,big,full,noIdb,stat,repair]),roundTrip,preview,badFiles,boardOpen,dropFile,single,shareMenu,()=>videoDl(br,vid),claudeIO]){try{await f(br)}catch(e){ok(false,f.name+': '+e.message.split('\n')[0])}}}

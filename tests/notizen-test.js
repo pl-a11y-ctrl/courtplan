@@ -2,8 +2,7 @@
 // bullets, numbers, checklist; Enter continues a list, Enter on an empty item ends it, Backspace at the start makes text,
 // Tab indents, Markdown shortcuts, ticks, the old single-line note, the copied plan, the timer view (build first: sh build.sh).
 // Ends with ALL NOTE CHECKS PASSED, or exit 1.
-const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),introSeen=require('./intro-seen');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),introSeen=require('./intro-seen'),serveRepo=require('./serve-repo');
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const A=new Function(fs.readFileSync(path.join(__dirname,'..','src','a1.js'),'utf8')+'\nreturn {normLines,noteLines,noteNums,linesText,linesHTML};')();
 const {normLines,noteLines,noteNums,linesText,linesHTML}=A;
@@ -26,7 +25,7 @@ const {normLines,noteLines,noteNums,linesText,linesHTML}=A;
 // ---------- 2. the editor
 const board=p=>p.waitForTimeout(900).then(()=>p.evaluate(()=>JSON.parse(localStorage.getItem('courtplan.data.v1')||'{}').plans||[]));
 (async()=>{
- const br=introSeen(await chromium.launch());
+ const br=introSeen(await chromium.launch()),URL=await serveRepo(br)+'index.html';
  try{
   const ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL+'#training');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(600);
