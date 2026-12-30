@@ -5,7 +5,8 @@ const libSamples=()=>HUDV.samples?SAMPLES:[];
 function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='all'?[...base,...ACATS]:base;
  if(!L.includes(LF.cat))LF.cat='';el.innerHTML='<option value="">Alle Kategorien</option>'+L.map(c=>`<option>${esc(c)}</option>`).join('');el.value=LF.cat}
 const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${diagramSVG(it.diagram,0,true)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${num(it.minutes)} Min${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':'Eigene'}</span></span></button>`;
-function renderLib(){
+function renderLib(){flip(()=>$('#lib-grid'),'.card','open',drawLib)}
+function drawLib(){
  const q=LF.q.trim().toLowerCase(),li=LEVELS.indexOf(LF.level);
  const own=[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),all=[...own,...libSamples()],smp=HUDV.samples;
  $('#lf-mine').closest('label').hidden=!smp;
@@ -24,7 +25,7 @@ function delItem(it){
 
 // ---------- dialog
 const dlg=$('#dlg');let mStop=null;
-function stopM(){if(mStop){mStop();mStop=null;const b=$('#m-play');if(b)b.innerHTML=ic('play')+'Abspielen'}}
+function stopM(){if(mStop){mStop();mStop=null;const b=$('#m-play');if(b)setPP(b,false,'Abspielen')}}
 function showDlg(){if(!dlg.open)dlg.showModal()}
 dlg.addEventListener('close',stopM);
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
@@ -48,11 +49,11 @@ function openItem(id){
   if(b.hasAttribute('data-close'))dlg.close();
   else if(b.id==='m-prev'){stopM();draw(Math.max(0,fi-1))}
   else if(b.id==='m-next'){stopM();draw(Math.min(n-1,fi+1))}
-  else if(b.id==='m-play'){if(mStop){stopM();return}b.innerHTML=ic('pause')+'Stopp';mStop=animate(dg,fi,draw,()=>{mStop=null;b.innerHTML=ic('play')+'Abspielen'})}
+  else if(b.id==='m-play'){if(mStop){stopM();return}setPP(b,true,'Stopp');mStop=animate(dg,fi,draw,()=>{mStop=null;setPP(b,false,'Abspielen')})}
   else if(b.id==='m-board'){dlg.close();loadToBoard(it)}
   else if(b.id==='m-add'){const p=planById($('#m-plan').value);if(p){addToPlan(p,it);curPlan=p.id;ls.set('courtplan.curPlan',curPlan);toast(`Zu „${p.title||'Plan'}“ hinzugefügt`,{label:'Zum Plan',fn:()=>{dlg.close();location.hash='training'}})}}
   else if(b.id==='m-newplan'){dlg.close();newPlan([blockFrom(it)])}
-  else if(b.id==='m-dup'){const cp=dupItem(it);if(view==='bibliothek')renderLib();openItem(cp.id);toast('Kopie angelegt – jetzt bearbeitbar')}
+  else if(b.id==='m-dup'){const cp=dupItem(it);if(view==='bibliothek')renderLib();openItem(cp.id);toast('Kopie angelegt, jetzt bearbeitbar')}
   else if(b.id==='m-del'){dlg.close();delItem(it)}
   else if(b.id==='m-share')expSave(expData({items:[it.id]}),it.title||'Eintrag');
  };

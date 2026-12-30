@@ -250,7 +250,7 @@ function vFrames(){
  $('#vlanes').style.height=Math.max(1,ends.length)*HUDV.lane+'px';
  $('#vlanes').innerHTML=B.frames.length?B.frames.map((f,i)=>{const x=f.t0/d*100,w=Math.max(.5,(f.t1-f.t0)/d*100),n=f.lines.length+f.tokens.length;
   const st=vSceneStat(f),stn={ok:'Feld sicher',der:'Feld hergeleitet',uns:'Feld unsicher',no:'Feld fehlt'}[st.s];
-  return `<button class="vclip" role="listitem" data-si="${i}" aria-current="${i===B.cur}" style="left:${x}%;width:${w}%;top:${lane[i]*HUDV.lane}px" title="${esc(stn+' – '+st.t)}" aria-label="Szene ${i+1}: ${fmtT(f.t0)} bis ${fmtT(f.t1)}${f.freeze>0?`, Standbild ${f.freeze} s`:''}, ${n} Zeichnungen, ${esc(stn+': '+st.t)}"><span class="vst s-${st.s}" aria-hidden="true"></span><span class="vch l" data-e="l"></span><span class="vcn">${i+1} · ${fmtT(f.t0)}</span>${f.freeze>0?`<span class="vfz">${f.freeze} s</span>`:''}<span class="vch r" data-e="r"></span></button>`}).join('')
+  return `<button class="vclip" role="listitem" data-si="${i}" aria-current="${i===B.cur}" style="left:${x}%;width:${w}%;top:${lane[i]*HUDV.lane}px" title="${esc(stn+': '+st.t)}" aria-label="Szene ${i+1}: ${fmtT(f.t0)} bis ${fmtT(f.t1)}${f.freeze>0?`, Standbild ${f.freeze} s`:''}, ${n} Zeichnungen, ${esc(stn+': '+st.t)}"><span class="vst s-${st.s}" aria-hidden="true"></span><span class="vch l" data-e="l"></span><span class="vcn">${i+1} · ${fmtT(f.t0)}</span>${f.freeze>0?`<span class="vfz">${f.freeze} s</span>`:''}<span class="vch r" data-e="r"></span></button>`}).join('')
   :'<p class="info" style="margin:0;padding:12px 4px;color:var(--mute)">Noch keine Szene: Pause machen und einfach ins Video zeichnen.</p>';
  vTimesBar();vGaps();vHead();vZoomBtns();vFieldAuto();
 }
@@ -274,11 +274,11 @@ function vGaps(){
  const st=Math.max(.04,d/600),G=[];let g0=null;
  for(let t=0;t<=d+1e-6;t+=st){const miss=!vHalfAt(Math.min(t,d-.001));if(miss&&g0==null)g0=t;if(!miss&&g0!=null){G.push([g0,t]);g0=null}}
  if(g0!=null)G.push([g0,d]);
- const msg='Feld hier nicht erkannt – neu erkennen oder anpassen';
+ const msg='Feld hier nicht erkannt. Neu erkennen oder anpassen';
  box.innerHTML=G.map(([a,b])=>`<button class="vgap" data-t="${a.toFixed(2)}" style="left:${a/d*100}%;width:${Math.max(.4,(b-a)/d*100)}%" title="${msg}" aria-label="${msg}: ${fmtT(a)} bis ${fmtT(b)}"></button>`).join('')
   +c.keys.filter(k=>k.cut!=null).map(k=>`<span class="vcut" style="left:${k.cut/d*100}%" title="Schnitt bei ${fmtT(k.cut)}"></span>`).join('');
 }
-$('#vgaps').addEventListener('click',e=>{const b=e.target.closest('.vgap');if(!b)return;vPause();vSeek(+b.dataset.t+.02);toast('Feld hier nicht erkannt – neu erkennen oder anpassen')});
+$('#vgaps').addEventListener('click',e=>{const b=e.target.closest('.vgap');if(!b)return;vPause();vSeek(+b.dataset.t+.02);toast('Feld hier nicht erkannt. Neu erkennen oder anpassen')});
 function vHead(){const d=vDur()||1,t=vT();$('#vhead').style.left=(t/d*100)+'%';
  if((VS.tlz||1)>1&&!VS.tl&&!VS.tb){const el=$('#vtl'),x=10+t/d*$('#vtli').offsetWidth;if(x<el.scrollLeft+24||x>el.scrollLeft+el.clientWidth-24)el.scrollLeft=Math.max(0,x-el.clientWidth*.3)}const s=$('#vseek');s.max=d.toFixed(2);if(document.activeElement!==s)s.value=t.toFixed(2);$('#vp-time').textContent=HUDV.hund?fmtT2(t)+' / '+fmtT2(d):fmtT(t)+' / '+fmtT(d)}
 async function vThumbs(){
@@ -336,7 +336,7 @@ function vLoop(){
   else requestAnimationFrame(go)};
  go();
 }
-function vPlayBtn(){const on=!vv.paused||!!VS.frz,b=$('#vp-play');b.innerHTML=ic(on?'pause':'play');b.setAttribute('aria-label',on?'Anhalten (Leertaste)':'Abspielen (Leertaste)')}
+function vPlayBtn(){const on=!vv.paused||!!VS.frz,b=$('#vp-play');if(!b.firstChild||(b.dataset.pp||'play')!==(on?'pause':'play'))setPP(b,on);b.setAttribute('aria-label',on?'Anhalten (Leertaste)':'Abspielen (Leertaste)')}
 function vPlay(){
  if(!VS.it)return;if(VS.mode)vCalCancel();
  if(!vv.paused||VS.frz){vPause();return}
@@ -432,19 +432,19 @@ async function vDetect(){
  // the picked colours: a floor area of its own colour found on the way (a painted zone) is kept for next time
  const ps=r&&r.stats&&r.stats.pal,by=pal&&r&&r.byPal&&!(ps&&(ps.weak||ps.fail));
  if(pal&&r&&r.pal&&r.pal.add&&r.pal.add.length&&it.calib.pal){const P=it.calib.pal,fa=(P.fa||[]).slice();for(const a of r.pal.add)if(P.f.length+fa.length<4&&![...P.f,...fa].some(c=>vLocal().gdist(a,c)<24))fa.push(a);if(fa.length){P.fa=fa;vPalShow()}}
- if(pal&&ps&&(ps.weak||ps.fail))setTimeout(()=>toast(ps.weak?'Mit deinen Farben waren kaum Linien zu sehen – ohne Farben gesucht. „Farben ändern“ prüft die Vorschau.':'Mit deinen Farben kein sicheres Ergebnis – ohne Farben gesucht'),2700);
+ if(pal&&ps&&(ps.weak||ps.fail))setTimeout(()=>toast(ps.weak?'Mit deinen Farben waren kaum Linien zu sehen, deshalb ohne Farben gesucht. „Farben ändern“ prüft die Vorschau.':'Mit deinen Farben kein sicheres Ergebnis, deshalb ohne Farben gesucht'),2700);
  // a weak result is still shown for a check: often it is nearly right, and pulling a few handles is quicker than 4 taps
- if(!r||r.error||!r.H||!(r.conf>=.3)){VS.lc=null;toast('Feld nicht erkannt – bitte 4 Punkte von Hand antippen');vStartPick();return}
+ if(!r||r.error||!r.H||!(r.conf>=.3)){VS.lc=null;toast('Feld nicht erkannt. Bitte 4 Punkte von Hand antippen');vStartPick();return}
  VS.lc=r.conf>=.5?{lineColor:r.lineColor||null,minContrast:r.minContrast||null}:null;
  const key={t:+t.toFixed(2),H:r.H,conf:+r.conf.toFixed(3),src:'auto'};
- if(r.conf>=.8&&it.court==='half'){vSetCal([key],r.k1||0,'static');toast(`Feld erkannt (sicher, ${Math.round(r.conf*100)} %)${by?' – mit deinen Farben':''}`);vFlash()}
+ if(r.conf>=.8&&it.court==='half'){vSetCal([key],r.k1||0,'static');toast(`Feld erkannt (sicher, ${Math.round(r.conf*100)} %)${by?', mit deinen Farben':''}`);vFlash()}
  else{VS.mode='ask';VS.ask={key,k1:r.k1||0,old:clone(it.calib),low:r.conf<.5};vSetCal([key],r.k1||0,'static',true);vAskBar()}
 }
 function vSetCal(keys,k1,mode,noSave){const c=VS.it.calib;c.keys=keys;c.k1=+(+k1||0).toFixed(3);c.mode=mode;c.lens=$('#v-wide').checked?'wide':'normal';VS.cC=null;if(!noSave)vSaveSoon();vCalStatus();vGaps();vDraw()}
 function vFlash(){VS.flash=performance.now();vDraw();setTimeout(()=>{VS.flash=0;vDraw()},1600)}
 function vAskBar(){
  const full=VS.it.court==='full';VS.askExp=false;$('#vask-ok').textContent='Passt';$('#vask-adj').hidden=false;$('#vask').hidden=VS.mode!=='ask';$('#vask-side').hidden=!full;
- $('#vask-t').textContent=VS.ask&&VS.ask.low?'Unsicher erkannt. Liegen die hellblauen Linien auf den Feldlinien? Sonst „Anpassen“ und Griffe ziehen – oder „Verwerfen“ und von Hand einmessen.':full?`Passt das? Die hellblauen Linien sollten auf den Feldlinien liegen. Der Korb im Video ist auf der Tafel ${VS.it.side==='links'?'links':'rechts'}.`:'Passt das? Die hellblauen Linien sollten auf den Feldlinien liegen.';
+ $('#vask-t').textContent=VS.ask&&VS.ask.low?'Unsicher erkannt. Liegen die hellblauen Linien auf den Feldlinien? Sonst „Anpassen“ und Griffe ziehen, oder „Verwerfen“ und von Hand einmessen.':full?`Passt das? Die hellblauen Linien sollten auf den Feldlinien liegen. Der Korb im Video ist auf der Tafel ${VS.it.side==='links'?'links':'rechts'}.`:'Passt das? Die hellblauen Linien sollten auf den Feldlinien liegen.';
  vDraw();
 }
 // calibrating by hand: tap a point, say which one it is; from 4 points on, every handle can be pulled and more points
@@ -475,7 +475,7 @@ function vStartAdjust(){
 function vCalBar(){
  const c=VS.cal,m=VS.mode,bar=$('#vcal');bar.hidden=!(m==='pick'||m==='adjust');if(bar.hidden)return;const P=vPts();
  $('#vcal-t').textContent=c.pending?'Welcher Punkt ist das? Im Plan auswählen.'
-  :m==='pick'?`Punkt ${c.pins.length+1} von 4: Tippe auf eine gut sichtbare Ecke oder Kreuzung der Feldlinien – die Punkte möglichst weit auseinander.`
+  :m==='pick'?`Punkt ${c.pins.length+1} von 4: Tippe auf eine gut sichtbare Ecke oder Kreuzung der Feldlinien, die Punkte möglichst weit auseinander.`
   :c.busy?'Linien werden eingerastet…'
   :c.bad>=0&&c.pins[c.bad]?`„${P[c.pins[c.bad].i].n}“ passt nicht zu den anderen Punkten. Griff genau auf die Stelle ziehen oder den Punkt entfernen.`
   :c.snap>0?'Eingerastet: Die Linien liegen auf dem Boden, das Gitter zeigt seine Neigung. Bei Bedarf Griffe ziehen oder weitere Punkte antippen, dann „Fertig“.'
@@ -580,8 +580,8 @@ function vCalFit(H0){
  let F=vFitPins(H0,c.pins,c.k1);
  if(!ok(F)&&!H0){const mp=c.pins.map(p=>({...p,i:P[p.i].mir}));
   const F2=mp.every(p=>p.i>=0)&&vFitPins(null,mp,c.k1);
-  if(ok(F2)){c.pins=mp;F=F2;toast('Links und rechts waren vertauscht – die Punkte sind jetzt gespiegelt zugeordnet.')}}
- if(!ok(F)){c.pins.pop();toast('Die Punkte passen nicht zusammen – ist einer falsch zugeordnet? Bitte den letzten Punkt neu setzen.');return false}
+  if(ok(F2)){c.pins=mp;F=F2;toast('Links und rechts waren vertauscht. Die Punkte sind jetzt gespiegelt zugeordnet.')}}
+ if(!ok(F)){c.pins.pop();toast('Die Punkte passen nicht zusammen. Ist einer falsch zugeordnet? Bitte den letzten Punkt neu setzen.');return false}
  c.H=F.H;c.snap=0;VS.mode='adjust';vCalUp();return true;
 }
 function vPickPoint(i){
@@ -603,7 +603,7 @@ function vCalDone(){
  VS.mode=null;VS.cal=null;$('#vcal').hidden=true;$('#vptpick').hidden=true;
  const it=VS.it,m=it.calib.mode,K=it.calib.keys;
  if((m==='scenes'||m==='track')&&K.length>1){const t=+vT().toFixed(3),k={t,H:c.H,conf:.95,src:'hand'},pk=K.filter(x=>x.t<=t).pop();if(pk&&pk.pl)k.pl=pk.pl;
-  vSetCal(K.filter(x=>Math.abs(x.t-t)>=.05).concat([k]).sort((a,b)=>a.t-b.t),c.k1,'scenes');toast('Bild korrigiert – die Bilder davor und danach werden neu verfolgt');vFieldFrom(t);return}
+  vSetCal(K.filter(x=>Math.abs(x.t-t)>=.05).concat([k]).sort((a,b)=>a.t-b.t),c.k1,'scenes');toast('Bild korrigiert. Die Bilder davor und danach werden neu verfolgt');vFieldFrom(t);return}
  vSetCal([{t:+vT().toFixed(2),H:c.H,conf:Math.max(.9,c.conf||0),src:'manual'}],c.k1,'static');toast('Feld eingemessen');
 }
 function vCalCancel(quiet){
@@ -628,7 +628,7 @@ function vSaveSoon(){clearTimeout(vST);vST=setTimeout(vSaveNow,600)}
 function vSaveNow(){
  clearTimeout(vST);const it=VS.it;if(!it)return;
  if(VX)it.scenes=clone(B.frames);it.updatedAt=Date.now();
- if(JSON.stringify(it).length>240000){if(!VS.big){VS.big=1;toast('Das Video hat zu viele Zeichnungen zum Speichern – bitte Freihand-Linien reduzieren')}return}
+ if(JSON.stringify(it).length>240000){if(!VS.big){VS.big=1;toast('Das Video hat zu viele Zeichnungen zum Speichern. Bitte Freihand-Linien reduzieren')}return}
  VS.big=0;put('videos',clone(it));
 }
 function vRefresh(){const v=$('#vempty');if(v&&!v.hidden&&view==='video')vSavedList()}
@@ -642,7 +642,7 @@ async function vFinger(file){
 function vShowEmpty(){$('#vempty').hidden=false;$('#vmain').hidden=true;vSavedList()}
 function vSavedList(){
  const L=S.videos.filter(v=>v&&v.kind==='video').sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
- $('#v-saved').innerHTML=L.length?`<h3>Gespeicherte Videos</h3><ul class="vsl">${L.map(v=>{const n=(v.scenes||[]).length;return `<li><span class="vn"><b>${esc(v.title||'Video')}</b><small>${esc(v.media&&v.media.name||'')} · ${fmtT(v.media&&v.media.duration)} · ${n} ${n===1?'Szene':'Szenen'}${v.calib&&v.calib.keys&&v.calib.keys.length?' · Feld eingemessen':''}</small></span><button class="btn" data-vopen="${esc(v.id)}">Datei wählen und öffnen</button><button class="btn icon ghost" data-vshare="${esc(v.id)}" aria-label="„${esc(v.title||'Video')}“ als Datei teilen" data-tip="Als Datei teilen" data-ic="share"></button><button class="btn icon ghost danger" data-vdel="${esc(v.id)}" aria-label="„${esc(v.title||'Video')}“ löschen" data-ic="trash"></button></li>`}).join('')}</ul><p class="vpriv">Zum Weiterarbeiten wählst du die Videodatei erneut aus – sie wird nie hochgeladen.</p>`:'';
+ $('#v-saved').innerHTML=L.length?`<h3>Gespeicherte Videos</h3><ul class="vsl">${L.map(v=>{const n=(v.scenes||[]).length;return `<li><span class="vn"><b>${esc(v.title||'Video')}</b><small>${esc(v.media&&v.media.name||'')} · ${fmtT(v.media&&v.media.duration)} · ${n} ${n===1?'Szene':'Szenen'}${v.calib&&v.calib.keys&&v.calib.keys.length?' · Feld eingemessen':''}</small></span><button class="btn" data-vopen="${esc(v.id)}">Datei wählen und öffnen</button><button class="btn icon ghost" data-vshare="${esc(v.id)}" aria-label="„${esc(v.title||'Video')}“ als Datei teilen" data-tip="Als Datei teilen" data-ic="share"></button><button class="btn icon ghost danger" data-vdel="${esc(v.id)}" aria-label="„${esc(v.title||'Video')}“ löschen" data-ic="trash"></button></li>`}).join('')}</ul><p class="vpriv">Zum Weiterarbeiten wählst du die Videodatei erneut aus. Sie wird nie hochgeladen.</p>`:'';
  icons($('#v-saved'));
 }
 function vErr(html){const e=$('#v-err');e.hidden=!html;e.innerHTML=html||''}
@@ -709,7 +709,7 @@ function vSel(body,l,t){
   if(row)row.insertAdjacentHTML('beforebegin',html);else body.insertAdjacentHTML('beforeend',html)}
 }
 function vTInfo(l){const f=fr(),x=f&&vTimes(f).find(q=>q.l===l);if(!x)return '';
- return x.own?`${fmtT2(x.a)} bis ${fmtT2(x.b)} – der Pfeil wächst mit dem Video.`:x.fz?'Automatisch: im Standbild, nach der Nummer.':`Automatisch nach der Nummer: ${fmtT2(x.a)} bis ${fmtT2(x.b)}.`}
+ return x.own?`${fmtT2(x.a)} bis ${fmtT2(x.b)}. Der Pfeil wächst mit dem Video.`:x.fz?'Automatisch: im Standbild, nach der Nummer.':`Automatisch nach der Nummer: ${fmtT2(x.a)} bis ${fmtT2(x.b)}.`}
 // start (w = 'a') or end ('b') of the selected arrow at the play head; null = automatic again
 function vSetT(w){
  const f=fr(),l=f&&selId&&f.lines.find(x=>x.id===selId);if(!l||!ACT.has(l.k))return false;
@@ -810,7 +810,7 @@ $('#vscene').addEventListener('input',e=>{
 });
 $('#vs-del').addEventListener('click',()=>vDelScene());
 function vDelScene(){if(!fr())return;mutate(()=>{B.frames.splice(B.cur,1);B.cur=Math.max(0,B.cur-1);selId=null});toast('Szene gelöscht',{label:'Rückgängig',fn:doUndo})}
-function vAddScene(){if(!VS.it)return;vPause();const t=vT();mutate(()=>{B.frames.push(newScene(t));B.cur=B.frames.length-1;selId=null});toast('Neue Szene am Abspielkopf – jetzt ins Video zeichnen')}
+function vAddScene(){if(!VS.it)return;vPause();const t=vT();mutate(()=>{B.frames.push(newScene(t));B.cur=B.frames.length-1;selId=null});toast('Neue Szene am Abspielkopf: Jetzt ins Video zeichnen')}
 // ---------- the court of the video: half or full, which basket
 const rot180=f=>{f.tokens.forEach(t=>{t.x=R(280-t.x);t.y=R(150-t.y)});f.lines.forEach(l=>{l.pts=l.pts.map(p=>[R(280-p[0]),R(150-p[1])])})};
 function vSetCourt(c){
@@ -871,7 +871,7 @@ async function vDlInit(){
 function vExpUI(){const ok=!!VS.dl;$('#vx-png').hidden=!ok;$('#vx-vid').hidden=!ok||typeof MediaRecorder==='undefined';const inf=$('#vx-info');inf.hidden=ok&&typeof MediaRecorder!=='undefined';
  inf.textContent=!ok?'Speichern ist hier nicht möglich: Diese Ansicht erlaubt keine Downloads. Öffne Courtplan in claude.ai, um Standbilder und Videos zu speichern.':'Dieser Browser kann keine Videos aufnehmen; Standbilder gehen.'}
 const vFileName=(ext,t=vT())=>((VS.it&&VS.it.title)||'video').replace(/[\\/:*?"<>|]+/g,'-').slice(0,60)+'-'+fmtT(t).replace(/[:,]/g,'-')+'.'+ext;
-function vDlErr(e){const c=e&&e.code;if(c==='declined')return;toast(c==='too_large'?'Die Datei ist zu groß zum Speichern':c==='rate_limited'?'Bitte kurz warten und noch einmal versuchen':c==='host_unavailable'?'Speichern geht hier nicht – bitte im Browser oder am Computer öffnen':'Speichern nicht möglich');if(c==='unavailable'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){VS.dl=null;vExpUI()}}
+function vDlErr(e){const c=e&&e.code;if(c==='declined')return;toast(c==='too_large'?'Die Datei ist zu groß zum Speichern':c==='rate_limited'?'Bitte kurz warten und noch einmal versuchen':c==='host_unavailable'?'Speichern geht hier nicht. Bitte im Browser oder am Computer öffnen':'Speichern nicht möglich');if(c==='unavailable'||c==='not_granted'||c==='capability_disabled'||c==='capability_removed'){VS.dl=null;vExpUI()}}
 async function vPng(){
  if(!VS.dl||!VS.it)return;vPause();
  const c=document.createElement('canvas');c.width=VS.vw;c.height=VS.vh;const x=c.getContext('2d');x.drawImage(vv,0,0,c.width,c.height);
@@ -904,7 +904,7 @@ function vExpFrame(){
 function vExpStop(cancel){
  const E=VS.exp;if(!E)return;VS.exp=null;vBusy('');vv.pause();
  E.rec.onstop=async()=>{if(cancel){toast('Aufnahme abgebrochen');return}
-  const ext=/mp4/.test(E.mt)?'mp4':'webm',blob=new Blob(E.chunks,{type:E.mt.split(';')[0]||'video/webm'});if(!blob.size){toast('Aufnahme leer – bitte noch einmal versuchen');return}
+  const ext=/mp4/.test(E.mt)?'mp4':'webm',blob=new Blob(E.chunks,{type:E.mt.split(';')[0]||'video/webm'});if(!blob.size){toast('Aufnahme leer. Bitte noch einmal versuchen');return}
   try{await VS.dl.save({filename:vFileName(ext,E.a),data:blob});toast('Video gespeichert')}catch(e){vDlErr(e)}};
  try{E.rec.stop()}catch(e){}
 }
@@ -973,7 +973,7 @@ $$('[data-vcourt]').forEach(b=>b.addEventListener('click',()=>vSetCourt(b.datase
 $$('[data-vw]').forEach(b=>b.addEventListener('click',()=>{if(!VS.it)return;VS.it.style={...(VS.it.style||{}),w:b.dataset.vw};vRender()}));
 $('#vask-ok').addEventListener('click',()=>{if(VS.askExp){VS.askExp=false;$('#vask').hidden=true;$('#vask-adj').hidden=false;$('#vask-ok').textContent='Passt';vExpVideo(true);return}vCalDone()});
 $('#vask-adj').addEventListener('click',vStartAdjust);$('#vask-side').addEventListener('click',vOtherSide);
-$('#vask-no').addEventListener('click',()=>{if(VS.askExp){VS.askExp=false;$('#vask').hidden=true;$('#vask-adj').hidden=false;$('#vask-ok').textContent='Passt';return}const low=VS.ask&&VS.ask.low;vCalCancel(true);if(low){vStartPick();toast('Bitte 4 Punkte von Hand antippen')}else toast('Verworfen – „Von Hand“ misst das Feld mit 4 Punkten ein')});
+$('#vask-no').addEventListener('click',()=>{if(VS.askExp){VS.askExp=false;$('#vask').hidden=true;$('#vask-adj').hidden=false;$('#vask-ok').textContent='Passt';return}const low=VS.ask&&VS.ask.low;vCalCancel(true);if(low){vStartPick();toast('Bitte 4 Punkte von Hand antippen')}else toast('Verworfen. „Von Hand“ misst das Feld mit 4 Punkten ein')});
 $('#vcal-done').addEventListener('click',vCalDone);$('#vcal-x').addEventListener('click',()=>vCalCancel());
 $('#vcal-undo').addEventListener('click',vCalUndo);
 $('#vptpick').addEventListener('click',e=>{const b=e.target.closest('[data-pi]');if(b&&!b.disabled)vPickPoint(+b.dataset.pi)});

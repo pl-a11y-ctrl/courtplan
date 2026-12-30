@@ -195,7 +195,7 @@ function hudBar(a){
 function hudTool(t){
  if(!HUDREADY)return;
  for(const a of ['tafel','video']){const m=$(HAREA[a].bar+' .more');if(!m)continue;const T=hudOff(a,t)&&tDef(a,t);
-  m.classList.toggle('on',!!T);m.innerHTML=(T?toolIcon(t,24):ic('more',24))+`<span class="tn">${T?T[1]:'Weitere'}</span>`;m.dataset.tip=T?`Weitere Werkzeuge – gewählt: ${T[1]}`:'Weitere Werkzeuge'}
+  m.classList.toggle('on',!!T);m.innerHTML=(T?toolIcon(t,24):ic('more',24))+`<span class="tn">${T?T[1]:'Weitere'}</span>`;m.dataset.tip=T?`Weitere Werkzeuge, gewählt: ${T[1]}`:'Weitere Werkzeuge'}
  $$('#tmore [data-tool]').forEach(b=>b.setAttribute('aria-checked',b.dataset.tool===t));
  const fb=$('#hudfb [data-fb=tool]');if(fb){const T=tDef(view==='video'?'video':'tafel',t);fb.innerHTML=toolIcon(T?t:'sel',22);fb.title=`Werkzeug: ${T?T[1]:''}`;fb.setAttribute('aria-label',`Werkzeug wählen, gewählt: ${T?T[1]:''}`)}
 }
@@ -265,7 +265,7 @@ function hudFocus(on,quiet){
  $('#hud-focus').setAttribute('aria-pressed',on);tmClose();hudFB();
  const sw=$('#hud [data-k="_focus"]');if(sw)sw.checked=on;
  dispatchEvent(new Event('resize'));
- if(!quiet)toast(on?'Fokus-Modus – Esc oder Umschalt+F beendet ihn':'Fokus-Modus beendet');
+ if(!quiet)toast(on?'Fokus-Modus: Esc oder Umschalt+F beendet ihn':'Fokus-Modus beendet');
 }
 function hudFB(){
  const el=$('#hudfb');if(!el)return;if(!hudFocusOn()){el.innerHTML='';return}
@@ -301,7 +301,7 @@ function hudToolRows(){
 function hudSecRows(){
  const a=hTab,c=HUD.side[a],n=c.order.length,N=Object.fromEntries(HSECS[a]);
  return c.order.map((id,i)=>{const nm=N[id],off=c.hidden.includes(id),cl=c.closed.includes(id);
-  return `<li data-i="${i}" class="${off?'off':''}">${hGrip}<span class="hn">${nm}</span><button class="hb" data-act="zu" aria-pressed="${cl}" aria-label="${nm} zugeklappt" title="${cl?'Zugeklappt':'Aufgeklappt'} – umschalten">${ic(cl?'next':'chev',16)}</button><label class="hsw"><span class="sr">${nm} zeigen</span><input type="checkbox" role="switch" data-act="vis"${off?'':' checked'}></label>${hudRowBtns(nm,i,n)}</li>`}).join('');
+  return `<li data-i="${i}" class="${off?'off':''}">${hGrip}<span class="hn">${nm}</span><button class="hb" data-act="zu" aria-pressed="${cl}" aria-label="${nm} zugeklappt" title="${cl?'Zugeklappt':'Aufgeklappt'}, umschalten">${ic(cl?'next':'chev',16)}</button><label class="hsw"><span class="sr">${nm} zeigen</span><input type="checkbox" role="switch" data-act="vis"${off?'':' checked'}></label>${hudRowBtns(nm,i,n)}</li>`}).join('');
 }
 function hudList(kind){const ol=$('#hl-'+kind);if(ol)ol.innerHTML=kind==='tools'?hudToolRows():hudSecRows()}
 function hudFid(el){if(!el)return null;if(el.name)return `input[name="${CSS.escape(el.name)}"][value="${CSS.escape(el.value)}"]`;

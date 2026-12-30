@@ -43,6 +43,7 @@ function renderEditor(){
   <div class="pact"><button class="btn" id="p-copytxt" data-ic="copy">Als Text kopieren</button><button class="btn" id="p-share" data-ic="share">Als Datei teilen</button><button class="btn" id="p-dup">Duplizieren</button><button class="btn ghost danger" id="p-del" data-ic="trash">Plan löschen</button></div>`;
  icons(ed);renderSum();renderBlocks();
 }
+let sumWas={p:null,n:0};
 function renderSum(){
  const el=$('#p-sum'),p=planById(curPlan);if(!el||!p)return;
  const bl=blocksOf(p),tot=planTotal(p),tg=Math.max(1,num(p.target,90)),max=Math.max(tot,tg),st0=toMin(p.start);
@@ -55,12 +56,14 @@ function renderSum(){
  el.innerHTML=`<div class="sumtop"><div class="big"><b>${tot}</b><span>von ${tg} Min geplant<br>${hm(st0)}–${hm(st0+tot)} Uhr · ${diff>0?`<em>${diff} Min zu lang</em>`:diff<0?`noch ${-diff} Min frei`:'passt genau'}</span></div><button class="btn go" id="p-live" data-ic="play"${bl.length?'':' disabled'}>Training starten</button></div>
  <div class="tl" role="img" aria-label="Ablauf mit ${bl.length} Blöcken, ${tot} von ${tg} Minuten">${segs}${rest}</div>${crow?`<div class="cats" aria-label="Minuten je Kategorie">${crow}</div>`:''}`;
  icons(el);
+ // the total rolls up or down when it changes
+ if(sumWas.p===p.id&&sumWas.n!==tot)mo($('.big b',el),[{opacity:.2,transform:`translateY(${tot>sumWas.n?'45%':'-45%'})`},{opacity:1,transform:'none'}],260);sumWas={p:p.id,n:tot};
 }
 function renderBlocks(){
  const ol=$('#p-blocks'),p=planById(curPlan);if(!ol||!p)return;
  const bl=blocksOf(p),st0=toMin(p.start);let acc=0;
  ol.innerHTML=bl.length?bl.map((b,i)=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null;
-  return `<li class="blk" data-b="${esc(b.id)}"><div class="bt"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>
+  return `<li class="blk" data-b="${esc(b.id)}"><div class="bts"><div class="bt"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>${bl.length>1?`<span class="bgrip" title="Ziehen zum Verschieben" aria-hidden="true">${ic('grip',18)}</span>`:''}</div>
   <div class="bth">${it?`<button class="thb" data-view="${esc(it.id)}" aria-label="${esc(it.title)} ansehen">${diagramSVG(it.diagram,0,true)}</button>`:`<span class="cat0">${esc(b.cat||'')}</span>`}</div>
   <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>${b.itemId?`<input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off">`:''}</div>${b.itemId?'':noteEditor(b)}<div class="sbs">${subsHTML(b)}</div></div>
   <div class="bc"><div class="bn"><button class="btn icon" data-act="dec" aria-label="Eine Minute weniger">−</button><input type="number" data-f="minutes" value="${num(b.minutes)}" min="1" max="240" inputmode="numeric" aria-label="Minuten"><button class="btn icon" data-act="inc" aria-label="Eine Minute mehr">+</button></div>
@@ -74,7 +77,7 @@ function patchTimes(){
 }
 function addBlock(b){
  const p=planById(curPlan);if(!p)return;const nb={id:uid(),itemId:null,title:b.title,cat:b.cat||'Spielform',minutes:num(b.minutes,10),note:''};
- blocksOf(p).push(nb);touchPlan(p,0);renderSum();renderBlocks();renderPlanList();
+ blocksOf(p).push(nb);touchPlan(p,0);renderSum();flip(()=>$('#p-blocks'),'.blk','b',renderBlocks);renderPlanList();
  const inp=$(`.blk[data-b="${CSS.escape(nb.id)}"] .bti`);if(inp){inp.scrollIntoView({block:'center'});if(b.title==='Eigener Block')inp.select()}
 }
 function blockAct(id,act){
@@ -82,8 +85,8 @@ function blockAct(id,act){
  if(act==='inc'||act==='dec'){b.minutes=Math.max(1,num(b.minutes)+(act==='inc'?1:-1));const inp=$(`.blk[data-b="${CSS.escape(id)}"] input[data-f=minutes]`);if(inp)inp.value=b.minutes;subInfo(b);touchPlan(p);renderSum();patchTimes();renderPlanList();return}
  if(act==='up'&&i>0)[bl[i-1],bl[i]]=[bl[i],bl[i-1]];
  if(act==='down'&&i<bl.length-1)[bl[i+1],bl[i]]=[bl[i],bl[i+1]];
- if(act==='del'){bl.splice(i,1);toast(`„${b.title}“ entfernt`,{label:'Rückgängig',fn:()=>{const q=planById(p.id);if(!q)return;blocksOf(q).splice(i,0,b);touchPlan(q,0);if(curPlan===q.id){renderSum();renderBlocks();renderPlanList()}}})}
- touchPlan(p,0);renderSum();renderBlocks();renderPlanList();
+ if(act==='del'){bl.splice(i,1);toast(`„${b.title}“ entfernt`,{label:'Rückgängig',fn:()=>{const q=planById(p.id);if(!q)return;blocksOf(q).splice(i,0,b);touchPlan(q,0);if(curPlan===q.id){renderSum();flip(()=>$('#p-blocks'),'.blk','b',renderBlocks);renderPlanList()}}})}
+ touchPlan(p,0);renderSum();flip(()=>$('#p-blocks'),'.blk','b',renderBlocks);renderPlanList();
  if(act==='up'||act==='down'){const btn=$(`.blk[data-b="${CSS.escape(id)}"] [data-act="${act}"]`);(btn&&!btn.disabled?btn:$(`.blk[data-b="${CSS.escape(id)}"] .bti`)).focus()}
 }
 // ---------- sub-timers: a block split into parts that run one after the other
@@ -114,7 +117,8 @@ function subAct(id,act,i){
  if(act==='del'){L.splice(i,1);foc=Math.min(i,L.length-1)}
  if(L.length)b.subs=L;else delete b.subs;
  if(act==='add')subFit(b);
- const box=subBox(id);if(box){box.innerHTML=subsHTML(b);
+ const box=subBox(id);if(box){flip(()=>$('#p-blocks'),'.blk','b',()=>{box.innerHTML=subsHTML(b)});
+  if(act==='add'||act==='split')mo($('.sbl li:last-child',box),[{opacity:0,transform:'translateY(-10px)'},{opacity:1,transform:'none'}],260);
   const f=act==='del'&&foc>=0?$(`[data-si="${foc}"] [data-sact=del]`,box):foc!=null&&foc>=0?$(`[data-si="${foc}"] [data-sf=title]`,box):$(act==='even'?'[data-sact=even]':'[data-sact=split]',box);if(f)f.focus()}
  subDone(p,b);
 }

@@ -446,9 +446,9 @@ function vPlaceOf(P,r){const C=r.cam.C,near=(p,Q)=>Math.hypot(p.C[0]-Q[0],p.C[1]
 function vSceneStat(f){const c=VS.it&&VS.it.calib,K=c&&c.keys||[];if(!K.length)return {s:'no',t:'Feld nicht erkannt'};
  if(c.mode!=='scenes'&&c.mode!=='track'){const k=K[0];return k.conf>=.8||k.src==='manual'?{s:'ok',t:'Feld erkannt (ein Bild für das ganze Video)'}:{s:'uns',t:'Feld unsicher erkannt'}}
  let I=K.filter(k=>k.t>=f.t0-.11&&k.t<=f.t1+.11);if(!I.length){const a=K.filter(k=>k.t<f.t0).pop(),b=K.find(k=>k.t>f.t1);if(a&&b&&b.t-a.t<=1.2&&b.cut==null)I=[a,b]}
- if(!I.length)return {s:'no',t:'Noch nicht analysiert – „Feld erkennen“ wählen'};
+ if(!I.length)return {s:'no',t:'Noch nicht analysiert. „Feld erkennen“ wählen'};
  const bad=I.filter(k=>k.conf<.5).length,du=Math.max(0,...I.map(k=>k.du||0)),cut=I.find(k=>k.cut!=null),lim=.01*640;
- const extra=cut?` · Schnitt bei ${fmtT(cut.cut)}${cut.pl?' – Kamera '+cut.pl.slice(1):''}`:'';
+ const extra=cut?` · Schnitt bei ${fmtT(cut.cut)}${cut.pl?', Kamera '+cut.pl.slice(1):''}`:'';
  if(bad===I.length)return {s:'no',t:'Feld in dieser Szene nicht gefunden'+extra};
  if(bad||du>lim||I.some(k=>k.conf<.65))return {s:'uns',t:`Unsicher: ${bad?`an ${bad} von ${I.length} Stellen nicht erkannt`:du>lim?`errechnete Linien bis ± ${Math.round(du*VS.vw/640)} px`:'geringe Sicherheit'}`+extra};
  if(du>=1)return {s:'der',t:`Hergeleitet: nicht sichtbare Linien errechnet (± ${Math.round(du*VS.vw/640)} px)`+extra};
@@ -549,7 +549,7 @@ async function vFieldRun(opt={}){
  it.calib.shots=(it.calib.shots||[]).filter(s=>!inR(s.t0)).concat(shots.map(s=>({t0:+s.t0.toFixed(3),t1:+s.t1.toFixed(3),pl:s.pl||null}))).sort((x,y)=>x.t0-y.t0);
  vSetCal(vSmooth(all),k1,'scenes');vFrames();
  const bad=K.filter(k=>k.conf<.5).length,np=new Set(K.map(k=>k.pl).filter(Boolean)).size,sec=((performance.now()-t0p)/1000).toFixed(1).replace('.',',');
- if(!opt.bg)toast((stopped?'Abgebrochen – bis hier erkannt':bad?`Feld erkannt – an ${bad} von ${K.length} Stellen nicht, dort sind die Zeichnungen ausgeblendet`:`Feld in ${B.frames.length>1?'allen Szenen':'der Szene'} erkannt`)+(shots.length>1?` · ${shots.length} Einstellungen${np>1?`, ${np} Kameras`:''}`:'')+(pal0?(palT&&palT.f[0]&&pal0.f[0]&&palT.f[0].some((v,j)=>Math.abs(v-pal0.f[0][j])>12)?' · deine Farben wurden dem Licht nachgeführt':' · mit deinen Farben'):''));
+ if(!opt.bg)toast((stopped?'Abgebrochen, bis hier erkannt':bad?`Feld erkannt, an ${bad} von ${K.length} Stellen nicht, dort sind die Zeichnungen ausgeblendet`:`Feld in ${B.frames.length>1?'allen Szenen':'der Szene'} erkannt`)+(shots.length>1?` · ${shots.length} Einstellungen${np>1?`, ${np} Kameras`:''}`:'')+(pal0?(palT&&palT.f[0]&&pal0.f[0]&&palT.f[0].some((v,j)=>Math.abs(v-pal0.f[0][j])>12)?' · deine Farben wurden dem Licht nachgeführt':' · mit deinen Farben'):''));
  else toast('Neue Szene analysiert');
 }
 // a new or longer scene, while the field is known: analyse what is not covered yet, in the background
@@ -582,7 +582,7 @@ async function vFieldGo(ranges){if(!VS.it||!(vv.readyState>=2)){toast('Das Video
  const it=VS.it,old=clone(it.calib),n0=(it.calib.places||[]).length;await vFieldRun(ranges?{ranges}:{});
  if(VS.it!==it||it.calib.mode!=='scenes')return;
  // nothing found anywhere: 4 points by hand at the playhead, the pass then follows from there
- if(!it.calib.keys.some(k=>k.conf>=.5)){toast('Feld nicht erkannt – bitte 4 Punkte von Hand antippen');vStartPick();return}
+ if(!it.calib.keys.some(k=>k.conf>=.5)){toast('Feld nicht erkannt. Bitte 4 Punkte von Hand antippen');vStartPick();return}
  // the whole court: which basket the camera shows cannot be told from the floor. The first camera place is asked
  // right away (as before), each further one once, with a hint at its first scene
  const P=it.calib.places||[];if(it.court!=='full'||P.length<=n0)return;

@@ -18,6 +18,10 @@ const LS_FOUND=(()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function toast(msg,act){
  const t=$('#toast');
+ // a message that is still there moves behind the new one and fades
+ if(t.classList.contains('on')&&!rmo1()){const g=t.cloneNode(true);g.id='';g.className='tgh';g.setAttribute('aria-hidden','true');g.removeAttribute('role');g.removeAttribute('aria-live');g.inert=true;$$('.tgh').forEach(x=>x.remove());t.before(g);
+  const a=mo(g,[{opacity:1,transform:'translate(-50%,0)'},{opacity:.75,transform:'translate(-50%,-12px) scale(.94)',offset:.25},{opacity:.75,transform:'translate(-50%,-12px) scale(.94)',offset:.75},{opacity:0,transform:'translate(-50%,-16px) scale(.9)'}],1500);
+  if(a)a.onfinish=()=>g.remove();else g.remove();mo(t,[{transform:'translate(-50%,16px) scale(.97)'},{transform:'translate(-50%,0)'}],320,EASE_BACK)}
  t.innerHTML='<span></span>'+(act?`<button class="tb">${esc(act.label)}</button>`:'');
  t.firstChild.textContent=msg;
  if(act)t.querySelector('button').onclick=()=>{t.classList.remove('on');act.fn()};

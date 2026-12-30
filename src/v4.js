@@ -40,12 +40,12 @@ function vColStart(){
 }
 function vColBar(){
  const c=VS.col,bar=$('#vcol');bar.hidden=VS.mode!=='col'||!c;if(bar.hidden)return;const p=c.pal,done=!!(p&&p.l);
- $('#vcol-t').textContent=c.at==='f0'?(done?'Tippe auf eine freie Stelle des Hallenbodens.':'Pipette, Schritt 1 von 2: Tippe auf den Hallenboden – eine freie Stelle ohne Linien und Spieler.')
+ $('#vcol-t').textContent=c.at==='f0'?(done?'Tippe auf eine freie Stelle des Hallenbodens.':'Pipette, Schritt 1 von 2: Tippe auf den Hallenboden, auf eine freie Stelle ohne Linien und Spieler.')
   :c.at==='l'?(done?'Tippe genau auf eine Feldlinie.':'Schritt 2 von 2: Tippe jetzt genau auf eine Feldlinie, am besten dort, wo sie breit zu sehen ist.')
   :c.at?'Tippe auf die weitere Bodenfarbe, zum Beispiel die Zone.'
   :c.busy?'Vorschau wird berechnet…'
   :c.warn||`Pink: Hier sieht die Erkennung Feldlinien. Fehlen welche, die Toleranz erhöhen oder eine weitere Bodenfarbe wählen (z. B. die Zone). Eine Farbe oben antippen wählt sie neu.`;
- const sw=(k,col,lab,ln)=>`<button class="vsw${ln?' ln':''}${c.at===k?' on':''}" data-vci="${k}" style="--c:${col?vRgb(col):'transparent'}" aria-label="${lab} neu wählen" aria-pressed="${c.at===k}" title="${lab} – antippen, um sie neu zu wählen"></button>`;
+ const sw=(k,col,lab,ln)=>`<button class="vsw${ln?' ln':''}${c.at===k?' on':''}" data-vci="${k}" style="--c:${col?vRgb(col):'transparent'}" aria-label="${lab} neu wählen" aria-pressed="${c.at===k}" title="${lab}: antippen, um sie neu zu wählen"></button>`;
  $('#vcol-sws').innerHTML=p?p.f.map((col,i)=>sw('f'+i,col,vPalName(p,i))).join('')+(p.l?sw('l',p.l,'Linienfarbe',true):''):'';
  $('#vcol-tolw').hidden=!done;$('#vcol-tol').value=p&&p.t||1;$('#vcol-tolv').textContent=Math.round((p&&p.t||1)*100)+' %';
  const more=done&&c.at==='f'+p.f.length,mb=$('#vcol-more');mb.hidden=!done||p.f.length>=3||!!c.at&&!more;mb.setAttribute('aria-pressed',more);
@@ -83,11 +83,11 @@ function vColUp(){
  if(!pk){toast('Die Farbe ließ sich hier nicht lesen');return}
  const p=c.pal||(c.pal={f:[],l:null,t:1}),gd=(a,b)=>vLocal().gdist(a,b);
  if(line){
-  if(pk.contrast<35){toast('Hier hebt sich kaum eine Linie vom Boden ab – bitte genau auf eine Feldlinie tippen');return}
+  if(pk.contrast<35){toast('Hier hebt sich kaum eine Linie vom Boden ab. Bitte genau auf eine Feldlinie tippen');return}
   p.l=pk.c;
  }else{
   const i=+at.slice(1);
-  if(p.l&&gd(p.l,pk.c)<35){toast('Diese Farbe ist kaum von der Linienfarbe zu unterscheiden – bitte eine freie Bodenstelle antippen');return}
+  if(p.l&&gd(p.l,pk.c)<35){toast('Diese Farbe ist kaum von der Linienfarbe zu unterscheiden. Bitte eine freie Bodenstelle antippen');return}
   p.f[i]=pk.c;
  }
  c.pts=c.pts.filter(x=>x.at!==at).concat([{at,q}]);c.at=p.l?null:'l';
@@ -133,7 +133,7 @@ function vBusyCols(p){const e=$('#vbusy-c');if(!e)return;e.hidden=!p;e.innerHTML
 
 $('#v-pip').addEventListener('click',vColStart);
 $('#v-palx').addEventListener('click',()=>{const it=VS.it;if(!it||!it.calib.pal)return;const old=it.calib.pal;it.calib.pal=null;vSaveSoon();vPalShow();
- toast('Farben entfernt – die Erkennung sucht die Linien wieder selbst',{label:'Rückgängig',fn:()=>{if(VS.it===it){it.calib.pal=old;vSaveSoon();vPalShow()}}})});
+ toast('Farben entfernt. Die Erkennung sucht die Linien wieder selbst',{label:'Rückgängig',fn:()=>{if(VS.it===it){it.calib.pal=old;vSaveSoon();vPalShow()}}})});
 $('#vcol-sws').addEventListener('click',e=>{const b=e.target.closest('[data-vci]'),c=VS.col;if(!b||!c)return;c.at=c.at===b.dataset.vci?null:b.dataset.vci;vColBar();vDraw()});
 $('#vcol-more').addEventListener('click',()=>{const c=VS.col;if(!c||!c.pal||c.pal.f.length>=3)return;const k='f'+c.pal.f.length;c.at=c.at===k?null:k;vColBar();vDraw()});
 let vTolT=0;$('#vcol-tol').addEventListener('input',e=>{const c=VS.col;if(!c||!c.pal)return;c.pal.t=+e.target.value;$('#vcol-tolv').textContent=Math.round(c.pal.t*100)+' %';clearTimeout(vTolT);vTolT=setTimeout(vColView,180)});

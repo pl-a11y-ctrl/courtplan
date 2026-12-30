@@ -32,7 +32,7 @@ const idb={db:null,
 // where the app writes: 'opening' (changes wait in q), 'idb', or 'ls'
 const dev={state:'opening',q:[],asked:false,pend:new Set(),ready:null};
 const saveLocal=()=>ls.set(LSK,S);
-function saveFail(){toast('Speichern auf diesem Gerät fehlgeschlagen – bitte exportieren',{label:'Exportieren',fn:expAll})}
+function saveFail(){toast('Speichern auf diesem Gerät fehlgeschlagen. Bitte exportieren',{label:'Exportieren',fn:expAll})}
 function devSave(col,id,obj,del){
  if(dev.state==='opening'){dev.q.push({col,id,obj,del});return}
  if(dev.state==='idb'){const pr=(del?idb.del(col,id):idb.put(col,obj)).then(ok=>{if(ok)devKeep();else saveFail()});dev.pend.add(pr);pr.finally(()=>dev.pend.delete(pr))}
@@ -76,7 +76,7 @@ function schedule(k,delay){
    try{const ref=st.cols[e.col].doc(e.id);if(e.del)await ref.delete();else await ref.set(e.obj);if(st.over.get(k)===e)st.over.delete(k)}
    catch(err){const code=err&&err.code;
     if(code==='unavailable'&&e.tries++<2){schedule(k,1500+Math.random()*1500);return}
-    toast(code==='quota_exceeded'?'Speicher voll – bitte alte Einträge löschen':'Speichern im Konto fehlgeschlagen – die Änderung bleibt in diesem Browser')}
+    toast(code==='quota_exceeded'?'Speicher voll. Bitte alte Einträge löschen':'Speichern im Konto fehlgeschlagen. Die Änderung bleibt in diesem Browser')}
   });
  },delay);
 }
@@ -205,7 +205,7 @@ function impApply(data,mode){
  }else for(const c of COLS)for(const o of data[c]){const ex=before[c].get(o.id);if(!ex||ioUpd(o)>ioUpd(ex)){put(c,clone(o));touched.push([c,o.id])}}
  for(const c of COLS)refresh(c);
  const n=touched.length;
- if(!n){toast('Nichts zu übernehmen – alles ist schon da');return}
+ if(!n){toast('Nichts zu übernehmen, alles ist schon da');return}
  toast(`${n} ${n===1?'Eintrag':'Einträge'} übernommen`,{label:'Rückgängig',fn:()=>{
   for(const [c,id] of touched){const o=before[c].get(id);if(o)put(c,o);else drop(c,id)}
   for(const c of COLS)refresh(c);toast('Import rückgängig gemacht')}});
@@ -234,7 +234,7 @@ function ioStat(){
 function ioOpen(mode,x){
  IO.mode=mode;IO.data=mode==='preview'?x.data:null;
  $('#io-h').textContent=mode==='status'?'Speicher':'Importieren';
- $('#io-where').textContent=mode==='status'?STXT[st.mode]||'':mode==='preview'?'Vorschau – noch ist nichts geändert':'';
+ $('#io-where').textContent=mode==='status'?STXT[st.mode]||'':mode==='preview'?'Vorschau: Noch ist nichts geändert':'';
  $('#io-stat').hidden=mode!=='status';$('#io-prev').hidden=mode!=='preview';$('#io-fp').hidden=mode!=='preview';$('#io-fs').hidden=mode==='preview';
  const m=$('#io-msg');m.hidden=mode!=='error';m.textContent=mode==='error'?x:'';
  if(mode==='status')ioStat();
@@ -355,7 +355,7 @@ function drawLayer(pos,alpha){
  if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
  if(draft&&draft.tg)h+=`<circle class="snapr" cx="${R(draft.tg.pos[0])}" cy="${R(draft.tg.pos[1])}" r="${draft.tg.basket?4:draft.tg.run?2.6:6.6}"/>`;
  if(!playing&&tool==='sel'){const l=f.lines.find(x=>x.id===selId);if(l)h+=handleMarkup(l,T)}
- gL.innerHTML=h;
+ gL.innerHTML=h;if(drag&&drag.t&&drag.m)dragSwing(drag.t);
 }
 let rafId=0;function reqDraw(){if(!rafId)rafId=requestAnimationFrame(()=>{rafId=0;drawLayer()})}
 function renderBoard(full){if(VX){vRender(full);return}drawCourt();drawLayer();renderFrames();renderSel();renderGuides();renderBoardInfo();if(full)fillForm();syncUndo();saveDraft()}
@@ -398,12 +398,12 @@ function renderGuides(){
  $('#g-all').disabled=B.frames.length<2||B.frames.every(x=>guidesOf(x).join()===k);
 }
 function setGuides(f,g){if(g.length)f.guides=GUIDES.map(x=>x[0]).filter(id=>g.includes(id));else delete f.guides}
-function resetPlayBtn(){$('#f-play').innerHTML=ic('play')+'Abspielen'}
+function resetPlayBtn(){setPP($('#f-play'),false,'Abspielen')}
 function gotoFrame(i){if(i<0||i>=B.frames.length)return;stopAnim();B.cur=i;selId=null;drawLayer();markFrame();renderSel();saveDraft()}
 function playBoard(){
  if(stopPlay){stopAnim();return}
  if(B.frames.length<2)return;
- selId=null;renderSel();$('#f-play').innerHTML=ic('pause')+'Stopp';playing=true;
+ selId=null;renderSel();setPP($('#f-play'),true,'Stopp');playing=true;
  stopPlay=animate({court:B.court,frames:B.frames},B.cur,(fi,pos,alpha)=>{B.cur=fi;drawLayer(pos,alpha);markFrame()},()=>{stopPlay=null;playing=false;resetPlayBtn();drawLayer();markFrame()});
 }
 function stopAnim(){if(stopPlay){stopPlay();stopPlay=null;playing=false;resetPlayBtn();drawLayer();markFrame()}}
@@ -504,7 +504,7 @@ function saveItem(copy){
  if(!title){toast('Bitte zuerst einen Titel eingeben');$('#f-title').focus();return false}
  const id=B.editId&&!copy?B.editId:uid();
  const it={id,kind:normKind(m.kind),title:copy?title+' (Kopie)':title,cat:m.cat,level:m.level,players:m.players,minutes:Math.max(1,num(m.minutes,10)),desc:m.desc,points:ptsArr(m.points),diagram:{court:B.court,frames:clone(B.frames)},updated:Date.now()};
- if(JSON.stringify(it).length>240000){toast('Das Diagramm ist zu groß – bitte Freihand-Linien reduzieren');return false}
+ if(JSON.stringify(it).length>240000){toast('Das Diagramm ist zu groß. Bitte Freihand-Linien reduzieren');return false}
  put('items',it);B.editId=id;B.sampleOf=null;
  if(copy){B.meta.title=it.title;fillForm()}
  renderBoardInfo();saveDraft();
@@ -744,7 +744,7 @@ function endPtr(e){
    if(d.l&&d.h==null){setStart(d.l,d.l.pts[0]);setEnd(d.l,lastPt(d.l.pts))}
    if(d.rd)reride(d.rd);else if(d.att)reride(d.att.rd);
    carryShift(d);pushUndo(d.s);renderFrames();saveDraft()}
-  drawLayer();renderSel();return}
+  drawLayer();renderSel();if(d.t&&d.m&&!VX)dragLand(d.t);return}
  if(draft){const d=draft;draft=null;finishLine(d)}
 }
 function addSurface(s){SURFS.set(s.el,s);s.el.addEventListener('pointerdown',onDown);s.el.addEventListener('pointermove',onMove);s.el.addEventListener('pointerup',endPtr);s.el.addEventListener('pointercancel',endPtr)}
