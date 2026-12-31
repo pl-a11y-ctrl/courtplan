@@ -149,7 +149,7 @@ function vSvg(G,k){
 function vPaint(x,G,q){
  x.save();x.lineJoin='round';x.lineCap='round';
  const lab=L=>{x.shadowColor='transparent';x.fillStyle=L.ord?'#fff':'rgba(10,12,14,.78)';x.beginPath();if(L.ord)x.arc(L.x,L.y,L.h*.5,0,7);else x.roundRect?x.roundRect(L.x-L.w/2,L.y-L.h/2,L.w,L.h,L.h*.32):x.rect(L.x-L.w/2,L.y-L.h/2,L.w,L.h);x.fill();
-  x.fillStyle=L.col;x.font=`700 ${L.fs}px 'Barlow Condensed',Barlow,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(L.txt,L.x,L.y+L.fs*.04)};
+  x.fillStyle=L.col;x.font=`700 ${L.fs}px 'Barlow Condensed',Figtree,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(L.txt,L.x,L.y+L.fs*.04)};
  const labs=[];
  for(const it of G.out){
   if(it.kind==='lab'){labs.push(it.lab);continue}
