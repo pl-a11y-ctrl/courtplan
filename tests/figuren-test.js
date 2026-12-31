@@ -138,7 +138,7 @@ const pen=(cdp,type,q)=>cdp.send('Input.dispatchMouseEvent',{type,x:q.x,y:q.y,bu
   await p.evaluate(()=>{document.documentElement.dataset.contrast='high'});ok(!(await lit()).some(Boolean),'high contrast: plain figures');await p.evaluate(()=>{delete document.documentElement.dataset.contrast});
   ok(await p.evaluate(()=>document.querySelectorAll('#legbody .tk.d .cr').length)===1,'legend: crescent');
   ok(await p.evaluate(()=>document.querySelectorAll('#fstrip .fth svg .tk.d .cr').length)>=1,'step pictures: crescent');
-  ok(await p.evaluate(()=>/class="cr"/.test(cdTile(cdGet('wood')))),'court designs: the preview shows the crescent too');
+  ok(await p.evaluate(()=>/class="cr"/.test(cdTile(cdGet('glas')))),'court colours: the preview shows the crescent too');
   const icd=await p.evaluate(()=>document.querySelector('#tools [data-tool="d"]').innerHTML),ico=await p.evaluate(()=>document.querySelector('#tools [data-tool="o"]').innerHTML);
   ok(icd!==ico&&!/r="8\.5"/.test(icd),'tool bar: the defence button shows a crescent, not a circle');
   await p.click('[data-court="full"]');await p.waitForTimeout(450);

@@ -748,12 +748,6 @@ div.vpick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1
 .hsw input:checked::after{transform:translateX(14px)}
 .hsw input:active:not(:disabled)::after{width:20px}.hsw input:checked:active:not(:disabled)::after{transform:translateX(10px)}
 .hsw input:disabled{opacity:.5;cursor:default}
-.hacc{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
-.hacc label{position:relative;width:36px;height:36px;display:block}
-.hacc input{position:absolute;inset:0;opacity:0;margin:0;width:100%;height:100%;min-height:0;cursor:pointer}
-.hacc i{display:block;width:100%;height:100%;border-radius:50%;background:light-dark(var(--sw-l),var(--sw-d));box-shadow:inset 0 0 0 1px rgb(0 0 0/.12)}
-.hacc input:checked+i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
-.hacc input:focus-visible+i{outline:2px solid var(--ink);outline-offset:4px}
 .hpre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;border:0;padding:0;margin:0}
 .hpre label{position:relative;display:grid;align-content:start;gap:6px;border:1px solid var(--rule2);border-radius:var(--r2);padding:10px;cursor:pointer;color:var(--ink);font-size:var(--t15);font-weight:600;transition:border-color var(--dur),background-color var(--dur)}
 .hpre label:hover{border-color:var(--line)}
@@ -765,8 +759,9 @@ div.vpick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1
 .hpre .a{fill:var(--acc)}.hpre .p{fill:var(--pan);stroke:var(--rule2)}.hpre .f{fill:var(--floor)}
 .hcd{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .hcd label{padding:6px;gap:5px;font-size:var(--t12);font-weight:600;line-height:1.2}
-.hcd label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hcd label>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hcd svg{border-radius:4px}
+.hth{display:grid}.hth svg{grid-area:1/1}.hth svg+svg{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%)}
 .hcde{border:1px solid var(--rule);border-radius:var(--r2)}
 .hcde>summary{cursor:pointer;padding:10px 12px;font-size:var(--t15);font-weight:600;list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:var(--ctl)}
 .hcde>summary::-webkit-details-marker{display:none}
@@ -800,7 +795,7 @@ div.vpick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1
 .hlist .hn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hlist .hn small{color:var(--mute);margin-left:6px}
 .hlist .hb{width:36px;height:36px;min-height:0;border:0;background:transparent;border-radius:var(--r1);display:grid;place-items:center;cursor:pointer;color:var(--mute);padding:0}
-@media (pointer:coarse),(max-width:720px){.hlist .hb,.hlist .hg{width:44px;height:44px}.hseg span,.htabs button,.seg button{min-height:44px}.hlist li .hsw{min-width:44px;min-height:44px;justify-content:center}.hcolr input{width:44px;height:44px}.hcol .hsw{min-width:44px;min-height:44px;justify-content:center}.hacc label{width:44px;height:44px}}
+@media (pointer:coarse),(max-width:720px){.hlist .hb,.hlist .hg{width:44px;height:44px}.hseg span,.htabs button,.seg button{min-height:44px}.hlist li .hsw{min-width:44px;min-height:44px;justify-content:center}.hcolr input{width:44px;height:44px}.hcol .hsw{min-width:44px;min-height:44px;justify-content:center}}
 .hlist .hb:hover{background:var(--pan);color:var(--ink)}
 .hlist .hb:disabled{opacity:.3;cursor:default;background:transparent}
 .hlist .hsw{min-height:0}
@@ -944,7 +939,7 @@ input[type=range],input[type=checkbox],input[type=radio]{padding:0}
 .vstage{border-radius:var(--r2)}label.vpick{display:inline-flex}
 :root[data-lay=tab] .tafel>.side,:root[data-side=hidden] .tafel>.side{background:var(--thick);box-shadow:var(--rim),var(--sh)}
 
-/* the glass court (a8.js: glas): the board is a pane like the others. The light of the page comes through the floor and
+/* the glass court (a8.js: GLAS): the board is a pane like the others. The light of the page comes through the floor and
    gathers at the three-point line. The previews in the settings and the always dark timer keep its solid colours. */
 #gl-t3 .g0{stop-color:light-dark(#fff,#a9bac9);stop-opacity:0}#gl-t3 .g1{stop-color:light-dark(#fff,#a9bac9);stop-opacity:.09}
 #gl-t3 .g2{stop-color:light-dark(#fff,#a9bac9);stop-opacity:.24}
