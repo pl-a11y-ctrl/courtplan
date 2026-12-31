@@ -22,7 +22,7 @@ Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine
 
 ## Videobibliothek
 
-Was sich nicht zeichnen lässt (Wurftechnik, Beinarbeit, Ballhandling …), kommt als Video in die Bibliothek: „Video hinzufügen“, dann eine eigene Datei oder ein Link. Das Programm dazu ist `src/l1.js`. Der Eintrag liegt bei den anderen Einträgen (`kind:'video'`, mit kleinem Vorschaubild), die Videodatei in einer eigenen IndexedDB `courtplan-videos` nur auf dem Gerät: Sie wird nie hochgeladen und ist nie im Export. Fehlt sie auf einem anderen Gerät, sagt der Eintrag das und nimmt die Datei neu an. Links öffnen sich auf ihrer eigenen Seite, denn die Content-Security-Policy lässt keine fremden Inhalte in die App.
+Was sich nicht zeichnen lässt (Wurftechnik, Beinarbeit, Ballhandling …), kommt als Video in die Bibliothek: „Video hinzufügen“, dann eine eigene Datei oder ein Link. Das Programm dazu ist `src/l1.js`. Der Eintrag liegt bei den anderen Einträgen (`kind:'video'`, mit kleinem Vorschaubild), die Videodatei in einer eigenen IndexedDB `courtplan-videos` nur auf dem Gerät: Sie wird nie hochgeladen und ist nie im Export. Beim Zuschneiden (Anfang, Ende, Bildausschnitt) bleibt die Datei ganz; der Eintrag merkt sich nur `from`, `to` und `crop`. Fehlt die Datei auf einem anderen Gerät, sagt der Eintrag das und nimmt die Datei neu an. Links öffnen sich auf ihrer eigenen Seite, denn die Content-Security-Policy lässt keine fremden Inhalte in die App.
 
 ## Aussehen
 
@@ -70,7 +70,7 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `onboarding-test.js`: die Einführung beim ersten Start – genau einmal, nie für bisherige Nutzer:innen, Datei beim Start, ohne Speicher, Wischen, Tastatur, weniger Bewegung, 8 Geräte hell und dunkel
 - `beispiele-test.js`: die mitgelieferten Beispiele lassen sich unter „Ansicht anpassen“ → „Bibliothek“ dauerhaft ausblenden – Bibliothek, Übungsauswahl und Video zeigen dann nur eigene Einträge, Pläne mit Beispielen öffnen sie weiter, Voreinstellungen behalten die Wahl, „Auf Standard zurücksetzen“ bringt sie zurück
 - `glas-test.js`: die Glasflächen, das Lichtband, der Lichtbogen an aktiven Knöpfen und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
-- `videobibliothek-test.js`: die Videobibliothek – Videodatei oder Link anlegen, ändern, löschen und zurückholen, Abspielen nach dem Neuladen, im Trainingsplan und im Timer, Export ohne Datei, Import mit Prüfung, kaputte Dateien, ohne Speicher, am Computer und am Handy
+- `videobibliothek-test.js`: die Videobibliothek – Videodatei oder Link anlegen, zuschneiden, ändern, löschen und zurückholen, Abspielen nach dem Neuladen, im Trainingsplan und im Timer, Export ohne Datei, Import mit Prüfung, kaputte Dateien, ohne Speicher, am Computer und am Handy
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

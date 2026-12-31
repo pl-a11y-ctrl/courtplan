@@ -224,7 +224,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
  if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
  if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
- if(!$('#live').hidden){if(e.key==='Escape')closeLive();else if(e.key===' '&&!/^(BUTTON|VIDEO|A|INPUT)$/.test(e.target.tagName)){e.preventDefault();liveToggle()}else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.tagName!=='VIDEO'){const d=e.key==='ArrowRight'?1:-1;$('#l-diag').contains(e.target)?lvStep(d):liveGo(d)}return}
+ if(!$('#live').hidden){if(e.key==='Escape')closeLive();else if(e.key===' '&&!/^(BUTTON|VIDEO|A|INPUT)$/.test(e.target.tagName)){e.preventDefault();liveToggle()}else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.tagName!=='INPUT'){const d=e.key==='ArrowRight'?1:-1;$('#l-diag').contains(e.target)?lvStep(d):liveGo(d)}return}
  // Ctrl/Cmd+S on the board: the save window (the video area saves in its own panel)
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'&&view==='tafel'&&!dlg.open){e.preventDefault();openSave();return}
  if($('#savedlg').open)return;
