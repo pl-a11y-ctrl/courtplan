@@ -41,7 +41,7 @@ def ik(a,t,l1,l2,pole):
     if L>mx:t=a+d*(mx/L);d=t-a;L=mx
     u=d.normalized();p=V(pole);p=(p-u*p.dot(u));p=p.normalized() if p.length>1e-5 else V((0,1,0))
     x=(l1*l1-l2*l2+L*L)/(2*L);h=math.sqrt(max(0,l1*l1-x*x));return a+u*x+p*h,t
-def fig(pel,neck,yaw=0,hands=None,feet=None,elb=((0,0,-1),(0,0,-1)),kne=None,head=(0,0,0),toes=(None,None),team='hell',twist=0,k=1,look=0):
+def fig(pel,neck,yaw=0,hands=None,feet=None,elb=((0,0,-1),(0,0,-1)),kne=None,head=(0,0,0),toes=(None,None),team='hell',twist=0,k=1,look=0,sole=False):
     """hands, feet: (left, right) in the world; yaw 0 looks to the right, -90 to the camera"""
     pel,neck=V(pel),V(neck);y=math.radians(yaw);f=V((math.cos(y),math.sin(y),0));l=V((-f.y,f.x,0));t=math.radians(yaw+twist);ls=V((-math.sin(t),math.cos(t),0))
     body=mat('hell','#fffaf3',.42,sub=.15,coat=.15) if team=='hell' else mat('gelb','#ffb92e',.42,sub=.1,coat=.15)
@@ -59,7 +59,14 @@ def fig(pel,neck,yaw=0,hands=None,feet=None,elb=((0,0,-1),(0,0,-1)),kne=None,hea
     for i in(0,1):
         kn,an=ik(hps[i],feet[i],.45*k,.45*k,kne[i]);P+=capsule(hps[i],kn,.11*k,.078*k);P+=capsule(kn,an,.075*k,.052*k)
         td=V(toes[i] or f).normalized();dn=(an-kn).normalized();dn=(dn-td*dn.dot(td)).normalized()
-        c=an+dn*.05*k;sh=blob(capsule(c-td*.06*k,c+td*.17*k,.075*k,.062*k)+capsule(an-dn*.03,c,.062*k,.07*k),acc,.014,4);sho.append(sh)
+        c=an+dn*.05*k;sh=blob(capsule(c-td*.06*k,c+td*.17*k,.075*k,.062*k)+capsule(an-dn*.03,c,.062*k,.07*k),acc,.014 if not sole else .009,4);sho.append(sh)
+        if sole:
+            # seen from close by: a white sole, a white toe line and laces
+            sd=td.cross(dn).normalized();w=mat('sohle','#ffffff',.4,coat=.2);B=c+dn*.05
+            P2=capsule(B-td*.07,B+td*.175,.07,.06);q=blob(P2,w,.008,3);c0=B+td*.05
+            M=Matrix((td,sd,dn)).transposed().to_4x4();q.data.transform(Matrix.Translation(c0)@M@Matrix.Diagonal((1.04,1.1,.34,1))@M.inverted()@Matrix.Translation(-c0))
+            for j in range(3):
+                m0=c-dn*(.074-.007*j)+td*(.045+.036*j);tube([m0-sd*.036+dn*.012,m0-dn*.004,m0+sd*.036+dn*.012],.0075,w)
     blob(P,body,.017*k,7)
     sh=mat('hose','#12303b',.6) if team=='hell' else mat('hose2','#ffffff',.6);Q=capsule(pel+up*.1*k,pel-up*.02,.15*k,.16*k)
     for i in(0,1):

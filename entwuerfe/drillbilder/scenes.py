@@ -7,9 +7,12 @@ def wurftechnik():
     fig((.42,-.12,.98),(.4,-.06,1.47),102,hands=((-.09,.34,1.9),(.36,.36,1.84)),feet=((.3,-.1,.09),(.55,-.2,.09)),elb=((-1,.1,-.7),(1,.3,-.9)),look=.3)
     ball((.13,.44,2.0),.19,(8,14,20));hoop((-.95,3.6,2.75),yaw=95)
 def beinarbeit():
-    stage(cam=(.55,-2.35,.24),to=(.02,0,.5),lens=27,roll=8,focus=1.75)
-    fig((-.18,.2,.64),(-.36,.12,1.12),-48,hands=((.2,-.1,.98),(-.8,-.25,1.12)),feet=((.62,-.72,.1),(-.72,.42,.16)),kne=((.8,-.7,.5),(-.4,-1,0)),toes=((.75,-.65,.25),(.5,-.6,-.5)),look=-.3)
-    trail([(-.62,-.1,.03),(-.5,-.62,.03),(-.1,-1.0,.03),(.3,-1.05,.03),(.55,-.88,.05)],.05)
+    # the pivot: one foot stays, the other swings round and draws the light behind it
+    stage(cam=(.5,-2.4,1.0),to=(.03,0,.62),lens=30,roll=6,line=False,focus=2.2,f=2.4)
+    fig((-.06,.12,.72),(.0,-.1,1.18),-62,twist=-16,hands=((.52,-.12,1.02),(-.5,-.5,1.1)),elb=((1,.3,-.1),(-1,-.1,-.3)),look=-.35,feet=((.5,-.62,.2),(-.4,.02,.125)),kne=((.7,-1,.2),(-.6,-1,.1)),toes=((.9,-.42,-.1),(-.25,-1,0)),sole=True)
+    a=[math.radians(x) for x in range(-165,-38,9)];trail([(-.4+.95*math.cos(x),.05+.88*math.sin(x),.02+.0007*i*i) for i,x in enumerate(a)],.034)
+    for q,e in((.27,2.2),(.36,.9)):
+        bpy.ops.mesh.primitive_torus_add(location=(-.42,-.05,.006),major_radius=q,minor_radius=.011,major_segments=96);o=bpy.context.object;o.scale=(1,1,.3);put(o,mat('ringlicht%s'%q,'#ffffff',.5,emit=e))
 def ballhandling():
     stage(cam=(.25,-3.2,.55),to=(.06,0,.74),lens=36,roll=7)
     fig((-.14,.12,.62),(.1,-.2,1.03),-82,twist=18,hands=((.84,-.52,.86),(-.02,-.62,.46)),feet=((.5,-.1,.09),(-.92,.12,.09)),elb=((.3,.2,.6),(-1,-.3,.1)),kne=((.9,-1,.2),(-.7,-1,.2)),toes=((.5,-1,0),(-.6,-1,0)),look=-.1)
