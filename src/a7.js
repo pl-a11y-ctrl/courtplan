@@ -8,15 +8,13 @@ const HAREA={tafel:{name:'Taktiktafel',tools:TOOLS,bar:'#tools',side:'#side-tafe
 const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien'],['folgeschritte','Folgeschritte']],
  video:[['feld','Feld'],['szene','Szene'],['darstellung','Darstellung'],['spielzug','Spielzug und Tafel'],['export','Speichern'],['video','Video']]};
 // id, name, light, dark, text on light, text on dark: each pair checked for 4.5:1 text and 3:1 against the surfaces
-const ACCENTS=[['orange','Orange','#c04a1a','#f0874f','#ffffff','#1a0b02'],['blau','Blau','#1f5fbf','#7fb0f5','#ffffff','#0b1526'],['petrol','Petrol','#11707a','#4fc3c9','#ffffff','#04191b'],
- ['gruen','Grün','#2b7a3d','#6fd18a','#ffffff','#08200f'],['violett','Violett','#6a45b8','#b59cf5','#ffffff','#170d2b'],['graphit','Graphit','#3d434a','#c9ced4','#ffffff','#14171a']];
 const FBAR=[['tool','Werkzeug'],['undo','Rückgängig und Wiederholen'],['step','Schritt vor und zurück'],['play','Abspielen']];
 const tIds=a=>HAREA[a].tools.map(t=>t==='|'?'|':t[0]);
 const tDef=(a,id)=>HAREA[a].tools.find(t=>Array.isArray(t)&&t[0]===id);
-function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',accent:'orange',density:'normal',font:100,contrast:false,
+function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',density:'normal',font:100,contrast:false,
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
  side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend','folgeschritte']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
- board:{court:'glas',std:2,mine:[],numbers:'auto',tokenScale:1,hint:true},
+ board:{court:'glas',mine:[],numbers:'auto',tokenScale:1,hint:true},
  lib:{samples:true},
  steps:{strip:'thumbs',speed:1},
  video:{thumbs:true,bars:true,ctl:{rate:true,loop:true,scene:true,zoom:true},tl:'normal',hundredths:true},
@@ -60,14 +58,12 @@ function hudValid(r){
  const o=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{},one=(v,l,df)=>l.includes(v)?v:df,bo=(v,df)=>typeof v==='boolean'?v:df,
   nu=(v,l,df)=>(typeof v==='number'||typeof v==='string')&&l.includes(Number(v))?Number(v):df;
  const h=d,t=o(r.tools),s=o(r.side),b=o(r.board),st=o(r.steps),vi=o(r.video),fo=o(r.focus),li=o(r.lib);
- h.theme=one(r.theme,['system','light','dark'],'system');h.accent=one(r.accent,ACCENTS.map(a=>a[0]),'orange');
+ h.theme=one(r.theme,['system','light','dark'],'system');
  h.density=one(r.density,['compact','normal','large'],'normal');h.font=nu(r.font,[90,100,115,130],100);h.contrast=bo(r.contrast,false);
  h.tools.pos=one(t.pos,['left','right','bottom'],'left');h.tools.size=nu(t.size,[40,48,56],48);h.tools.labels=bo(t.labels,false);h.tools.keys=bo(t.keys,false);
  for(const a of ['tafel','video']){h.tools[a]=hudToolCfg(a,o(t[a]));h.side[a]=hudSecCfg(a,o(s[a]))}
  h.side.pos=one(s.pos,['left','right','hidden'],'right');h.side.width=nu(s.width,[280,330,400],330);
- h.board.mine=cdValidMine(b.mine);h.board.court=[...CD_IDS,...h.board.mine.map(m=>m.id)].includes(b.court)?b.court:'glas';
- // wood was the standard before the glass court: settings from then move over once; wood picked again later stays
- if(b.std!==2&&h.board.court==='wood')h.board.court='glas';
+ h.board.mine=cdValidMine(b.mine);h.board.court=h.board.mine.some(m=>m.id===b.court)?b.court:'glas';
  h.board.numbers=one(b.numbers,['auto','always','never'],'auto');h.board.tokenScale=nu(b.tokenScale,[.9,1,1.2],1);h.board.hint=bo(b.hint,true);
  h.lib.samples=bo(li.samples,true);
  h.steps.strip=one(st.strip,['thumbs','numbers','hidden'],'thumbs');h.steps.speed=nu(st.speed,[.75,1,1.5],1);
@@ -77,9 +73,9 @@ function hudValid(r){
  h.preset=one(r.preset,[...Object.keys(PRESETS),'eigen'],'standard');h.base=one(r.base,Object.keys(PRESETS),'standard');h.at=Math.max(0,num(r.at));
  return h;
 }
-// presets set layout and sizes; colour scheme, accent, court design, the examples in the library and which sections are open stay as they are
-function hudPreset(k,from){const h=PRESETS[k][2](hudDefault());if(from){h.theme=from.theme;h.accent=from.accent;h.board.court=from.board.court;h.board.mine=clone(from.board.mine);h.lib=clone(from.lib)}h.preset=h.base=k;return h}
-function hudKey(h){const c=clone(h);for(const k of ['at','preset','base','theme','accent','lib'])delete c[k];delete c.board.court;delete c.board.mine;
+// presets set layout and sizes; colour scheme, court colours, the examples in the library and which sections are open stay as they are
+function hudPreset(k,from){const h=PRESETS[k][2](hudDefault());if(from){h.theme=from.theme;h.board.court=from.board.court;h.board.mine=clone(from.board.mine);h.lib=clone(from.lib)}h.preset=h.base=k;return h}
+function hudKey(h){const c=clone(h);for(const k of ['at','preset','base','theme','lib'])delete c[k];delete c.board.court;delete c.board.mine;
  for(const a of ['tafel','video']){delete c.side[a].closed;c.side[a].hidden.sort();c.tools[a].hidden.sort()}return JSON.stringify(c)}
 function hudMatch(h){const k=hudKey(h);return Object.keys(PRESETS).find(p=>hudKey(hudPreset(p))===k)||null}
 let HUD=hudValid(ls.get(HUD_KEY,null));
@@ -91,7 +87,6 @@ const hudFocusOn=()=>'focus' in document.documentElement.dataset;
 function hudApply(o={}){
  const h=HUD,R=document.documentElement,ds=R.dataset,st=(k,v)=>R.style.setProperty(k,String(v)),flag=(k,on,val='')=>{if(on)ds[k]=val;else delete ds[k]};
  flag('theme',h.theme!=='system',h.theme);
- const A=ACCENTS.find(a=>a[0]===h.accent)||ACCENTS[0];st('--acc-l',A[2]);st('--acc-d',A[3]);st('--acct-l',A[4]);st('--acct-d',A[5]);
  flag('density',h.density!=='normal',h.density);st('--fsc',h.font/100);flag('contrast',h.contrast,'high');
  st('--tool',h.tools.size+'px');ds.tools=h.tools.pos;flag('labels',h.tools.labels);flag('keys',h.tools.keys);
  ds.side=h.side.pos;ds.sideAt='right';st('--side-w',h.side.width+'px');
@@ -426,8 +421,7 @@ function hudPanel(){
   <div class="hpre" role="radiogroup" aria-labelledby="hg-pre">${Object.entries(PRESETS).map(([k,[n,d]])=>`<label><input type="radio" name="h-preset" data-preset="${k}" value="${k}"${m===k?' checked':''}><svg viewBox="0 0 64 40" aria-hidden="true">${PSK[k]}</svg><span>${n}</span><small>${d}</small></label>`).join('')}</div>
   <p class="hstate" id="hud-state"></p></section>
  <section class="hpg" aria-labelledby="hg-look"><h3 id="hg-look">Erscheinungsbild</h3>
-  ${hR('theme','Farbschema',[['system','Wie System'],['light','Hell'],['dark','Dunkel']])}
-  <div class="hfield" role="radiogroup" aria-labelledby="hl-accent"><span class="hl" id="hl-accent">Akzentfarbe</span><div class="hacc">${ACCENTS.map(a=>`<label title="${a[1]}"><input type="radio" name="h-accent" data-k="accent" value="${a[0]}"${h.accent===a[0]?' checked':''} aria-label="${a[1]}"><i style="--sw-l:${a[2]};--sw-d:${a[3]}"></i></label>`).join('')}</div></div>
+  ${cdPanel()}
   ${hR('density','Dichte',[['compact','Kompakt'],['normal','Normal'],['large','Groß']])}
   ${hR('font','Schriftgröße',[[90,'90 %'],[100,'100 %'],[115,'115 %'],[130,'130 %']])}
  </section>
@@ -460,7 +454,6 @@ function hudPanel(){
    <p class="info">„Auswahl“ steht immer oben und erscheint, sobald du etwas auswählst. Auf- und zuklappen merkt sich Courtplan auch direkt in der Seitenleiste.</p></div>
  </section>
  <section class="hpg" aria-labelledby="hg-board"><h3 id="hg-board">Spielfeld</h3>
-  ${cdPanel()}
   ${hR('board.numbers','Nummern an den Linien',[['auto','Automatisch'],['always','Immer'],['never','Nie']])}
   <p class="info">Automatisch: nur wenn Aktionen nacheinander laufen, und an der gewählten Linie.</p>
   ${hR('board.tokenScale','Figurengröße',[[.9,'90 %'],[1,'100 %'],[1.2,'120 %']])}
@@ -562,7 +555,7 @@ $('#hudfb').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');i
 {const mo=new MutationObserver(()=>hudFBSync());for(const s of ['#f-count','#f-play','#vp-play','#b-undo','#b-redo','#v-undo','#v-redo'])mo.observe($(s),{childList:true,characterData:true,subtree:true,attributes:true,attributeFilter:['disabled','aria-label']})}
 {const P=$('#hud');
  P.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  const ha=b.dataset.hact;if(ha==='close'){hudClose();return}if(ha==='install'){appInstall();return}if(ha==='intro'){hudClose();introOpen(true);return}if(ha==='reset'){hudReset();return}if(ha==='cd-del'){cdDel();return}if(ha==='cd-copy'){cdCopyNow();return}
+  const ha=b.dataset.hact;if(ha==='close'){hudClose();return}if(ha==='install'){appInstall();return}if(ha==='intro'){hudClose();introOpen(true);return}if(ha==='reset'){hudReset();return}if(ha==='cd-reset'){cdReset();return}
   if(ha==='sep'){HUD.tools[hTab].order.push('|');hudList('tools');hudChanged();hudSay('Trennlinie am Ende eingefügt');return}
   if(b.dataset.tab){hTab=b.dataset.tab;$$('#hud [data-tab]').forEach(t=>{const on=t.dataset.tab===hTab;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1});hudList('tools');hudList('secs');return}
   const li=b.closest('.hlist li'),act=b.dataset.act;if(!li||!act||act==='grip')return;
@@ -571,7 +564,6 @@ $('#hudfb').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');i
   if(act==='del'){HUD.tools[hTab].order.splice(i,1);hudList('tools');hudChanged();hudSay('Trennlinie entfernt');const n=$(`#hl-tools li[data-i="${Math.min(i,HUD.tools[hTab].order.length-1)}"] [data-act=down]`)||$('#hl-tools [data-act=up]');n&&n.focus();return}
   if(act==='zu'){const c=HUD.side[hTab].closed,id=HUD.side[hTab].order[i],k=c.indexOf(id);if(k>=0)c.splice(k,1);else c.push(id);hudList('secs');hudChanged({closed:true});const nb=$(`#hl-secs li[data-i="${i}"] [data-act=zu]`);nb&&nb.focus()}});
  P.addEventListener('change',e=>{const t=e.target;
-  if(t.name==='h-court'){cdPick(t.value);return}
   if(t.dataset.cd!=null){cdInput(t,true);return}
   if(t.dataset.preset){hudSetPreset(t.dataset.preset);return}
   if(t.dataset.act==='vis'){const li=t.closest('li'),i=+li.dataset.i,kind=li.parentNode.id==='hl-tools'?'tools':'secs',cfg=kind==='tools'?HUD.tools[hTab]:HUD.side[hTab],id=cfg.order[i],k=cfg.hidden.indexOf(id);
@@ -582,8 +574,8 @@ $('#hudfb').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');i
   if(k==='_legend'){const hd=HUD.side.tafel.hidden,i=hd.indexOf('legend');if(t.checked&&i>=0)hd.splice(i,1);else if(!t.checked&&i<0)hd.push('legend');hudChanged();if(hTab==='tafel')hudList('secs');return}
   if(k.startsWith('_fb.')){const f=k.slice(4),bar=new Set(HUD.focus.bar);t.checked?bar.add(f):bar.delete(f);HUD.focus.bar=FBAR.map(x=>x[0]).filter(x=>bar.has(x));hudChanged();return}
   const cur=gp(HUD,k);let v=t.type==='checkbox'?t.checked:t.value;if(typeof cur==='number')v=Number(v);else if(typeof cur==='boolean'&&t.type!=='checkbox')v=v==='true';
-  sp(HUD,k,v);hudChanged()});
- P.addEventListener('input',e=>{const t=e.target;if(t.dataset.cd!=null&&(t.type==='color'||t.type==='text'))cdInput(t,false)});
+  sp(HUD,k,v);hudChanged();if(k==='theme')cdEditorAgain()});
+ P.addEventListener('input',e=>{const t=e.target;if(t.dataset.cd!=null&&t.type==='color')cdInput(t,false)});
  P.addEventListener('toggle',e=>{if(e.target.id==='cd-ed')cdEdOpen=e.target.open},true);
  P.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('#tmore').hidden){e.preventDefault();hudClose();return}

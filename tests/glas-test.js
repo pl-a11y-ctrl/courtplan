@@ -32,7 +32,7 @@ const solid=s=>!s.ribbon&&s.panes.every(a=>a===1);
   ok(solid(await state(p)),scheme+': less transparency in the system: the same');
   ok(!errs.length,scheme+': no page errors '+errs.join(' | '));await ctx.close();
  }
- // the glass court: the standard, also for settings from before it; a design picked by hand stays; solid with high contrast
+ // the glass court: the standard, also for settings from before it; own colours: farben-test.js; solid with high contrast
  {const errs=[];let ctx,p;
   // the settings are there before the page starts, in a fresh context each time (a file:// page can lose localStorage on a reload)
   const court=async hud=>{if(ctx)await ctx.close();ctx=await br.newContext({viewport:{width:1280,height:800},colorScheme:'dark'});p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
@@ -42,9 +42,7 @@ const solid=s=>!s.ribbon&&s.panes.every(a=>a===1);
   ok(await court(null)==='glas','court: glass is the standard');
   const f0=await fl();ok(/0\.0\d/.test(f0),'court: the floor lets the light through '+f0);
   await p.evaluate(()=>{document.documentElement.dataset.contrast='high'});ok(await fl()==='rgb(27, 31, 36)','court: solid with high contrast');
-  ok(await court({v:1,board:{court:'wood'}})==='glas','court: wood from old settings (it was the standard) becomes glass');
-  ok(await court({v:1,board:{court:'kreide'}})==='kreide','court: another design from old settings stays');
-  ok(await court({v:1,board:{court:'wood',std:2}})==='wood','court: wood picked since then stays');
+  for(const c of ['wood','kreide'])ok(await court({v:1,board:{court:c,std:2}})==='glas','court: '+c+' from old settings becomes glass');
   ok(!errs.length,'court: no page errors '+errs.join(' | '));await ctx.close()}
  // less motion: the light jumps, nothing slides in
  const ctx=await br.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce'}),p=await ctx.newPage();await p.goto(URL+'#tafel');await p.waitForTimeout(400);

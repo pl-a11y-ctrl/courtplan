@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds from src/: index.html (one file, for Claude) and dist/ (the installable app: own fonts, no Claude parts).
-# Scripts: v1-v5 video area (v4 pipette, v5 court lines and scene analysis), a9 fixed actions, a8 court designs,
+# Scripts: v1-v5 video area (v4 pipette, v5 court lines and scene analysis), a9 fixed actions, a8 court colours,
 # m1 motion, a7 view settings (HUD), a6 boots the app and comes last. APP_MODE tells the program which of the two it is.
 cd "$(dirname "$0")" || exit 1
 JS="src/a1.js src/m1.js src/a2.js src/a9.js src/a3.js src/a4.js src/a5.js src/v1.js src/v2.js src/v3.js src/v4.js src/v5.js src/a8.js src/a7.js src/a6.js"

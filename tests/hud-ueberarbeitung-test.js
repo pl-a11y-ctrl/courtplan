@@ -186,7 +186,7 @@ async function panel(br){
  ok(f.open&&f.id==='hud-h'&&f.ol==='none','panel: opens with the heading focused, no ring '+JSON.stringify(f));
  const st=await p.evaluate(()=>{const m=document.querySelector('#hud-more'),q=s=>document.querySelector('#hud '+s);
   return {more:!!m,open:m&&m.open,sum:m&&m.querySelector('summary').textContent,
-   top:['[data-k=theme]','[data-k=accent]','[data-k=density]','[data-k=font]','[data-k="tools.pos"]','[data-k="side.pos"]','[data-preset=standard]'].map(s=>!!q(s)&&!(m&&m.contains(q(s)))),
+   top:['[data-k=theme]','#cd-ed','[data-k=density]','[data-k=font]','[data-k="tools.pos"]','[data-k="side.pos"]','[data-preset=standard]'].map(s=>!!q(s)&&!(m&&m.contains(q(s)))),
    inside:['[data-k=contrast]','[data-k="tools.size"]','#hl-tools','#hl-secs','[data-k="board.numbers"]','[data-k="steps.strip"]','[data-k="video.tl"]','[data-k=_focus]'].map(s=>!!(m&&q(s)&&m.contains(q(s))))}});
  ok(st.more&&!st.open,'panel: "Weitere Einstellungen" starts folded');
  ok(st.more&&st.sum.includes('Weitere Einstellungen'),'panel: folded part is called "Weitere Einstellungen"');
