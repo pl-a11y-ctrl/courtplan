@@ -71,10 +71,10 @@
 
 <section id="v-bibliothek" class="view">
  <div class="wrap">
-  <div class="lhead"><div><h1>Bibliothek</h1><p class="sub" id="lib-sub"></p></div><div class="row lact"><button class="btn" id="lib-imp" data-ic="upload">Importieren</button><button class="btn" id="lib-exp" data-ic="download">Exportieren</button><button class="btn pri" id="lib-new" data-ic="plus">Neu zeichnen</button></div></div>
+  <div class="lhead"><div><h1>Bibliothek</h1><p class="sub" id="lib-sub"></p></div><div class="row lact"><button class="btn" id="lib-imp" data-ic="upload">Importieren</button><button class="btn" id="lib-exp" data-ic="download">Exportieren</button><button class="btn" id="lib-vid" data-ic="film">Video hinzufügen</button><button class="btn pri" id="lib-new" data-ic="plus">Neu zeichnen</button></div></div>
   <div class="filters">
    <input type="search" id="lf-q" placeholder="Suchen: Titel, Beschreibung, Coaching-Punkte" aria-label="Bibliothek durchsuchen">
-   <div class="seg" id="lf-kind" role="group" aria-label="Typ"><button data-k="all" aria-pressed="true">Alle</button><button data-k="drill" aria-pressed="false">Übungen</button><button data-k="play" aria-pressed="false">Spielzüge</button><button data-k="action" aria-pressed="false">Actions</button></div>
+   <div class="seg" id="lf-kind" role="group" aria-label="Typ"><button data-k="all" aria-pressed="true">Alle</button><button data-k="drill" aria-pressed="false">Übungen</button><button data-k="play" aria-pressed="false">Spielzüge</button><button data-k="action" aria-pressed="false">Actions</button><button data-k="video" aria-pressed="false">Videos</button></div>
    <select id="lf-cat" aria-label="Kategorie"><option value="">Alle Kategorien</option></select>
    <select id="lf-level" aria-label="Altersstufe"><option value="">Alle Altersstufen</option></select>
    <label class="chk"><input type="checkbox" id="lf-mine"> Nur meine</label>
@@ -211,12 +211,12 @@
  <div class="mb ds">
   <section data-only="app"><h3>Deine Inhalte bleiben auf diesem Gerät</h3><p>Spielzüge, Übungen, Trainingspläne, Video-Zeichnungen und deine Ansicht liegen nur im Speicher dieses Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.</p></section>
   <section data-only="claude"><h3>Deine Einträge liegen in deinem Claude-Konto</h3><p>In dieser Version speichert Claude Spielzüge, Übungen, Trainingspläne und Video-Zeichnungen in deinem Claude-Konto, damit du sie auf deinen Geräten hast. Dafür gelten die Datenschutzhinweise von Anthropic. Die Schriften kommen von Google Fonts; Google sieht dabei deine IP-Adresse.</p></section>
-  <section><h3>Videos</h3><p>Videos öffnest du nur auf deinem Gerät, sie werden nie hochgeladen. Gespeichert werden nur deine Zeichnungen, die Szenen und die Feld-Erkennung.</p></section>
+  <section><h3>Videos</h3><p>Videos werden nie hochgeladen. Eine Videodatei, die du in die Bibliothek legst, speichert Courtplan nur auf diesem Gerät; zum Eintrag gehört außerdem ein kleines Vorschaubild. Beim Zeichnen auf ein Video werden nur die Zeichnungen, die Szenen und die Feld-Erkennung gespeichert, nicht das Video. Ein Link führt zu einer anderen Seite, zum Beispiel YouTube: Erst wenn du ihn öffnest, erfährt sie etwas von dir, und dort gelten ihre Regeln.</p></section>
   <section data-only="app"><h3>Beim Laden der App</h3><p>Die Programmdateien kommen von GitHub Pages. GitHub sieht dabei wie jeder Webserver deine IP-Adresse und deinen Browser, aber keine Inhalte aus Courtplan. Danach läuft die App auch ohne Internet. Sie lädt nichts von anderen Adressen und kann nichts an andere Adressen schicken.</p></section>
-  <section><h3>Export-Dateien</h3><p>Eine Export-Datei enthält alles außer den Videos, als lesbaren Text. Wer sie bekommt, kann alles darin lesen. Gib sie nur an Leute weiter, die es sehen sollen.</p></section>
+  <section><h3>Export-Dateien</h3><p>Eine Export-Datei enthält alles außer den Videodateien, als lesbaren Text, auch die Vorschaubilder der Videos. Wer sie bekommt, kann alles darin lesen. Gib sie nur an Leute weiter, die es sehen sollen.</p></section>
   <section data-only="app"><h3>Alles löschen</h3><p>Im Browser und bei der App auf dem Handy: in den Einstellungen die <span class="nw">Website-Daten</span> von <span class="nw">pl-a11y-ctrl.github.io</span> löschen. In der Mac-App: Courtplan beenden und den Ordner <span class="nw">~/Library/Application Support/Courtplan</span> in den Papierkorb legen. Exportiere vorher, was du behalten willst.</p></section>
   <section data-only="claude"><h3>Löschen</h3><p>Einträge löschst du in der Bibliothek oder im Trainingsplan; damit sind sie auch aus deinem Claude-Konto entfernt.</p></section>
-  <section><h3>Im Verein</h3><p>Trägst du Namen von Spieler:innen ein, gilt für den Verein die DSGVO. Nimm lieber Vornamen, Nummern oder Positionen und schreib keine Gesundheitsangaben in Notizen.</p></section>
+  <section><h3>Im Verein</h3><p>Trägst du Namen von Spieler:innen ein, gilt für den Verein die DSGVO. Nimm lieber Vornamen, Nummern oder Positionen und schreib keine Gesundheitsangaben in Notizen. Videos von Spieler:innen speicherst du nur mit ihrer Erlaubnis, bei Kindern mit der ihrer Eltern.</p></section>
  </div>
  <div class="mf"><span class="info">Stand: Dezember 2026</span><button class="btn" data-close-ds>Zurück</button></div>
 </dialog>
@@ -259,7 +259,7 @@
    <p class="lnext" id="l-next"></p>
    <div class="row"><button class="btn" id="l-prev">Zurück</button><button class="btn pri" id="l-toggle">Start</button><button class="btn" id="l-skip">Weiter</button></div>
   </div>
-  <div class="ldiag" id="l-diag"><div class="lsv"><svg id="l-svg" class="dg"></svg></div><div class="ldctl" id="l-dctl" role="group" aria-label="Übung Stück für Stück ansehen">
+  <div class="ldiag" id="l-diag"><div class="lsv"><svg id="l-svg" class="dg"></svg></div><div class="lsv vst" id="l-vid" hidden></div><div class="ldctl" id="l-dctl" role="group" aria-label="Übung Stück für Stück ansehen">
     <button class="btn icon" id="l-dprev" data-ic="prev" title="Vorherige Aktion" aria-label="Vorherige Aktion"></button>
     <p role="status"><b id="l-dn"></b><span id="l-dwhat"></span></p>
     <button class="btn icon" id="l-dnext" data-ic="next" title="Nächste Aktion" aria-label="Nächste Aktion"></button>
