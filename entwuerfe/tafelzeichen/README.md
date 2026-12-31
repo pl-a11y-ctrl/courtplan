@@ -1,8 +1,8 @@
 # Entwürfe: Zeichen der Taktiktafel
 
-Sechs Vorschläge: A Lichtkante, B Milchglas, C Draufsicht, D Lichtspur, E Magnettafel, F Ziffern pur. Nicht Teil der App, `build.sh` benutzt sie nicht.
+Neun Vorschläge: A Lichtkante, B Milchglas, C Draufsicht, D Lichtspur, E Magnettafel, F Ziffern pur; nah am heutigen Stand: G Feinschliff, H Plastisch, I Kräftig. Nicht Teil der App, `build.sh` benutzt sie nicht.
 
-Zum Ausprobieren in einer Kopie: `common.js` und danach eine der Dateien `A.js` bis `F.js` an `src/a1.js` anhängen, die passende
+Zum Ausprobieren in einer Kopie: `common.js` und danach eine der Dateien `A.js` bis `I.js` an `src/a1.js` anhängen, die passende
 `.css` ans Ende des Stylesheets in `src/head.html`. Die Verläufe `sv-gw` (Schein von unten), `sv-bl` (Licht auf dem Ball)
 `sv-sh` (Schatten) und `sv-bv` (Kante der Magnete) gehören als `radialGradient` neben `gl-t3` in `src/body.html`. `scene.js` ist die Beispielszene.
 
