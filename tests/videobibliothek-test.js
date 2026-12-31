@@ -40,9 +40,26 @@ const errText=p=>p.$eval('#vf-err',e=>e.textContent);
   await p.click('#vf-save');ok(/Titel/.test(await errText(p)),name+': a title is needed');
   await p.mouse.click(3,3);ok(await p.isVisible('#vf-title'),name+': a tap beside the form does not throw it away');
   await p.fill('#vf-title','Einbeiniger Stopp');await p.selectOption('#vf-cat','Beinarbeit');await p.fill('#vf-points','Knie beugen\nBlick hoch');await p.click('#vf-save');await p.waitForTimeout(600);
-  let L=await items(p);ok(L.length===1&&L[0].kind==='video'&&L[0].cat==='Beinarbeit'&&L[0].points.length===2&&/^data:image\/jpeg/.test(L[0].thumb),name+': saved with its picture');
+  let L=await items(p);ok(L.length===1&&L[0].kind==='video'&&L[0].cat==='Beinarbeit'&&L[0].points.length===2&&L[0].thumb==='',name+': saved, without a picture of its own');
   ok(await files(p)===1,name+': the file lies in its own database');
-  ok(await card('Einbeiniger Stopp').locator('img').count()===1,name+': the card shows the picture');
+  const art=l=>l.evaluate(e=>{const s=e.querySelector('.vthm .vca'),r=s&&s.getBoundingClientRect(),q=e.querySelector('.vthm').getBoundingClientRect();return !!s&&!e.querySelector('.vthm img:not(.vca)')&&Math.abs(r.width-q.width)<1&&Math.abs(r.height-q.height)<1&&s.src});
+  const beinarbeit=await art(card('Einbeiniger Stopp'));ok(beinarbeit,name+': the card shows the picture of the category, filling the box');
+  // every category that can be chosen has a picture of its own; the form shows it and follows the category
+  await card('Einbeiniger Stopp').click();await p.click('#m-edit');await plays(p,'#vf-prev video');
+  const pics=await p.evaluate(()=>[...document.querySelectorAll('#vf-cat option')].map(o=>{const c=document.querySelector('#vf-cat');c.value=o.value;c.dispatchEvent(new Event('change',{bubbles:true}));return document.querySelector('#vf-pic .vca').src})),shown=await p.evaluate(l=>Promise.all(l.map(s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth===480&&i.naturalHeight===360);i.onerror=()=>r(false);i.src=s}))),pics);
+  ok(pics.length===17&&new Set(pics).size===17&&shown.every(Boolean),name+': a different picture for each of the '+pics.length+' categories');
+  await p.selectOption('#vf-cat','Beinarbeit');ok(/Beinarbeit/.test(await p.textContent('#vf-pict'))&&!await p.isVisible('#vf-auto'),name+': the form says where the picture comes from');
+  // a picture of its own: from a file, back to the category, then from the video
+  await p.setInputFiles('#vf-img',file('x.png',Buffer.from('nope'),'image/png'));await p.waitForTimeout(200);ok(/Bild lässt sich nicht/.test(await errText(p))&&await p.locator('#vf-pic .vca').count()===1,name+': a broken picture is refused');
+  const png=Buffer.from(await p.evaluate(()=>{const c=document.createElement('canvas');c.width=900;c.height=300;const g=c.getContext('2d');g.fillStyle='#c00';g.fillRect(0,0,900,300);return c.toDataURL('image/png').split(',')[1]}),'base64');
+  await p.setInputFiles('#vf-img',file('eigenes.png',png,'image/png'));await p.waitForSelector('#vf-pic img:not(.vca)');await p.click('#vf-save');await p.waitForTimeout(500);
+  L=await items(p);ok(/^data:image\/jpeg/.test(L[0].thumb)&&L[0].vid.pic==='img'&&await card('Einbeiniger Stopp').locator('.vthm img:not(.vca)').count()===1,name+': a chosen picture is kept and shown');
+  await card('Einbeiniger Stopp').click();await p.click('#m-edit');await plays(p,'#vf-prev video');await p.waitForSelector('#vt-a');await p.waitForTimeout(300);
+  await p.click('[data-st="a+"]');await p.click('#vf-save');await p.waitForTimeout(500);ok((await items(p))[0].thumb===L[0].thumb,name+': cutting leaves a chosen picture alone');
+  await card('Einbeiniger Stopp').click();await p.click('#m-edit');await plays(p,'#vf-prev video');await p.waitForSelector('#vt-a');await p.waitForTimeout(300);await p.click('#vt-reset');
+  await p.click('#vf-auto');await p.click('#vf-save');await p.waitForTimeout(500);L=await items(p);ok(L[0].thumb===''&&!L[0].vid.pic&&await art(card('Einbeiniger Stopp'))===beinarbeit,name+': back to the picture of the category');
+  await card('Einbeiniger Stopp').click();await p.click('#m-edit');await plays(p,'#vf-prev video');await p.waitForTimeout(300);await p.click('#vf-shot');await p.waitForSelector('#vf-pic img:not(.vca)');await p.click('#vf-save');await p.waitForTimeout(500);
+  L=await items(p);ok(/^data:image\/jpeg/.test(L[0].thumb)&&!L[0].vid.pic&&await card('Einbeiniger Stopp').locator('.vthm img:not(.vca)').count()===1,name+': a picture from the video is kept and shown');
   // after a reload
   await p.reload();await p.waitForTimeout(600);await card('Einbeiniger Stopp').click();ok(await plays(p,'#m-vid video'),name+': plays after a reload');
   await p.click('[data-rate="0.25"]');ok(await p.$eval('#m-vid video',v=>v.playbackRate)===.25,name+': slow motion');
@@ -80,7 +97,8 @@ const errText=p=>p.$eval('#vf-err',e=>e.textContent);
   await p.waitForFunction(()=>!(history.state&&history.state.cpLayer));await p.waitForTimeout(300);await go('bibliothek');await p.click('#lib-vid');await p.click('[data-src=link]');await p.fill('#vf-title','Wurf von YouTube');
   await p.fill('#vf-url','javascript:alert(1)');await p.click('#vf-save');ok(/Adresse/.test(await errText(p)),name+': only web addresses');
   await p.fill('#vf-url','Schau mal: https://www.youtube.com/watch?v=abc');await p.click('#vf-save');await p.waitForTimeout(400);
-  await card('Wurf von YouTube').click();const a=await p.$eval('#m-vid a',e=>[e.href,e.target,e.rel].join(' '));
+  ok(await art(card('Wurf von YouTube'))&&await card('Wurf von YouTube').locator('.vthm>b').textContent()==='YouTube',name+': a link shows the picture of its category and where it leads');
+  await card('Wurf von YouTube').click();ok(await p.locator('#m-vid .vpic .vca').count()===1,name+': and when it is open');const a=await p.$eval('#m-vid a',e=>[e.href,e.target,e.rel].join(' '));
   ok(a==='https://www.youtube.com/watch?v=abc _blank noopener noreferrer',name+': the link opens at its own site');
   // change: another file takes the place of the link, and of the old file
   await p.click('#m-edit');ok(await p.inputValue('#vf-url')==='https://www.youtube.com/watch?v=abc',name+': changing starts from what is there');
@@ -116,6 +134,7 @@ const errText=p=>p.$eval('#vf-err',e=>e.textContent);
   ok(await plays(p,'#vf-prev video'),'a dropped video opens the form');await p.fill('#vf-title','X');await p.click('#vf-save');await p.waitForTimeout(400);ok(/Link/.test(await errText(p)),'no storage for files: says so, and offers a link');await ctx.close()}
  {const ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto(srv.url+'index.html#bibliothek');await p.waitForTimeout(4000);
   await p.click('#lib-vid');await p.setInputFiles('#vf-in',file('a.webm',A));await plays(p,'#vf-prev video');await p.fill('#vf-title','In Claude');await p.click('#vf-save');await p.waitForTimeout(500);
+  await p.locator('#lib-grid .card',{hasText:'In Claude'}).click();await p.keyboard.press('Escape');await p.waitForTimeout(300);ok(await p.locator('#lib-grid .card',{hasText:'In Claude'}).locator('.vca').evaluate(i=>i.src.startsWith('data:image/webp')&&i.naturalWidth===480),'claude: the picture of the category is inside the file');
   await p.locator('#lib-grid .card',{hasText:'In Claude'}).click();ok(await plays(p,'#m-vid video')&&!errs.length,'claude: a video is saved and plays '+errs.join(' | '));await ctx.close()}
  await br.close();srv.close();console.log(fails?`${fails} FAILED`:'ALL VIDEO LIBRARY CHECKS PASSED');process.exit(fails?1:0);
 })();

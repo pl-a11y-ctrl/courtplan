@@ -5,7 +5,8 @@ const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist');
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const scripts=h=>(h.match(/<script>([\s\S]*?)<\/script>/g)||[]).join('\n');
 // files the app may carry; nothing else belongs in dist/
-const ALLOWED=/^(index\.html|manifest\.webmanifest|sw\.js|favicon\.(png|ico|svg)|icons\/[\w.-]+\.png|fonts\/[\w.-]+\.(woff2|css|txt))$/;
+const ALLOWED=/^(index\.html|manifest\.webmanifest|sw\.js|favicon\.(png|ico|svg)|icons\/[\w.-]+\.png|fonts\/[\w.-]+\.(woff2|css|txt)|drills\/[\w.-]+\.webp)$/;
+const PICS=/const DRILLPIC=\{.*\};\n/;
 const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name),b+e.name+'/'):[b+e.name]);
 
 (async()=>{
@@ -19,7 +20,8 @@ const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirec
  ok(c.includes('fonts.googleapis'),'claude: fonts as before');
  ok(!/<claude-/.test(a),'app: no Claude parts in the page');
  ok(/<claude-people>/.test(c),'claude: Claude parts as before');
- ok(scripts(a).replace("APP_MODE='app'","")===scripts(c).replace("APP_MODE='claude'",""),'same program in both outputs, only APP_MODE differs');
+ ok(scripts(a).replace("APP_MODE='app'","")===scripts(c).replace("APP_MODE='claude'","").replace(PICS,''),'same program in both outputs, only APP_MODE and the pictures inside the Claude file differ');
+ const inside=[...(PICS.exec(c)||[''])[0].matchAll(/"([\w-]+)":"data/g)].map(m=>m[1]+'.webp').sort().join();ok(inside&&inside===fs.readdirSync(path.join(DIST,'drills')).sort().join(),'the pictures of the categories: files in the app, inside the Claude file');
  const files=walk(DIST),bad=files.filter(f=>!ALLOWED.test(f));
  ok(!bad.length,'dist/ holds only app files '+bad.join(','));
  for(const f of ['fonts/fonts.css','fonts/OFL.txt'])ok(files.includes(f),'dist/'+f);

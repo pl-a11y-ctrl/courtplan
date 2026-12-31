@@ -1,5 +1,6 @@
 // ---------- video library: entries of the kind „video“ in the library, for what cannot be drawn on the board.
-// An entry holds the details, a small picture and vid = {src:'file',file,name,size,dur} or {src:'link',url}.
+// An entry holds the details and vid = {src:'file',file,name,size,dur} or {src:'link',url}; thumb is a picture of its own,
+// taken from the video or chosen (then vid.pic is 'img'). Without one it shows the picture of its category (src/l2.js).
 // A cut never touches the file: from and to (seconds) are the part that plays, crop {x,y,w,h} (0 to 1) the part of the picture.
 // The file itself stays in a database of its own on this device: never uploaded, never in an export.
 const isVid=it=>!!it&&it.kind==='video';
@@ -35,8 +36,9 @@ function vHost(url){let h='';try{h=new URL(url).hostname.replace(/^www\./,'')}ca
 const vThumbOk=s=>typeof s==='string'&&s.length<150000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s)?s:'';
 // the checks of an import: null = broken
 function ioVid(o){const v=o.vid;if(!ioObj(v))return null;
- if(v.src==='link'){const url=vLink(v.url);return url?{src:'link',url}:null}
- return v.src==='file'&&ioId(v.file)?{src:'file',file:v.file,name:ioStr(v.name,300),size:Math.max(0,ioNum(v.size,0)),dur:Math.max(0,ioNum(v.dur,0)),...vCut(v)}:null}
+ if(v.src==='link'){const url=vLink(v.url);return url?{src:'link',url,...vPic(v)}:null}
+ return v.src==='file'&&ioId(v.file)?{src:'file',file:v.file,name:ioStr(v.name,300),size:Math.max(0,ioNum(v.size,0)),dur:Math.max(0,ioNum(v.dur,0)),...vPic(v),...vCut(v)}:null}
+const vPic=v=>v.pic==='img'?{pic:'img'}:{};
 
 // a cut as it may be used: only what makes sense, nothing when the whole video is meant
 function vCut(v){
@@ -51,9 +53,11 @@ function vSpan(v,len){len=len||v.dur||0;const f=v.from&&(!len||v.from<len-.1)?v.
 const vLen=v=>{const [f,t]=vSpan(v);return Math.max(0,t-f)};
 const vTime=s=>{const n=Math.round(s*10);return Math.floor(n/600)+':'+pad(Math.floor(n/10)%60)+','+n%10};
 
+// the picture of a video: its own, or the one of its category
+const vPicHTML=(thumb,cat)=>thumb?`<img src="${esc(thumb)}" alt="" decoding="async">`:vCatArt(cat);
 // the small picture of any entry: the diagram, or the video's picture
 const thumbHTML=it=>{if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{};
- return `<span class="vthm">${it.thumb?`<img src="${esc(it.thumb)}" alt="" decoding="async">`:`<span class="vthp">${ic('film',28)}<small>${esc(v.src==='link'?vHost(v.url):'Video')}</small></span>`}<i>${ic('play',18)}</i>${vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:''}</span>`};
+ return `<span class="vthm">${vPicHTML(it.thumb,it.cat)}<i>${ic('play',18)}</i>${v.src==='link'?`<b>${esc(vHost(v.url))}</b>`:vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:''}</span>`};
 
 // plays one part of a video: from the start again, or a stop at the end. The clock of the browser is too coarse for
 // short parts, so it looks at every frame. o: {span:()=>[from,to], loop, tick}
@@ -76,7 +80,7 @@ const vpBtn=(b,on)=>{const k=on?'pause':'play';if(b.dataset.on!==k){b.dataset.on
 function vpOff(host){const v=host&&$('video',host);if(v){v.pause();if(v._u)URL.revokeObjectURL(v._u);v._u='';v.removeAttribute('src');v.load()}}
 async function vpOn(host,it,muted){
  vpOff(host);const v=it.vid||{};
- if(v.src==='link'){host.innerHTML=`<div class="vmsg">${it.thumb?'':ic('film',34)}<p>Dieses Video liegt bei ${esc(vHost(v.url))} und braucht Internet.</p><a class="btn pri" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${ic('play')}Video öffnen</a></div>`;return false}
+ if(v.src==='link'){host.innerHTML=`<div class="vmsg"><span class="vpic">${vPicHTML(it.thumb,it.cat)}</span><p>Dieses Video liegt bei ${esc(vHost(v.url))} und braucht Internet.</p><a class="btn pri" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${ic('play')}Video öffnen</a></div>`;return false}
  host.innerHTML=`<div class="vpl"><div class="vbox"><video playsinline preload="metadata" aria-label="${esc(it.title||'Video')}"></video>${it.thumb?`<img src="${esc(it.thumb)}" alt="">`:''}</div>
   <div class="vpc"><button class="btn icon ghost" data-vp="play"></button><input type="range" min="0" max="1" step="any" value="0" aria-label="Stelle im Video"><span></span><button class="btn icon ghost" data-vp="mute"></button><button class="btn icon ghost" data-vp="full" aria-label="Vollbild">${ic('focus')}</button></div></div>`;
  const el=$('video',host),b=await vdb.get(v.file);if(!el.isConnected)return false;
@@ -136,7 +140,7 @@ let VF=null;
 function openVForm(it,file){
  stopM();vpOff(dlg);
  const v=it&&it.vid||{},m=it||{title:'',cat:VCATS[0],level:'U10',players:'',minutes:10,desc:'',points:[]};
- const F=VF={it,src:v.src||'file',file:null,thumb:it&&it.thumb||'',dur:v.dur||0,cut:vCut(v),shot:null,ok:false,busy:false,dirty:false};
+ const F=VF={it,src:v.src||'file',file:null,thumb:it&&it.thumb||'',pic:it&&it.thumb&&v.pic||'',dur:v.dur||0,cut:vCut(v),shot:null,ok:false,busy:false,dirty:false};
  dlg.setAttribute('aria-label',it?'Video bearbeiten':'Video hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><h2>${it?'Video bearbeiten':'Video hinzufügen'}</h2><p class="info">Für alles, was sich nicht zeichnen lässt: Wurftechnik, Beinarbeit, Ballhandling …</p></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div>
  <div class="mb"><div class="mg vf"><div class="sv">
@@ -152,37 +156,45 @@ function openVForm(it,file){
    <label>Ab<select id="vf-level">${LEVELS.map(c=>`<option${c===m.level?' selected':''}>${c}</option>`).join('')}</select></label>
    <label>Spieler:innen<input id="vf-players" autocomplete="off" maxlength="40" value="${esc(m.players)}"></label>
    <label>Minuten<input id="vf-min" type="number" min="1" max="120" inputmode="numeric" value="${num(m.minutes,10)}"></label></div>
+  <div class="vfp"><span class="vpic" id="vf-pic"></span><div><b>Vorschaubild</b><p class="info" id="vf-pict" aria-live="polite"></p><div class="row"><label class="btn vpick">${ic('image')}Eigenes Bild<input type="file" id="vf-img" class="sr" accept="image/*"></label><button class="btn ghost" id="vf-auto">${ic('reset')}Bild der Kategorie</button></div></div></div>
   <label>Beschreibung<textarea id="vf-desc" rows="3">${esc(m.desc)}</textarea></label>
   <label>Coaching-Punkte <small>eine Zeile pro Punkt</small><textarea id="vf-points" rows="3">${esc(ptsArr(m.points).join('\n'))}</textarea></label>
  </div></div></div>
  <div class="mf"><p class="ioerr" id="vf-err" role="alert"></p><div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="vf-save">${it?'Änderungen speichern':'Video speichern'}</button></div></div>`;
  const prev=$('#vf-prev'),err=t=>{$('#vf-err').textContent=t||''};
  const show=()=>{$$('[data-src]',dlg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===F.src));$('#vf-file').hidden=F.src!=='file';$('#vf-link').hidden=F.src!=='link';$('#vf-pick').textContent=F.ok?'Anderes Video wählen':'Video wählen oder aufnehmen'};
+ const pic=()=>{const c=$('#vf-cat').value;$('#vf-pic').innerHTML=vPicHTML(F.thumb,c);$('#vf-auto').hidden=!F.thumb;$('#vf-pict').textContent=F.thumb?'Eigenes Bild':`Automatisch, passend zu „${c}“`};
  const none=()=>{vpOff(prev);prev.innerHTML=`<div class="vmsg">${ic('film',34)}<p>Noch kein Video gewählt</p></div>`;$('#vf-shot').hidden=$('#vf-trim').hidden=true;F.ok=false;show()};
- // plays the file to see whether this browser can show it, and takes a picture near the start
- const load=(b,fresh)=>{
+ // plays the file to see whether this browser can show it
+ const load=b=>{
   vpOff(prev);prev.innerHTML='<div class="vpl"><div class="vbox"><video playsinline muted preload="auto" aria-label="Vorschau"></video></div></div>';const el=$('video',prev);el.muted=true;
   const bad=()=>{if(!el.isConnected||!el._u)return;F.file=null;none();err('Dieser Browser kann das Video nicht abspielen. Speichere es als MP4 und wähle es noch einmal.')};
   el.onerror=bad;
-  el.onloadeddata=()=>{if(!el.videoWidth){bad();return}el.onloadeddata=null;F.ok=true;F.dur=Number.isFinite(el.duration)?el.duration:0;$('#vf-shot').hidden=false;show();vTrim(F,el,$('#vf-trim'));
-   if(fresh||!F.thumb){el.onseeked=()=>{el.onseeked=null;F.thumb=vShot(el,F.cut.crop)};const [f,t]=vSpan(F.cut,F.dur);el.currentTime=f+Math.min(1,(t-f)*.2||0)}else el.currentTime=vSpan(F.cut,F.dur)[0]};
+  el.onloadeddata=()=>{if(!el.videoWidth){bad();return}el.onloadeddata=null;F.ok=true;F.dur=Number.isFinite(el.duration)?el.duration:0;$('#vf-shot').hidden=false;show();vTrim(F,el,$('#vf-trim'));el.currentTime=vSpan(F.cut,F.dur)[0]};
   el._u=URL.createObjectURL(b);el.src=el._u;el.load()};
- const take=f=>{if(F.busy)return;err('');if(!isVideoFile(f)){err('Das ist keine Videodatei.');return}F.src='file';F.file=f;F.dirty=true;F.thumb='';F.cut={};F.shot=null;F.ok=false;show();load(f,true)};
- none();
- if(v.src==='file')vdb.get(v.file).then(b=>{if(VF===F&&!F.file&&b&&prev.isConnected)load(b,false)});
+ const take=f=>{if(F.busy)return;err('');if(!isVideoFile(f)){err('Das ist keine Videodatei.');return}F.src='file';F.file=f;F.dirty=true;if(F.pic!=='img')F.thumb='';F.cut={};F.shot=null;F.ok=false;show();pic();load(f)};
+ none();pic();
+ if(v.src==='file')vdb.get(v.file).then(b=>{if(VF===F&&!F.file&&b&&prev.isConnected)load(b)});
  if(file)take(file);
  $('#vf-in').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)take(f)});
+ $('#vf-cat').addEventListener('change',pic);
+ $('#vf-img').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=await vImg(f);if(VF!==F)return;if(!t){err('Dieses Bild lässt sich nicht öffnen. Nimm ein JPG oder PNG.');return}F.thumb=t;F.pic='img';F.shot=null;F.dirty=true;err('');pic()});
  dlg.oninput=()=>{F.dirty=true;err('')};
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b||F.busy)return;
   if(b.hasAttribute('data-close'))dlg.close();
   else if(b.dataset.src){F.src=b.dataset.src;const el=$('video',prev);if(el)el.pause();err('');show()}
-  else if(b.id==='vf-shot'){const el=$('video',prev);if(el){el.pause();F.shot=el.currentTime;F.thumb=vShot(el,F.cut.crop)||F.thumb;F.dirty=true;toast('Vorschaubild übernommen')}}
+  else if(b.id==='vf-shot'){const el=$('video',prev);if(el){el.pause();const t=vShot(el,F.cut.crop);if(!t){err('Aus diesem Video lässt sich kein Bild übernehmen.');return}F.shot=el.currentTime;F.thumb=t;F.pic='';F.dirty=true;pic();toast('Vorschaubild übernommen')}}
+  else if(b.id==='vf-auto'){F.thumb=F.pic='';F.shot=null;F.dirty=true;pic();$('#vf-img').focus()}
   else if(b.id==='vf-save')vfSave(F,err)};
  showDlg();if(!file)$(it?'#vf-title':'[data-src=file]',dlg).focus();
 }
-function vShot(el,r){r=r||{x:0,y:0,w:1,h:1};try{const w=el.videoWidth*r.w,h=el.videoHeight*r.h,k=Math.min(1,480/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(el,el.videoWidth*r.x,el.videoHeight*r.y,w,h,0,0,c.width,c.height);return vThumbOk(c.toDataURL('image/jpeg',.72))}catch(e){return ''}}
-// a changed cut takes a new small picture: at the moment picked by hand, else at the start of the part
-function vReshoot(F){const el=$('#vf-prev video');if(!el||F.src!=='file'||!F.ok||!F.recut)return Promise.resolve();
+// a small JPEG of a video's picture or of a part of it
+function vShot(el,r){r=r||{x:0,y:0,w:1,h:1};return vJpg(el,el.videoWidth,el.videoHeight,r)}
+// a chosen picture, made small; '' when it is none
+async function vImg(f){try{const b=await createImageBitmap(f),t=vJpg(b,b.width,b.height,{x:0,y:0,w:1,h:1});b.close();return t}catch(e){return ''}}
+function vJpg(src,W,H,r){try{const w=W*r.w,h=H*r.h,k=Math.min(1,480/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(src,W*r.x,H*r.y,w,h,0,0,c.width,c.height);return vThumbOk(c.toDataURL('image/jpeg',.72))}catch(e){return ''}}
+// a changed cut takes a picture that came from the video again: at the moment picked by hand, else at the start of the part
+function vReshoot(F){const el=$('#vf-prev video');if(!el||F.src!=='file'||!F.ok||!F.recut||!F.thumb||F.pic==='img')return Promise.resolve();
  const [f,t]=vSpan(F.cut,F.dur),at=F.shot!=null&&F.shot>=f&&F.shot<=t?F.shot:f+Math.min(1,(t-f)*.2);el.pause();
  return new Promise(res=>{const done=()=>{clearTimeout(tm);F.thumb=vShot(el,F.cut.crop)||F.thumb;res()},tm=setTimeout(done,2000);
   if(Math.abs(el.currentTime-at)<.01&&!el.seeking)done();else{el.addEventListener('seeked',done,{once:true});el.currentTime=at}})}
@@ -236,14 +248,15 @@ async function vfSave(F,err){
  if(F.src==='file'&&!F.file&&old.src!=='file'){stop('Bitte zuerst ein Video wählen.','#vf-in');return}
  if(!val('title')){stop('Bitte einen Titel eingeben.','#vf-title');return}
  await vReshoot(F);if(VF!==F)return;
- const n={id:it?it.id:uid(),kind:'video',title:val('title'),cat:val('cat'),level:val('level'),players:val('players'),minutes:Math.max(1,num(val('min'),10)),desc:$('#vf-desc').value,points:ptsArr($('#vf-points').value),thumb:F.src==='file'?F.thumb:'',updated:Date.now()};
+ const n={id:it?it.id:uid(),kind:'video',title:val('title'),cat:val('cat'),level:val('level'),players:val('players'),minutes:Math.max(1,num(val('min'),10)),desc:$('#vf-desc').value,points:ptsArr($('#vf-points').value),thumb:F.thumb,updated:Date.now()};
  if(F.src==='link')n.vid={src:'link',url};
- else if(!F.file){const {from,to,crop,...o}=old;n.vid={...o,dur:F.dur||old.dur||0,...F.cut}}
+ else if(!F.file){const {from,to,crop,pic,...o}=old;n.vid={...o,dur:F.dur||old.dur||0,...F.cut}}
  else{const b=$('#vf-save'),t=b.textContent,id=vfKey();F.busy=true;b.disabled=true;b.textContent='Speichert …';
   const bad=await vfStore(id,F.file);F.busy=false;if(b.isConnected){b.disabled=false;b.textContent=t}
   if(VF!==F||!dlg.open){if(!bad)vdb.del(id);return}
   if(bad){err(bad);return}
   n.vid={src:'file',file:id,name:F.file.name||'Video',size:F.file.size,dur:F.dur,...F.cut}}
+ if(F.pic==='img')n.vid.pic='img';
  if(JSON.stringify(n).length>240000){err('Beschreibung und Coaching-Punkte sind zu lang.');return}
  put('items',n);if(old.file&&!vfUsed(old.file))vdb.del(old.file);
  F.dirty=false;dlg.close();

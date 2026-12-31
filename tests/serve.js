@@ -7,7 +7,7 @@
 // (tests/app-pwa-test.js, tests/csp-test.js) with their own servers.
 const http=require('http'),fs=require('fs'),path=require('path');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.webmanifest':'application/manifest+json',
- '.png':'image/png','.css':'text/css','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
+ '.png':'image/png','.webp':'image/webp','.css':'text/css','.woff2':'font/woff2','.txt':'text/plain; charset=utf-8'};
 module.exports=(dir=path.join(__dirname,'..'))=>new Promise((res,rej)=>{
  const root=path.resolve(dir);
  const s=http.createServer((q,r)=>{
