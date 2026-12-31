@@ -251,7 +251,7 @@ function vFrames(){
  $('#vlanes').innerHTML=B.frames.length?B.frames.map((f,i)=>{const x=f.t0/d*100,w=Math.max(.5,(f.t1-f.t0)/d*100),n=f.lines.length+f.tokens.length;
   const st=vSceneStat(f),stn={ok:'Feld sicher',der:'Feld hergeleitet',uns:'Feld unsicher',no:'Feld fehlt'}[st.s];
   return `<button class="vclip" role="listitem" data-si="${i}" aria-current="${i===B.cur}" style="left:${x}%;width:${w}%;top:${lane[i]*HUDV.lane}px" title="${esc(stn+': '+st.t)}" aria-label="Szene ${i+1}: ${fmtT(f.t0)} bis ${fmtT(f.t1)}${f.freeze>0?`, Standbild ${f.freeze} s`:''}, ${n} Zeichnungen, ${esc(stn+': '+st.t)}"><span class="vst s-${st.s}" aria-hidden="true"></span><span class="vch l" data-e="l"></span><span class="vcn">${i+1} · ${fmtT(f.t0)}</span>${f.freeze>0?`<span class="vfz">${f.freeze} s</span>`:''}<span class="vch r" data-e="r"></span></button>`}).join('')
-  :'<p class="info" style="margin:0;padding:12px 4px;color:var(--mute)">Noch keine Szene: Pause machen und einfach ins Video zeichnen.</p>';
+  :'<p class="info" style="margin:0;padding:var(--s13) var(--s5);color:var(--mute)">Noch keine Szene: Pause machen und einfach ins Video zeichnen.</p>';
  vTimesBar();vGaps();vHead();vZoomBtns();vFieldAuto();
 }
 // under the scenes: one bar per arrow of the selected scene, from where it starts to where it is drawn in full.
