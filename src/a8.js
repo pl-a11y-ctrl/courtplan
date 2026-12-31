@@ -75,7 +75,7 @@ function cdTile(d){
   +`<g class="ln" style="color:var(--ln)"><path d="M114 56Q97 67 85 51" stroke-width="1.7"/><path class="ah" d="M0 0L-5.6-2.8L-5.6 2.8Z" transform="translate(85 51) rotate(-127)"/></g>`
   +`<g class="tk o" transform="translate(114 56)"><circle r="7" class="bd"/><text y="2.7" font-size="7.8">1</text></g><g transform="translate(60 36) scale(1.63)">${tokenMarkup({id:'cd',t:'d',n:'X1',x:0,y:0},false,defRot('half',[60,36])).replace(/ data-tk="[^"]*"/,'')}</g></svg>`;
 }
-const cdTileHtml=d=>`<label title="${esc(d.name+(d.info?' – '+d.info:''))}" data-cdt="${d.id}"><input type="radio" name="h-court" value="${d.id}"${d.id===HUD.board.court?' checked':''}>${cdTile(d)}<span>${esc(d.name)}</span></label>`;
+const cdTileHtml=d=>`<label title="${esc(d.name+(d.info?': '+d.info:''))}" data-cdt="${d.id}"><input type="radio" name="h-court" value="${d.id}"${d.id===HUD.board.court?' checked':''}>${cdTile(d)}<span>${esc(d.name)}</span></label>`;
 const cdTiles=()=>cdAll().map(cdTileHtml).join('');
 const cdNum=n=>n.toFixed(1).replace('.',',');
 function cdWarn(d){
@@ -120,7 +120,7 @@ function cdPick(id){
 function cdInput(t,commit){
  const k=t.dataset.cd;let d=cdCur(),made=false;
  if(!d.own){
-  if(HUD.board.mine.length>=CD_MAX){toast(`Höchstens ${CD_MAX} eigene Designs – lösche eines, um ein neues anzulegen`);cdEditorAgain();return}
+  if(HUD.board.mine.length>=CD_MAX){toast(`Höchstens ${CD_MAX} eigene Designs. Lösche eines, um ein neues anzulegen`);cdEditorAgain();return}
   d={...cdCopy(d),own:true};made=true;
  }
  const m=HUD.board.mine.find(x=>x.id===d.id);
@@ -133,7 +133,7 @@ function cdInput(t,commit){
 }
 let cdMade=false;
 function cdCopyNow(){
- if(HUD.board.mine.length>=CD_MAX){toast(`Höchstens ${CD_MAX} eigene Designs – lösche eines, um ein neues anzulegen`);return}
+ if(HUD.board.mine.length>=CD_MAX){toast(`Höchstens ${CD_MAX} eigene Designs. Lösche eines, um ein neues anzulegen`);return}
  const m=cdCopy(cdCur());cdEdOpen=true;cdApply();hudSave();hudPanel();const n=$('#cd-edb [data-cd="name"]');if(n){n.focus();n.select()}hudSay(`${m.name} angelegt`);
 }
 function cdDel(){

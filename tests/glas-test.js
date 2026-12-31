@@ -14,9 +14,10 @@ const solid=s=>!s.ribbon&&s.panes.every(a=>a===1);
   const a=await state(p);
   ok(a.ribbon&&a.panes.every(x=>x<1),scheme+': the panes let the light through '+a.panes.map(x=>x.toFixed(2)));
   ok(a.touch==='none'&&a.wide<=0,scheme+': the ribbon takes no touch and widens nothing');
-  const arc=s=>p.evaluate(s=>getComputedStyle(document.querySelector(s)).backgroundImage,s);
+  // the switches carry the arc on a marking under the label, which slides (m1.js)
+  const arc=s=>p.evaluate(s=>{const e=document.querySelector(s);return getComputedStyle(e).backgroundImage+getComputedStyle(e,'::before').backgroundImage},s);
   for(const s of ['.nav a[aria-current=page]','.tools button[aria-pressed=true]','.seg button[aria-pressed=true]','#f-play'])ok(/radial/.test(await arc(s)),scheme+': stands on the arc of light: '+s);
-  ok(await arc('.nav a[aria-current=false]')==='none',scheme+': what is not active has no arc');
+  ok(!/gradient/.test(await arc('.nav a[aria-current=false]')+await arc('.seg button[aria-pressed=false]')),scheme+': what is not active has no arc');
   await p.evaluate(()=>{location.hash='training'});await p.waitForTimeout(1500);
   const b=await state(p);ok(b.pos!==a.pos,scheme+': the light moves on with the area');
   await p.evaluate(()=>{location.hash='tafel'});await p.waitForTimeout(400);

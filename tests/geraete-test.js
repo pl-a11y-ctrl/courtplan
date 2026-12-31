@@ -98,11 +98,13 @@ async function job(br,d,q,preset,video){
  await p.goto(URL+'#tafel');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);await setIns();
  if(preset==='Spielfeldrand'){await p.click('#hud-open');await p.waitForTimeout(250);await p.click('#hud .hpre label:has([data-preset=rand])');await p.waitForTimeout(250);await p.click('#hud-open').catch(()=>p.keyboard.press('Escape'));await p.waitForTimeout(250)}
  const tap=async s=>{const l=p.locator(s).first();if(!await l.count()||!await l.isVisible())return false;if(d.touch)await l.tap();else await l.click();await p.waitForTimeout(250);return true};
+ // windows slide in: measure them where they come to rest, however slow the machine is
+ const settled=()=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect&&a.effect.getComputedTiming().endTime<Infinity).map(a=>a.finished.catch(()=>0))).then(()=>0));
  const esc=async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(200)};
  for(const theme of ['light','dark']){
   await p.emulateMedia({colorScheme:theme});await p.waitForTimeout(150);
   const tag=`${d.name} ${lage} ${theme==='light'?'hell':'dunkel'} ${preset}`;
-  const check=async(view,extra=[])=>{const a=await p.evaluate(AUDIT,o);note(`${tag} ${view}`,[...extra,...a])};
+  const check=async(view,extra=[])=>{await settled();const a=await p.evaluate(AUDIT,o);note(`${tag} ${view}`,[...extra,...a])};
   await go('tafel');await p.evaluate(()=>scrollTo(0,0));
   if(SHOTS&&theme==='light'&&preset==='Standard'&&SHOTSET.includes(d.name))await p.screenshot({path:path.join(SHOTS,`${PREFIX}${d.name.replace(/\s+/g,'-').toLowerCase()}-${lage}.png`)});
   await check('Tafel',await p.evaluate(STAGE,o));

@@ -31,8 +31,8 @@ function tickLive(){
  clockShow((prem<0?'+':'')+mmss(secs));
  if(sg.length){
   $('#l-rem').textContent=rem>=0?`Block noch ${mmss(Math.ceil(rem/1000))}`:'Block ist vorbei';
-  if(i!==LV.seg){if(LV.run&&LV.seg>=0&&i>LV.seg)beep(1);LV.seg=i;
-   $('#l-sub').textContent=sg[i].title;
+  if(i!==LV.seg){if(LV.run&&LV.seg>=0&&i>LV.seg)beep(1);const was=LV.seg;LV.seg=i;
+   $('#l-sub').textContent=sg[i].title;if(was>=0)for(const x of ['#l-sub','#l-time'])mo($(x),[{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],360);
    $$('#l-subs button').forEach((x,j)=>{x.className=j<i?'done':j===i?'cur':'';if(j===i)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current')});
    const c=$('#l-subs .cur');if(c)c.scrollIntoView({block:'nearest'})}
  }
@@ -46,7 +46,7 @@ function renderLive(){
  $('#l-plan').textContent=`${p.title||'Training'} · Block ${LV.i+1} von ${bl.length} · geplant ab ${hm(st0)} Uhr`;
  $('#l-title').textContent=b.title||'Block';$('#l-note').innerHTML=b.itemId?esc(b.note||''):linesHTML(noteLines(b),false);
  $('#l-next').textContent=nx?`Danach: ${nx.title} · ${num(nx.minutes)} Min`:'Letzter Block';
- $('#l-toggle').innerHTML=ic(LV.run?'pause':'play')+(LV.run?'Pause':'Start');
+ setPP($('#l-toggle'),LV.run,LV.run?'Pause':'Start');
  $('#l-prev').disabled=LV.i<1;$('#l-skip').textContent=nx?'Weiter':'Fertig';
  const sg=subSegs(b);LV.seg=-1;$('#l-sub').hidden=$('#l-rem').hidden=$('#l-subs').hidden=!sg.length;
  $('#l-subs').innerHTML=sg.map((s,i)=>`<li><button type="button" data-lseg="${i}"><span>${esc(s.title)}</span><b>${mmss(s.sec)}</b></button></li>`).join('');
@@ -92,7 +92,7 @@ function lvLabel(){
  pv.disabled=st.k<1;nx.disabled=st.k>=n;$('#l-dagain').disabled=st.k<1;
  // a button that has just been switched off hands the focus on, so the arrow keys keep working
  if(had===pv&&pv.disabled)nx.focus();else if(had===nx&&nx.disabled)pv.focus();
- $('#l-dplay').innerHTML=ic(st.all?'pause':'play')+(st.all?'Stopp':'Ablauf abspielen');
+ setPP($('#l-dplay'),st.all,st.all?'Stopp':'Ablauf abspielen');
 }
 function lvShow(k){const st=LV.st;st.k=k;lvDraw(k,k?st.pc[k-1].t1:0);lvLabel()}
 // piece k moves; all: then the ones after it too
@@ -109,7 +109,7 @@ function lvRun(k,all){
  raf=requestAnimationFrame(step);LV.stop=()=>cancelAnimationFrame(raf);
 }
 function lvStep(d){const st=LV.st;if(!st)return;const k=st.k+d;if(k<0||k>st.pc.length)return;if(d>0)lvRun(k,false);else{lvStop();lvShow(k)}}
-function liveGo(d){const p=planById(LV.p);if(!p)return;const n=blocksOf(p).length,i=LV.i+d;if(i<0)return;if(i>=n){closeLive();toast('Training beendet – gute Arbeit!');return}LV.i=i;LV.acc=0;LV.t0=Date.now();LV.beeped=false;renderLive()}
+function liveGo(d){const p=planById(LV.p);if(!p)return;const n=blocksOf(p).length,i=LV.i+d;if(i<0)return;if(i>=n){closeLive();toast('Training beendet. Gute Arbeit!');return}LV.i=i;LV.acc=0;LV.t0=Date.now();LV.beeped=false;renderLive();for(const x of ['#l-title','#l-time'])mo($(x),[{opacity:0,transform:`translateX(${d>0?28:-28}px)`},{opacity:1,transform:'none'}],320)}
 function liveToggle(){
  if(LV.run){LV.acc+=Date.now()-LV.t0;LV.run=false}
  else{LV.t0=Date.now();LV.run=true;try{LV.ac=LV.ac||new (window.AudioContext||window.webkitAudioContext)();LV.ac.resume&&LV.ac.resume()}catch(e){}
@@ -141,7 +141,7 @@ $('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]')
 $$('[data-court]').forEach(b=>b.addEventListener('click',()=>setCourt(b.dataset.court)));
 $('#b-undo').addEventListener('click',doUndo);$('#b-redo').addEventListener('click',doRedo);
 $('#b-clear').addEventListener('click',()=>{if(!fr().lines.length){toast('In diesem Schritt gibt es keine Linien');return}mutate(()=>{fr().lines=[];selId=null});toast('Linien gelöscht',{label:'Rückgängig',fn:doUndo})});
-$('#fstrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-add'){stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,nextFrame(fr()));B.cur++;selId=null});const a=$('#f-add');a&&a.scrollIntoView({block:'nearest',inline:'nearest'});return}if(b.dataset.fi!=null)gotoFrame(+b.dataset.fi)});
+$('#fstrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-add'){stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,nextFrame(fr()));B.cur++;selId=null});mo($('.fth[aria-current=true]'),[{opacity:0,transform:'translate(-10px,8px) scale(.7)'},{opacity:1,transform:'none'}],320,EASE_BACK);const a=$('#f-add');a&&a.scrollIntoView({block:'nearest',inline:'nearest'});return}if(b.dataset.fi!=null)gotoFrame(+b.dataset.fi)});
 $('#f-prev').addEventListener('click',()=>gotoFrame(B.cur-1));$('#f-next').addEventListener('click',()=>gotoFrame(B.cur+1));
 $('#f-play').addEventListener('click',playBoard);
 $('#f-del').addEventListener('click',()=>{if(B.frames.length<2)return;stopAnim();mutate(()=>{B.frames.splice(B.cur,1);B.cur=Math.max(0,B.cur-1);selId=null});toast('Schritt gelöscht',{label:'Rückgängig',fn:doUndo})});
