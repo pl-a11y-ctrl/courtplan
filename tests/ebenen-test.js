@@ -3,7 +3,7 @@
 // the picture there always was. The drawing order is: figures in the back, lines in the back, figures in the front,
 // lines in the front. The editor part runs against index.html (build first with sh build.sh).
 // Ends with ALL LAYER CHECKS PASSED, or exit 1.
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),serve=require('./serve');
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
 const E=new Function(rd('a1.js')+rd('a2.js')+rd('a9.js')+'\nreturn {layerMarkup,normFrame,layerOf,zRank,SAMPLES,ACTIONS,diagramSVG};')();
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
@@ -44,7 +44,7 @@ const base=()=>({tokens:[{id:'o1',t:'o',n:'1',x:40,y:40},{id:'o2',t:'o',n:'2',x:
 // ---------- the editor
 async function editor(){
  let chromium;try{({chromium}=require('playwright'))}catch(e){ok(false,'playwright missing: editor checks not run');return}
- const URL='file://'+path.join(__dirname,'..','index.html');
+ const srv=await serve(),URL=srv.url+'index.html';
  const br=await chromium.launch(),ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  // one of every figure and every line, well apart; the lines cross the row of figures nowhere
@@ -110,6 +110,6 @@ async function editor(){
  // the legend, the library and the thumbnails draw the same way
  ok(await p.evaluate(()=>{const f={tokens:[{id:'a',t:'o',n:'1',x:50,y:50,z:'b'}],lines:[{id:'x',k:'move',pts:[[10,50],[90,50]],order:1}]};const s=diagramSVG({court:'half',frames:[f]});return s.indexOf('data-tk="a"')<s.indexOf('data-ln="x"')}),'library and thumbnails: the same layers');
  ok(!errs.length,'no page errors '+errs.join(' | '));
- await br.close();
+ await br.close();srv.close();
 }
 editor().then(()=>{console.log(fails?`${fails} LAYER CHECKS FAILED`:'ALL LAYER CHECKS PASSED');process.exit(fails?1:0)},e=>{console.log('FAIL',e.stack);process.exit(1)});

@@ -58,9 +58,9 @@ async function offline(br,url){
  ok(await p.isVisible('#board')&&await p.evaluate(()=>document.querySelectorAll('#board [data-tk]').length>0),'offline: the board starts');
  await go(p,'bibliothek');ok(await p.evaluate(()=>document.querySelectorAll('#lib-grid .card').length>10),'offline: the library works');
  await go(p,'training');ok(await p.evaluate(()=>!!document.querySelector('#tr .plist')),'offline: training works');
- const f=await p.evaluate(async()=>{await Promise.all(['400 16px Barlow','600 16px Barlow','700 16px "Barlow Condensed"'].map(x=>document.fonts.load(x).catch(()=>null)));
+ const f=await p.evaluate(async()=>{await Promise.all(['400 16px Figtree','600 16px Figtree','700 16px "Barlow Condensed"'].map(x=>document.fonts.load(x).catch(()=>null)));
   return [...document.fonts].filter(x=>x.status==='loaded').map(x=>x.family+' '+x.weight)});
- ok(f.some(x=>/Barlow 400/.test(x))&&f.some(x=>/Barlow Condensed/.test(x)),'offline: the fonts load from the device '+JSON.stringify(f));
+ ok(f.some(x=>/Figtree 400/.test(x))&&f.some(x=>/Barlow Condensed/.test(x)),'offline: the fonts load from the device '+JSON.stringify(f));
  // a video from the device opens without a connection (the service worker leaves blob: alone)
  await go(p,'video');await p.setInputFiles('#v-file',{name:'test.webm',mimeType:'video/webm',buffer:await makeVideo(br)});await p.waitForTimeout(1500);
  const v=await p.evaluate(()=>{const x=document.querySelector('#vvid');return {rs:x.readyState,w:x.videoWidth,src:(x.currentSrc||x.src||'').slice(0,5)}});

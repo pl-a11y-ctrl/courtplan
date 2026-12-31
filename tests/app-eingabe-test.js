@@ -1,8 +1,8 @@
 // node tests/app-eingabe-test.js – layout by space (phone, phone on its side, tablet, PC), the side panel as a sheet
 // on tablets, safe areas, no pull-to-refresh, long press, pen and palm, turning the device with open windows.
 // Runs against index.html (build first with ./build.sh). Ends with ALL INPUT CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 // on screen: has a size, lies at least partly inside the window, is not hidden
 const vis=(p,s)=>p.evaluate(s=>{const e=document.querySelector(s);if(!e||e.closest('[hidden]'))return false;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);
@@ -205,8 +205,9 @@ async function turning(br){
 }
 
 (async()=>{
+ const srv=await serve();URL=srv.url+'index.html';
  const br=await chromium.launch();
  try{for(const f of [basics,tablet,phoneSide,pens,holdStraight,turning]){try{await f(br)}catch(e){ok(false,f.name+': '+e.message.split('\n')[0])}}}
- finally{await br.close()}
+ finally{await br.close();srv.close()}
  console.log(fails?fails+' FAILED':'ALL INPUT CHECKS PASSED');process.exit(fails?1:0);
 })();

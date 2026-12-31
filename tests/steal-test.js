@@ -1,7 +1,7 @@
 // node tests/steal-test.js – a defender's run (Laufweg) through a pass: with "Steal: ja" the ball goes to her where she
 // meets the pass and moves with her from there; with "Steal: nein", for an attacker's run or a run that misses the pass,
 // the pass arrives as before. Ends with ALL STEAL CHECKS PASSED, or exit 1.
-const fs=require('fs'),path=require('path');
+const fs=require('fs'),path=require('path'),serve=require('./serve');
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
 const E=new Function(rd('a1.js')+'\nreturn {simulate,nextFrame,normFrame,stealPass,BOFF};')();
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
@@ -36,9 +36,9 @@ ok(!E.stealPass(frame({run:[[70,95],[70,80]]}),frame({run:[[70,95],[70,80]]}).li
 // ---------- the editor: the choice in the selection box (against index.html, build first with sh build.sh)
 async function editor(){
  let chromium;try{({chromium}=require('playwright'))}catch(e){ok(false,'playwright missing: editor checks not run');return}
- const br=await chromium.launch(),p=await (await br.newContext({viewport:{width:1366,height:860}})).newPage(),errs=[];
+ const srv=await serve(),br=await chromium.launch(),p=await (await br.newContext({viewport:{width:1366,height:860}})).newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
- await p.goto('file://'+path.join(__dirname,'..','index.html')+'#tafel');
+ await p.goto(srv.url+'index.html#tafel');
  await p.evaluate(b=>{localStorage.clear();localStorage.setItem('courtplan.board',JSON.stringify(b))},{court:'half',cur:0,frames:[frame({steal:false})]});
  await p.reload();await p.waitForTimeout(500);await p.keyboard.press('v');await p.waitForTimeout(100);
  const scr=(x,y)=>p.evaluate(([x,y])=>{const s=document.querySelector('#board'),m=s.getScreenCTM(),q=s.createSVGPoint();q.x=x;q.y=y;const r=q.matrixTransform(m);return {x:r.x,y:r.y}},[x,y]);
@@ -56,6 +56,6 @@ async function editor(){
  ok(!('steal' in (await stored()).lines.find(l=>l.id==='m')),'undo takes it back');
  await pick([45,60]);ok(!(await seg()),'the pass itself has no Steal choice');
  ok(!errs.length,'no page errors '+errs.join(' | '));
- await br.close();
+ await br.close();srv.close();
 }
 editor().then(()=>{console.log(fails?`${fails} STEAL CHECKS FAILED`:'ALL STEAL CHECKS PASSED');process.exit(fails?1:0)},e=>{console.log('FAIL',e.stack);process.exit(1)});
