@@ -30,7 +30,7 @@
 --plank:rgb(0 0 0/.07);--cl:light-dark(#fdfaf3,#f3ede2);--ln:light-dark(#16161a,#f6f3ee);--def:light-dark(#cf2530,#ff9d8f);--ball:#f26a21;--free:light-dark(#1546c8,#9cc7ff);
 --ln-t:light-dark(#fff,#16161a);--def-t:light-dark(#fff,#16161a);--ring:#fff;--halo:#fff;--clw:.55;
 --sh:0 1px 2px rgb(0 0 0/.06),0 10px 28px rgb(0 0 0/.14);
-/* the eight text sizes (rem, so they follow --fsc); only clamp() sizes, like the clock, stand beside them */
+/* the eight text sizes (rem, so they follow --fsc); only the clamp() sizes of big titles stand beside them */
 --t12:.75rem;--t13:.8125rem;--t15:.9375rem;--t17:1.0625rem;--t20:1.25rem;--t24:1.5rem;--t32:2rem;--t56:3.5rem;
 --r1:12px;--r2:24px;--dur:.15s;--fsc:1;--tok:1;
 --ctl-f:36px;--ctl-c:44px;--ctl:var(--ctl-f);--tool:48px;--tool-col:calc(var(--tool) + 14px + var(--tool-sb,0px));--side-w:330px;--top-h:56px;
@@ -487,8 +487,21 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 .lnote .nl{gap:10px;padding-top:2px}.lnote .nm{padding-top:0;color:#a2a6ab;font-size:inherit}.lnote .ck{width:28px;height:28px;margin-top:0;border-color:#a2a6ab}
 .lnote .k-h .nlx{font:700 var(--t24)/1.3 Figtree,sans-serif;color:#fff}.lnote .k-s .nlx{font-weight:600;color:#fff}
 .lg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;flex:1;align-items:center}
-.clock{font:500 clamp(88px,14vw,190px)/1 Figtree,sans-serif;font-variant-numeric:tabular-nums}
+/* the clock: lamps like on the board in the hall (clockShow in a6.js). --h is the height of the digits; it follows the width
+   of the column; on a phone held sideways it stays low, so that Start is in view with it */
+.clock{container-type:inline-size;color:#f3f7fb;margin:10px 0 26px}
 .live.over .clock{color:var(--acc)}
+.cd{--h:min(33cqi,198px);display:flex;height:var(--h);filter:drop-shadow(0 0 calc(var(--h)*.045) color-mix(in srgb,currentColor 50%,transparent))}
+.cd.long{--h:min(24cqi,198px)}
+@media(max-height:500px){.clock{margin:4px 0 14px}.cd,.cd.long{--h:min(24cqi,max(21vh,80px))}}
+.cd svg{flex:none;height:100%;width:calc(var(--h)*.6);margin-right:calc(var(--h)*.085);overflow:visible}
+.cd .c{width:calc(var(--h)*.16)}.cd .p{width:calc(var(--h)*.34)}
+.cd svg.off{width:0;margin-right:0;opacity:0}
+.cd path{fill:currentColor}.cd .n path{fill-opacity:.055}.cd .n path.on{fill-opacity:1}
+@media(prefers-reduced-motion:no-preference){.cd .n path{transition:fill-opacity .26s ease-out}.cd .n path.on{transition-duration:.05s}
+ .cd svg{transition:width .26s cubic-bezier(.2,.7,.2,1),margin .26s cubic-bezier(.2,.7,.2,1),opacity .2s}}
+:root[data-contrast=high] .cd{filter:none}:root[data-contrast=high] .cd .n path:not(.on){fill-opacity:0}
+@media(prefers-contrast:more),(forced-colors:active){.cd{filter:none}.cd .n path:not(.on){fill-opacity:0}}
 .lbar{height:8px;border-radius:4px;background:rgb(255 255 255/.12);overflow:hidden;margin:18px 0 10px}
 .lbar i{display:block;height:100%;background:var(--acc);width:0;transition:width .25s linear}
 .lsub{margin:0 0 10px;font:700 clamp(1.5rem,3vw,2.25rem)/1.1 Figtree,sans-serif;color:#fff;overflow-wrap:anywhere}
@@ -957,7 +970,7 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 .live{--glass:rgb(34 39 45/.5);background:radial-gradient(circle 90vmax at 8% 118%,rgb(150 168 184/0) 62%,rgb(150 168 184/.07) 82%,rgb(150 168 184/.22) 94%,rgb(150 168 184/.16) 96.5%,rgb(150 168 184/0) 100%) fixed,#07080a;color:#f3f5f7}
 .live .btn{border-radius:16px}
 .lsubs button{border-radius:var(--rc);padding-inline:18px}
-.ldiag{background:var(--glass);box-shadow:var(--rim)}.lsv{border-radius:16px}.clock{letter-spacing:-.03em}
+.ldiag{background:var(--glass);box-shadow:var(--rim)}.lsv{border-radius:16px}
 :is(#toast,.tgh),#upd{background:rgb(30 34 39/.94);border-color:rgb(255 255 255/.16);border-radius:18px;padding-left:20px}:is(#toast,.tgh) .tb{border-radius:var(--rc)}
 .vbar{border-radius:20px;padding-left:18px}.vbusy{border-radius:999px;padding-left:18px}
 
