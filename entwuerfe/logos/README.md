@@ -1,6 +1,8 @@
 # Entwürfe: Logo
 
-Fünf Vorschläge, alle nebeneinander in `uebersicht.png`. Nicht Teil der App, `build.sh` benutzt sie nicht.
+Fünf Vorschläge, alle nebeneinander in `uebersicht.png`. `build.sh` benutzt diese Dateien nicht.
+
+**1 (Dreierlinie) ist in der App eingebaut** (`src/body.html`, `src/a7.js`, `src/app/icons.js`, `mac/icon.js`).
 
 1. **Dreierlinie**: Halbes Feld von oben. Die Dreierlinie ist das C, die Zone steht darin.
 2. **Fünf**: Fünf Spieler um die Dreierlinie bilden ein C, einer hat den Ball.

@@ -830,7 +830,7 @@ div.vpick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:v
 .in-card:not(.on){visibility:hidden;opacity:0;transform:translateX(12px);transition:opacity .2s ease-out,transform .2s ease-out,visibility 0s .2s}.in-card.past{transform:translateX(-12px)}
 .in-art{flex:none;height:208px;background:var(--pan);border-bottom:1px solid var(--rule);display:grid;place-items:center;color:var(--acc);overflow:hidden}
 .in-art svg.dg{width:auto;height:calc(100% - 24px);max-width:calc(100% - 24px)}
-.in-logo{width:76px;height:76px}
+.in-logo{width:76px;height:76px;color:var(--ink)}
 .in-ico{width:96px;height:96px;border-radius:50%;background:var(--accs);display:grid;place-items:center}
 .in-stack{position:relative;width:200px;height:112px}
 .in-stack span{position:absolute;left:0;right:0;height:44px;display:flex;align-items:center;gap:var(--s8);padding:0 var(--s13);background:var(--card);border:1px solid var(--rule);border-radius:var(--r1);color:var(--mute);box-shadow:0 1px 2px rgb(0 0 0/.06)}
@@ -856,7 +856,7 @@ div.vpick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:v
 :root[data-lay=phone-l] .in-foot{grid-area:2/2;z-index:1;padding:var(--s8) var(--s13) var(--s13)}
 #instdlg{width:min(480px,calc(100vw - 24px))}#instdlg .mh h2{font-size:var(--t20);margin:0 0 var(--s5)}#instdlg .mh .info{margin:0}#instdlg .mf{align-items:center}
 .isteps{list-style:none;margin:0;padding:0;display:grid;gap:var(--s13)}.isteps li{display:grid;grid-template-columns:44px 1fr;gap:var(--s13);align-items:center}
-.isteps .iico{width:44px;height:44px;border-radius:10px;background:var(--pan);display:grid;place-items:center;color:var(--acc)}.isteps .iico.logo{background:#2f6b7d;color:#e2662c}
+.isteps .iico{width:44px;height:44px;border-radius:10px;background:var(--pan);display:grid;place-items:center;color:var(--acc)}.isteps .iico.logo{--acc:#f0874f;background:#2f6b7d;color:#fff}
 .hinst .btn{justify-self:start}
 :root[data-focus] :is(#toast,.tgh){bottom:calc(84px + var(--safe-b))}
 :root[data-tbar=fix] :is(#toast,.tgh){bottom:calc(var(--bar-h) + 27px)}

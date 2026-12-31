@@ -1,15 +1,16 @@
-// node src/app/icons.js – draws the app icons from the logo of the header (the ball, on petrol) into src/app/icons/.
+// node src/app/icons.js – draws the app icons from the logo (on petrol) into src/app/icons/.
 // Run it again only when the logo changes; build.sh copies the pictures into dist/.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
-const PETROL='#2f6b7d',ORANGE='#e2662c',OUT=path.join(__dirname,'icons');
-// the ball of the logo (drawn on a 32 grid, radius 14), centred in a 512 square with radius r
-const ball=(r,seam)=>`<g transform="translate(256 256) scale(${r/14}) translate(-16 -16)"><circle cx="16" cy="16" r="14" fill="${ORANGE}"/>`
- +`<path d="M2 16h28M16 2v28M6.5 6c5 5 5 15 0 20M25.5 6c-5 5-5 15 0 20" fill="none" stroke="${seam}" stroke-width="1.8" stroke-linecap="round"/></g>`;
+const PETROL='#2f6b7d',ORANGE='#f0874f',OUT=path.join(__dirname,'icons');
+// the logo (half a court from above: the three-point line is the C, the paint stands in it; drawn on a 64 grid, its middle
+// at 30.75/32), centred in the 512 canvas at scale k
+const mark=k=>`<g transform="translate(256 256) scale(${k}) translate(-30.75 -32)"><path d="M53 12H32a20 20 0 0 0 0 40h21" fill="none" stroke="#fff" stroke-width="7"/>`
+ +`<path d="M53 24H37a8 8 0 0 0 0 16h16z" fill="${ORANGE}"/></g>`;
 const svg=body=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">${body}</svg>`;
 const ART={
- any:svg(`<rect width="512" height="512" rx="112" fill="${PETROL}"/>${ball(168,PETROL)}`),   // rounded square, transparent corners
- full:svg(`<rect width="512" height="512" fill="${PETROL}"/>${ball(140,PETROL)}`),            // full bleed: maskable (ball inside the safe circle) and iOS
- fav:svg(ball(236,'#ffffff'))                                                                   // only the ball, for browser tabs
+ any:svg(`<rect width="512" height="512" rx="112" fill="${PETROL}"/>${mark(5.8)}`),   // rounded square, transparent corners
+ full:svg(`<rect width="512" height="512" fill="${PETROL}"/>${mark(5.2)}`),            // full bleed: maskable (logo inside the safe circle) and iOS
+ fav:svg(`<rect width="512" height="512" rx="112" fill="${PETROL}"/>${mark(8)}`)                                                    // the logo larger, for browser tabs
 };
 const LIST=[['icon-192.png','any',192],['icon-512.png','any',512],['maskable-512.png','full',512],['apple-touch-180.png','full',180],['favicon.png','fav',64]];
 (async()=>{
