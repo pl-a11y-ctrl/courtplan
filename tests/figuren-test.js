@@ -3,8 +3,8 @@
 // the user let it go, and keeps that side through dragging, playing and new steps.
 // Part 1 reads the drawing and the engine straight from src/a1.js, part 2 runs the board (build first: sh build.sh).
 // Ends with ALL FIGURE CHECKS PASSED, or exit 1.
-const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),introSeen=require('./intro-seen');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),introSeen=require('./intro-seen'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
 const A=new Function(rd('a1.js')+'\nreturn {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic,normDiagram};')();
@@ -83,6 +83,7 @@ const fresh=async(p)=>{await p.goto(URL+'#tafel');await p.evaluate(()=>localStor
 const tok=(S,id,f=S.cur)=>S.frames[f].tokens.find(t=>t.id===id);
 const pen=(cdp,type,q)=>cdp.send('Input.dispatchMouseEvent',{type,x:q.x,y:q.y,button:'left',buttons:type==='mouseReleased'?0:1,clickCount:type==='mouseMoved'?0:1,pointerType:'pen'});
 (async()=>{
+ const srv=await serve();URL=srv.url+'index.html';
  const br=introSeen(await chromium.launch());
  try{
   const ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[],cdp=await ctx.newCDPSession(p);
@@ -172,6 +173,6 @@ const pen=(cdp,type,q)=>cdp.send('Input.dispatchMouseEvent',{type,x:q.x,y:q.y,bu
   ok(!e2.length,'finger: no page errors '+e2.join(' | '));
   await ph.close();
  }catch(e){ok(false,e.message.split('\n')[0])}
- finally{await br.close()}
+ finally{await br.close();srv.close()}
  console.log(fails?fails+' FAILED':'ALL FIGURE CHECKS PASSED');process.exit(fails?1:0);
 })();

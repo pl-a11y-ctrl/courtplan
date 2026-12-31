@@ -1,7 +1,7 @@
 // node tests/actions-test.js – the type "Action" in the library (ui) and the fixed actions themselves (data).
 // Runs against index.html (build first with ./build.sh). Ends with ALL ACTION CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),path=require('path'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 
 async function ui(br){
@@ -94,8 +94,9 @@ function data(){
 
 (async()=>{
  data();
+ const srv=await serve();URL=srv.url+'index.html';
  const br=await chromium.launch();
  try{await ui(br)}catch(e){ok(false,'ui run: '+e.message)}
- await br.close();
+ await br.close();srv.close();
  console.log(fails?`${fails} ACTION CHECKS FAILED`:'ALL ACTION CHECKS PASSED');process.exit(fails?1:0);
 })();

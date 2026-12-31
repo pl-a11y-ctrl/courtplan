@@ -3,11 +3,11 @@
 // "Standard" and "Spielfeldrand": nothing cut off, covered, too small for a finger or under the notch / home bar,
 // no sideways scrolling, no text running out of its box, no page errors; turning the device keeps the state.
 // Default file: dist/index.html when it exists, else index.html. Ends with ALL DEVICE CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),introSeen=require('./intro-seen'),path=require('path'),fs=require('fs');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),serve=require('./serve'),path=require('path'),fs=require('fs');
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:(process.argv[i+1]||d)},has=k=>process.argv.includes(k);
 const ROOT=path.join(__dirname,'..'),DIST=path.join(ROOT,'dist','index.html');
 const FILE=path.resolve(arg('--file',fs.existsSync(DIST)?DIST:path.join(ROOT,'index.html')));
-const URL=/^https?:/.test(arg('--file',''))?arg('--file',''):'file://'+FILE;
+let URL=/^https?:/.test(arg('--file',''))?arg('--file',''):''; // a file is served on http://localhost, see below
 const QUICK=has('--quick'),ONLY=arg('--only',''),SHOTS=arg('--shots',''),PREFIX=arg('--prefix',''),JSONOUT=arg('--json','');
 
 // name, width, height (upright), touch, insets upright, insets on the side
@@ -98,11 +98,13 @@ async function job(br,d,q,preset,video){
  await p.goto(URL+'#tafel');await p.evaluate(()=>localStorage.clear());await p.reload();await p.waitForTimeout(500);await setIns();
  if(preset==='Spielfeldrand'){await p.click('#hud-open');await p.waitForTimeout(250);await p.click('#hud .hpre label:has([data-preset=rand])');await p.waitForTimeout(250);await p.click('#hud-open').catch(()=>p.keyboard.press('Escape'));await p.waitForTimeout(250)}
  const tap=async s=>{const l=p.locator(s).first();if(!await l.count()||!await l.isVisible())return false;if(d.touch)await l.tap();else await l.click();await p.waitForTimeout(250);return true};
+ // windows slide in: measure them where they come to rest, however slow the machine is
+ const settled=()=>p.evaluate(()=>Promise.all(document.getAnimations().filter(a=>a.effect&&a.effect.getComputedTiming().endTime<Infinity).map(a=>a.finished.catch(()=>0))).then(()=>0));
  const esc=async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(200)};
  for(const theme of ['light','dark']){
   await p.emulateMedia({colorScheme:theme});await p.waitForTimeout(150);
   const tag=`${d.name} ${lage} ${theme==='light'?'hell':'dunkel'} ${preset}`;
-  const check=async(view,extra=[])=>{const a=await p.evaluate(AUDIT,o);note(`${tag} ${view}`,[...extra,...a])};
+  const check=async(view,extra=[])=>{await settled();const a=await p.evaluate(AUDIT,o);note(`${tag} ${view}`,[...extra,...a])};
   await go('tafel');await p.evaluate(()=>scrollTo(0,0));
   if(SHOTS&&theme==='light'&&preset==='Standard'&&SHOTSET.includes(d.name))await p.screenshot({path:path.join(SHOTS,`${PREFIX}${d.name.replace(/\s+/g,'-').toLowerCase()}-${lage}.png`)});
   await check('Tafel',await p.evaluate(STAGE,o));
@@ -137,15 +139,16 @@ async function job(br,d,q,preset,video){
 }
 
 (async()=>{
- if(!fs.existsSync(FILE)&&!/^https?:/.test(URL)){console.log('FAIL file missing '+FILE);process.exit(1)}
- console.log('file',URL);if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
+ if(!URL&&!fs.existsSync(FILE)){console.log('FAIL file missing '+FILE);process.exit(1)}
+ const srv=URL?null:await serve(path.dirname(FILE));if(srv)URL=srv.url+encodeURIComponent(path.basename(FILE));
+ console.log('file',srv?FILE:URL);if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
  const br=introSeen(await chromium.launch()),video=await makeVideo(br).catch(()=>null);
  const jobs=[];
  for(const d of DEVICES){if(QUICK&&!QUICKSET.includes(d.name))continue;if(ONLY&&!d.name.toLowerCase().includes(ONLY.toLowerCase()))continue;
   for(const q of d.pc?[false]:[false,true])for(const preset of d.pc?['Standard']:['Standard','Spielfeldrand'])jobs.push([d,q,preset])}
  let i=0;const worker=async()=>{while(i<jobs.length){const [d,q,pr]=jobs[i++];try{await job(br,d,q,pr,pr==='Standard'?video:null)}catch(e){note(`${d.name} ${q?'quer':'hochkant'} ${pr}`,['crash '+e.message.split('\n')[0].slice(0,160)])}}};
  await Promise.all([worker(),worker(),worker(),worker()]);
- await br.close();
+ await br.close();if(srv)srv.close();
  if(JSONOUT)fs.writeFileSync(JSONOUT,JSON.stringify({sum,report},null,1));
  console.log('summary',JSON.stringify(sum),'combinations failing:',fails,'of jobs',jobs.length);
  console.log(fails?`${fails} DEVICE CHECKS FAILED`:'ALL DEVICE CHECKS PASSED');process.exit(fails?1:0);

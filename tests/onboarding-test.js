@@ -232,7 +232,7 @@ const histClean=p=>p.evaluate(()=>!(history.state&&history.state.cpLayer));
       if(b.tagName==='BUTTON'){const t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(!t||!b.contains(t))out.push('covered: '+nm);
        if(touch&&(q.width<44||q.height<44))out.push('small: '+nm+' '+Math.round(q.width)+'×'+Math.round(q.height))}}
      for(const e of c.querySelectorAll('h2,p'))if(e.scrollWidth>e.clientWidth+1)out.push('text runs out: '+e.textContent.slice(0,20));
-     const h2=c.querySelector('h2');if(!/Barlow Condensed/.test(getComputedStyle(h2).fontFamily)||!document.fonts.check('600 20px "Barlow Condensed"'))out.push('heading font');
+     const h2=c.querySelector('h2');if(!/Figtree/.test(getComputedStyle(h2).fontFamily)||!document.fonts.check('500 20px Figtree'))out.push('heading font');
      if(document.documentElement.dataset.lay==='phone-l'){const a=c.querySelector('.in-art').getBoundingClientRect();if(a.right>h2.getBoundingClientRect().left+1)out.push('phone-l: picture and text not side by side')}
      return out},[touch,ins]);
     if(r.length)bad.push('card '+(i+1)+': '+r.join(', '))}

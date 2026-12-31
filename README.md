@@ -20,6 +20,10 @@ Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist
 
 Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine fünfte zum Installieren, wo das geht). Sie erscheint genau einmal und nie für jemanden, der die App schon benutzt hat. Wieder öffnen lässt sie sich unter „Ansicht anpassen“ → „Einführung ansehen“. Die Claude-Version zeigt sie nicht. Weil alle anderen Prüfprogramme mit leerem Speicher beginnen, markieren sie die Einführung über `tests/intro-seen.js` als gesehen.
 
+## Aussehen
+
+Die Oberfläche ist Rauchglas über einem Lichtband: der Dreierlinie, groß und unscharf, die beim Wechsel zwischen Taktiktafel, Bibliothek und Training weiterwandert. Alles dazu steht im letzten Abschnitt von `src/head.html`, die Farben stehen ganz oben. Knöpfe haben nur eine feine Kante; was aktiv ist und der Hauptknopf stehen auf einem Lichtbogen (`--arc`). Feste Leisten und Fenster zeichnen den Hintergrund weich, Karten und Listen im Inhalt sind nur durchscheinend. Mit „Mehr Kontrast“ in der App oder „Transparenz reduzieren“ bzw. „Kontrast erhöhen“ im System sind alle Flächen deckend. Auch das Spielfeld ist im Standard aus Glas (Design „Glas“ in `src/a8.js`): fast ohne Farbe, der Dreierbereich leuchtet zur Linie hin. Holz und die übrigen Designs stehen unter „Ansicht anpassen“ zur Wahl. Texte haben genau acht Größen (`--t12` bis `--t56` in `:root`), nur Uhr und große Titel wachsen mit dem Bildschirm. Schrift: Figtree (gleich breite Ziffern für die Uhr), auf dem Feld Barlow Condensed.
+
 ## Mac-App
 
 Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adresse oben, mit deutschem Menü, Offline-Seite für den allerersten Start und eigenem Symbol (`mac/icon.js` zeichnet `mac/icon.icns`). Jeder Push auf `main`, der `mac/` ändert, startet `.github/workflows/mac.yml`: GitHub baut die App auf einem Mac für Apple Silicon und Intel, signiert sie ohne Apple-Konto nur für den Rechner (ad hoc) und prüft sie mit `mac/test.js`. Ist die Versionsnummer in `mac/package.json` neu, entsteht ein Release `mac-v<Version>` mit `Courtplan.dmg`.
@@ -35,6 +39,8 @@ Die Prüfprogramme in `tests/` laufen mit Node und Playwright (Chromium), nach `
 ```bash
 node tests/geraete-test.js
 ```
+
+Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sondern über `tests/serve.js`: ein kleiner Server auf `http://localhost` mit freiem Port, der mit dem Prüfprogramm startet und endet (nichts extra zu starten). Über `file://` kommt Chromium ohne Fenster nach dem Neuladen manchmal mit älterem `localStorage` zurück. Der Server liefert kein `sw.js`, damit der Service Worker die Messung nicht verändert; ihn prüfen `app-pwa-test.js` und `csp-test.js` mit eigenem Server.
 
 - `geraete-test.js`: Anzeige auf 16 Geräten, hochkant und quer, hell und dunkel
 - `app-build-test.js`, `app-eingabe-test.js`, `app-daten-test.js`, `app-pwa-test.js`: Build, Bedienung, Speicher und Export/Import, Offline und Updates
@@ -56,6 +62,7 @@ node tests/geraete-test.js
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
 - `onboarding-test.js`: die Einführung beim ersten Start – genau einmal, nie für bisherige Nutzer:innen, Datei beim Start, ohne Speicher, Wischen, Tastatur, weniger Bewegung, 8 Geräte hell und dunkel
 - `beispiele-test.js`: die mitgelieferten Beispiele lassen sich unter „Ansicht anpassen“ → „Bibliothek“ dauerhaft ausblenden – Bibliothek, Übungsauswahl und Video zeigen dann nur eigene Einträge, Pläne mit Beispielen öffnen sie weiter, Voreinstellungen behalten die Wahl, „Auf Standard zurücksetzen“ bringt sie zurück
+- `glas-test.js`: die Glasflächen, das Lichtband, der Lichtbogen an aktiven Knöpfen und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

@@ -59,7 +59,7 @@ async function full(br){
  ok(!errs.length,'no page errors '+errs.join(' | '));await ctx.close();
 }
 async function calm(br){
- const {ctx,p,errs}=await open(br,{reducedMotion:'reduce'});
+ const {ctx,p,errs}=await open(br,{reducedMotion:'reduce',viewport:{width:1366,height:1700}});
  await p.click('details[data-sec=aufstellung] summary');await p.click('[data-court=full]');await p.waitForTimeout(40);
  const n1=await moving(p);await p.click('#b-save');const n2=await moving(p);await p.click('#save-x');
  await p.goto(URL+'#training');await p.waitForTimeout(300);await p.click('#p-tpl2');await p.waitForTimeout(300);
