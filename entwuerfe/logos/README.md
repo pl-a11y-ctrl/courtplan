@@ -11,3 +11,7 @@ Fünf Vorschläge, alle nebeneinander in `uebersicht.png`. `build.sh` benutzt di
 5. **Ball und Plan**: Links der Ball, rechts derselbe Ball gestrichelt gezeichnet wie auf der Taktiktafel.
 
 Je Entwurf vier Dateien: `-symbol` (App-Symbol), `-einfarbig` (nimmt mit `currentColor` die Textfarbe an), `-schriftzug-hell` und `-schriftzug-dunkel` (für hellen und dunklen Grund). Die Schrift ist in Pfade umgewandelt: Figtree bei 1, 2 und 5, Barlow Condensed bei 3 und 4.
+
+## Zweite Runde: Dreierlinie und Ball als Kreis
+
+In `kreis/`, nebeneinander in `kreis/uebersicht.png`: links die Dreierlinie mit der Zone, rechts ein halber Basketball, zusammen ein Kreis. 1 Hälften, 2 Aus einem Guss, 3 Eine Linie, 4 Zwei Flächen, 5 Schräg. Dateien wie oben. Noch keiner davon ist in der App.
