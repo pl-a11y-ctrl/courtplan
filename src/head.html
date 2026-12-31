@@ -1003,6 +1003,24 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 @media(min-width:821px) and (max-height:780px){.lsv svg{max-height:36dvh}}
 .lsteps{flex:none}
 @media(max-height:500px){.lbar{margin:var(--s13) 0 var(--s8)}.lnext{margin-bottom:var(--s13)}}
+/* ---------- video library: the picture of an entry, the player, the form */
+.vth{display:grid;position:relative;width:100%;height:100%;aspect-ratio:4/3;background:#14171a;color:#fff;overflow:hidden}
+.vth img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.vph{place-self:center;display:grid;justify-items:center;gap:var(--s5);color:#c9ccd0}.vph small{font-size:var(--t12);font-weight:600}
+.vth>i,.vth>b{position:absolute;bottom:var(--s8);background:rgb(0 0 0/.66);border-radius:999px;font-style:normal}
+.vth>i{left:var(--s8);width:30px;height:30px;display:grid;place-items:center}.vth>b{right:var(--s8);padding:var(--s2) var(--s8);font-size:var(--t12);font-weight:600;font-variant-numeric:tabular-nums}
+.card .vth svg,.thb .vth svg,.pth .vth svg{width:auto;height:auto}
+:is(.thb,.pth) .vth>b,:is(.thb,.pth) .vph{display:none}:is(.thb,.pth) .vth>i{left:var(--s5);bottom:var(--s5);width:24px;height:24px}
+.mstage.vst,.lsv.vst{color-scheme:dark;background:#14171a!important;color:#fff}
+.vst video{display:block;width:100%;max-height:58dvh;min-height:180px;background:#14171a}.lsv.vst video{max-height:46dvh}
+.vmsg{display:grid;justify-items:center;align-content:center;gap:var(--s13);min-height:220px;padding:var(--s21);text-align:center;color:#c9ccd0}.vmsg p{margin:0}.vmsg>svg.ic{width:34px;height:34px}.vmsg .btn svg{width:22px;height:22px}.vmsg a{text-decoration:none}
+/* five types fit side by side on a phone, no word is cut in two */
+@media(max-width:640px){#lf-kind{display:flex;width:100%}#lf-kind button{flex:1 1 auto;min-width:44px;padding-inline:var(--s2);white-space:nowrap;hyphens:none}}
+@media(max-width:370px){#lf-kind button{font-size:var(--t13)}}
+.mctl[hidden],.vf [hidden]{display:none}.vf .sv{align-content:start;min-width:0}.vf .info{margin:0}.vf .vst video{max-height:40dvh}
+#vf-err{flex:1 1 240px;align-self:center}
+/* a message is as wide as its words, up to the edge of a phone, and its button keeps its size */
+:is(#toast,.tgh){width:max-content;max-width:min(480px,calc(100vw - 26px))}:is(#toast,.tgh) .tb{flex:none}
 </style>
 <!--APPHEAD-->
 </head>

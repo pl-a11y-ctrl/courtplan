@@ -150,10 +150,10 @@ const ioUpd=o=>ioNum(o.updated,0)||ioNum(o.updatedAt,0);
 function ioItem(o){
  if(!ioObj(o)||!ioId(o.id))return null;
  if(o.sample||SAMPLES.some(s=>s.id===o.id))return false;
- if(!ioObj(o.diagram))return null;
- let dg;try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
+ const film=o.kind==='video',vid=film?ioVid(o):null;if(film?!vid:!ioObj(o.diagram))return null;
+ let dg;if(!film)try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
  const it={id:o.id,kind:normKind(o.kind),title:ioStr(o.title,200),cat:ioStr(o.cat,80),level:ioStr(o.level,40),players:ioStr(o.players,40),minutes:Math.max(1,num(o.minutes,10)),desc:ioStr(o.desc,20000),
-  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),diagram:dg,updated:ioNum(o.updated,0)};
+  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),vid}:{diagram:dg}),updated:ioNum(o.updated,0)};
  return JSON.stringify(it).length>240000?null:it;
 }
 function ioPlan(o){
@@ -223,7 +223,7 @@ function impPick(){const i=$('#imp-file');i.value='';i.click()}
 const IO={mode:'status',data:null};
 const ioDlg=$('#iodlg');
 const fmtBytes=b=>b<1e6?Math.max(1,Math.round(b/1e3))+' KB':b<1e9?(b/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':(b/1e9).toLocaleString('de-DE',{maximumFractionDigits:1})+' GB';
-const ioCount=d=>{const n=d.items.length,p=d.plans.length,v=d.videos.length;return `${n} ${n===1?'Eintrag':'Einträge'} · ${p} ${p===1?'Plan':'Pläne'} · ${v} ${v===1?'Video':'Videos'}`};
+const ioCount=d=>{const f=d.items.filter(isVid).length,n=d.items.length-f,p=d.plans.length,v=d.videos.length;return `${n} ${n===1?'Eintrag':'Einträge'} · ${p} ${p===1?'Plan':'Pläne'} · ${f} ${f===1?'Video':'Videos'}`+(v?` · ${v} Video-${v===1?'Zeichnung':'Zeichnungen'}`:'')};
 function ioStat(){
  $('#io-count').textContent=ioCount({items:S.items.filter(o=>!o.sample),plans:S.plans,videos:S.videos});
  const t=ls.get('courtplan.lastExport',0);
@@ -263,7 +263,7 @@ $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.fi
  const lib=$('#v-bibliothek');
  lib.addEventListener('dragover',e=>{if(!hasF(e))return;e.preventDefault();e.dataTransfer.dropEffect='copy';lib.classList.add('drop')});
  lib.addEventListener('dragleave',e=>{if(!lib.contains(e.relatedTarget))lib.classList.remove('drop')});
- lib.addEventListener('drop',e=>{lib.classList.remove('drop');const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();impFile(f)});
+ lib.addEventListener('drop',e=>{lib.classList.remove('drop');const f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;e.preventDefault();if(isVideoFile(f))openVForm(null,f);else impFile(f)});
  addEventListener('dragover',e=>{if(hasF(e)&&!e.defaultPrevented)e.preventDefault()});
  addEventListener('drop',e=>{if(e.defaultPrevented||!hasF(e))return;e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/\.json$/i.test(f.name))impFile(f)});
 }

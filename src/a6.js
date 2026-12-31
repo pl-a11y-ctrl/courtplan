@@ -21,7 +21,7 @@ function startLive(){
  Object.assign(LV,{p:p.id,i:0,run:false,acc:0,beeped:false,st:null});
  $('#live').hidden=false;document.body.classList.add('noscroll');renderLive();clearInterval(LV.iv);LV.iv=setInterval(tickLive,250);$('#l-toggle').focus();
 }
-function closeLive(){clearInterval(LV.iv);lvStop();LV.st=null;LV.run=false;$('#live').hidden=true;document.body.classList.remove('noscroll');try{LV.wl&&LV.wl.release()}catch(e){}LV.wl=null;const b=$('#p-live');if(b)b.focus()}
+function closeLive(){clearInterval(LV.iv);lvStop();lvVidOff();LV.st=null;LV.run=false;$('#live').hidden=true;document.body.classList.remove('noscroll');try{LV.wl&&LV.wl.release()}catch(e){}LV.wl=null;const b=$('#p-live');if(b)b.focus()}
 function tickLive(){
  const p=planById(LV.p);if(!p){closeLive();return}const b=blocksOf(p)[LV.i];if(!b)return;
  const sg=subSegs(b),el=liveEl(),tot=sg.length?subsSum(sg)*1000:num(b.minutes)*60000,rem=tot-el;
@@ -51,8 +51,8 @@ function renderLive(){
  const sg=subSegs(b);LV.seg=-1;$('#l-sub').hidden=$('#l-rem').hidden=$('#l-subs').hidden=!sg.length;
  $('#l-subs').innerHTML=sg.map((s,i)=>`<li><button type="button" data-lseg="${i}"><span>${esc(s.title)}</span><b>${mmss(s.sec)}</b></button></li>`).join('');
  const box=$('#l-diag');box.hidden=!it;
- if(it){lvDiagram(p,b,it);$('#l-pts').innerHTML=ptsArr(it.points).map(x=>`<li>${esc(x)}</li>`).join('')}
- else{lvStop();LV.st=null}
+ if(it){if(isVid(it))lvVideo(p,b,it);else lvDiagram(p,b,it);$('#l-pts').innerHTML=ptsArr(it.points).map(x=>`<li>${esc(x)}</li>`).join('')}
+ else{lvStop();lvVidOff();LV.st=null}
  $('#l-steps').innerHTML=bl.map((x,i)=>`<i class="${i<LV.i?'done':i===LV.i?'cur':''}" style="flex:${Math.max(1,num(x.minutes))}" title="${esc(x.title)}"></i>`).join('');
  tickLive();
 }
@@ -71,6 +71,7 @@ function drillPieces(dg){
 // st.k = how many pieces have been shown (0: the start with all lines). Start, pause and ticks draw the timer view again:
 // as long as it is the same block and drawing, the piece on show stays
 function lvDiagram(p,b,it){
+ lvVidOff();
  const key=[p.id,b.id,it.id,it.updated||0].join('|');if(LV.st&&LV.st.key===key)return;
  lvStop();const dg=normDiagram(it.diagram),pc=drillPieces(dg);
  LV.st={key,dg,pc,k:0,all:false,court:courtMarkup(dg.court)};
@@ -79,6 +80,12 @@ function lvDiagram(p,b,it){
  $('#l-dctl').hidden=!pc.length;$('#l-dplay').hidden=pc.length<2;
  lvShow(0);
 }
+// a video of the library plays in place of the drawing, without sound; start, pause and ticks leave it alone
+function lvVideo(p,b,it){
+ const key=[p.id,b.id,it.id,it.updated||0].join('|');if(LV.vk===key)return;
+ lvStop();LV.st=null;LV.vk=key;$('#l-svg').parentNode.hidden=true;$('#l-dctl').hidden=true;$('#l-vid').hidden=false;vpOn($('#l-vid'),it,true);
+}
+function lvVidOff(){const h=$('#l-vid');vpOff(h);h.innerHTML='';h.hidden=true;LV.vk=null}
 function lvStop(){if(LV.stop){LV.stop();LV.stop=null}if(LV.st)LV.st.all=false}
 function lvDraw(k,t){
  const st=LV.st,q=st.pc[k-1],f=st.dg.frames[q?q.fi:0],o={court:st.dg.court};
@@ -185,9 +192,10 @@ $('#lf-q').addEventListener('input',e=>{LF.q=e.target.value;renderLib()});
 $('#lf-cat').addEventListener('change',e=>{LF.cat=e.target.value;renderLib()});
 $('#lf-level').addEventListener('change',e=>{LF.level=e.target.value;renderLib()});
 $('#lf-mine').addEventListener('change',e=>{LF.mine=e.target.checked;renderLib()});
-$('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;LF.kind=b.dataset.k;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x===b));fillLibCats();renderLib()});
-$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-samples'){HUD.lib.samples=true;hudChanged();if(!$('#hud').hidden)hudPanel()}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
+$('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;libKind(b.dataset.k);renderLib()});
+$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-vid')openVForm();else if(b.id==='lf-samples'){HUD.lib.samples=true;hudChanged();if(!$('#hud').hidden)hudPanel()}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
 $('#lib-new').addEventListener('click',()=>{location.hash='tafel';newBoard()});
+$('#lib-vid').addEventListener('click',()=>openVForm());
 $('#lib-exp').addEventListener('click',expAll);$('#lib-imp').addEventListener('click',impPick);
 // training
 const PF={'p-title':'title','p-date':'date','p-start':'start','p-target':'target','p-team':'team','p-focus':'focus','p-notes':'notes'};
@@ -216,7 +224,7 @@ document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
  if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
  if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
- if(!$('#live').hidden){if(e.key==='Escape')closeLive();else if(e.key===' '&&!/BUTTON/.test(e.target.tagName)){e.preventDefault();liveToggle()}else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const d=e.key==='ArrowRight'?1:-1;$('#l-diag').contains(e.target)?lvStep(d):liveGo(d)}return}
+ if(!$('#live').hidden){if(e.key==='Escape')closeLive();else if(e.key===' '&&!/^(BUTTON|VIDEO|A|INPUT)$/.test(e.target.tagName)){e.preventDefault();liveToggle()}else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.tagName!=='VIDEO'){const d=e.key==='ArrowRight'?1:-1;$('#l-diag').contains(e.target)?lvStep(d):liveGo(d)}return}
  // Ctrl/Cmd+S on the board: the save window (the video area saves in its own panel)
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'&&view==='tafel'&&!dlg.open){e.preventDefault();openSave();return}
  if($('#savedlg').open)return;
@@ -314,7 +322,7 @@ function start(data){
  icons();setTool('sel',true);resetPlayBtn();
  const go=()=>{addEventListener('hashchange',route);route()};
  // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
- if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();introMaybe()});return}
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();introMaybe();vfClean()});return}
  setStatus('connecting');go();
  try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
  connect();

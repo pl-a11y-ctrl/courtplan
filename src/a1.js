@@ -31,11 +31,13 @@ function toast(msg,act){
 // ---------- constants
 const CATS=['Aufwärmen','Dribbling','Passen','Korbleger','Wurf','Verteidigung','Rebound','Schnellangriff','Angriff Mann-Mann','Angriff Zone','Einwurf','Spielform','Pause'];
 const LEVELS=['U10','U12','U14','U16','U18','Senioren'];
-const KIND={drill:'Übung',play:'Spielzug',action:'Action'};
+const KIND={drill:'Übung',play:'Spielzug',action:'Action',video:'Video'};
 // actions (the building blocks of plays) have categories of their own
 const ACATS=['Pick & Roll','Blöcke ohne Ball','Übergaben','Schnitte','Post'];
+// what cannot be drawn on the board: the video library's own categories, before the usual ones
+const VCATS=['Wurftechnik','Beinarbeit','Ballhandling','Athletik','Beweglichkeit'];
 const normKind=k=>KIND[k]?k:'play';
-const catsFor=kind=>kind==='action'?ACATS:CATS;
+const catsFor=kind=>kind==='action'?ACATS:kind==='video'?[...VCATS,...CATS.filter(c=>c!=='Pause')]:CATS;
 const COURT={half:{w:150,h:140},full:{w:280,h:150}};
 const vb=c=>`-8 -8 ${COURT[c].w+16} ${COURT[c].h+16}`;
 const I={
