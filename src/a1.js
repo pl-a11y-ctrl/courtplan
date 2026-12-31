@@ -334,7 +334,14 @@ function zigPts(d,L,h,s=1){
  for(let j=0;j<2*n;j++){const [x,y,ux,uy]=w.at((j+.5)*lam/2),o=(j%2?-1:1)*amp;pts.push([x-uy*o,y+ux*o])}
  return pts.concat(sub(d,Lz,end));
 }
-const zigBody=(d,L,h)=>P(zigPts(d,L,h));
+// on the board a dribble is a soft wave with a whole number of swings, straight at both ends; a short one keeps the
+// zigzag. (The video floor draws its bands from zigPts.)
+function waveBody(d,L,h){
+ if(L<9)return P(zigPts(d,L,h));
+ const w=walker(d),end=L-h*.8,z=end-1.2,n=Math.max(1,Math.round(z/2.7)),N=n*12,pts=[];
+ for(let i=0;i<=N;i++){const s=z*i/N,[x,y,ux,uy]=w.at(s),o=Math.sin(i/12*2*Math.PI)*1.15*Math.min(1,s/1.2,(z-s)/1.2);pts.push([x-uy*o,y+ux*o])}
+ return P(pts.concat(sub(d,z,end)));
+}
 // a screen faces its target, else the nearest opponent at its end, else it stands across the line
 function screenAngle(g,T,w){
  const tip=w.at(g.L);let tg=g.tt;
@@ -347,7 +354,7 @@ function lineMarkup(l,sel,T,alpha){
  if(l.zone)body=`<path d="${P(d)}Z" class="zn"/>`;
  else if(k==='free')body=`<path d="${P(d)}"/>`;
  else if(k==='screen')body=`<path d="${P(d)}"/>${rot(w.at(L),screenAngle(g,T,w),'<path class="bar" d="M0 -3V3"/>')}`;
- else if(k==='dribble')body=`<path d="${zigBody(d,L,h)}"/>${head(w,L,h)}`;
+ else if(k==='dribble')body=`<path d="${waveBody(d,L,h)}"/>${head(w,L,h)}`;
  else if(k==='shot'){const hs=h*SHOT_H,s=d[0],e=w.at(L-hs*.8),ux=e[2],uy=e[3],o=SHOT_O;
   body=`<path d="M${R(s[0]-uy*o)} ${R(s[1]+ux*o)}L${R(e[0]-uy*o)} ${R(e[1]+ux*o)}M${R(s[0]+uy*o)} ${R(s[1]-ux*o)}L${R(e[0]+uy*o)} ${R(e[1]-ux*o)}"/>${head(w,L,hs,SHOT_W)}`}
  else{const nh=NOHEAD.has(k);body=`<path d="${P(nh?d:trimEnd(d,h*.8))}"${k==='pass'?' class="ps"':''}/>`;
@@ -399,16 +406,18 @@ const faceWedge=a=>`<path class="fc" d="M4.9 0L6.7-1.8V1.8Z" transform="rotate($
 const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in'};
 // a defender: a crescent whose back looks at the basket, with a small disc for the number in its hollow.
 // rot: degrees; 0 is the back up, as in the half court below the basket.
-const CRES='M-8 3.2Q0 -11.6 8 3.2Q0 -6.8 -8 3.2Z';
+const CRES='M-7.6 2.7Q0 -11.6 7.6 2.7Q0 -6.9 -7.6 2.7Z';
+// the round body of a figure: a soft shadow, the disc and the light on it (gradients tk-* in body.html)
+const disc=r=>`<circle r="${F2(r+1.3)}" cy=".8" class="shd"/><circle r="${r}" class="bd"/><circle r="${r}" class="gw"/>`;
 function tokenMarkup(t,sel,rot=0,o={}){
  const ty=typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o';
  const a=`class="tk ${ty}${sel?' on':''}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
- if(ty==='b')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.2" class="ring"/>':''}<circle r="2.2" class="bl"/><path d="M-2.2 0H2.2M0-2.2V2.2M-1.5-1.6Q-.4 0-1.5 1.6M1.5-1.6Q.4 0 1.5 1.6" class="sm"/></g></g>`;
+ if(ty==='b')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.2" class="ring"/>':''}<circle r="2.2" class="bl"/><circle r="2.2" class="lt"/><path d="M-2.2 0H2.2M0-2.2V2.2M-1.5-1.6Q-.4 0-1.5 1.6M1.5-1.6Q.4 0 1.5 1.6" class="sm"/></g></g>`;
  if(ty==='k')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.6" class="ring"/>':''}<path d="M0-3.2L2.7 2.4H-2.7Z" class="cn"/><path d="M-1.2-.4H1.2" class="cs"/><rect x="-3.4" y="2.2" width="6.8" height="1" rx=".3" class="cn"/></g></g>`;
  const lab=String(t.n??'').slice(0,3);
  if(ty==='d'){const fs=lab.length>2?2.7:lab.length>1?3.4:4;
-  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="cr" d="${CRES}"/></g><circle r="3.2" class="bd"/><text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`}
- return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="6.3" class="ring"/>':''}<circle r="4.3" class="bd"/>${o.wedge?faceWedge(o.face):''}<text y="${lab.length>1?1.35:1.7}" font-size="${lab.length>1?3.7:4.8}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`;
+  return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="ce" d="${CRES}"/><path class="cr" d="${CRES}"/></g>${disc(3.2)}<text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`}
+ return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="6.3" class="ring"/>':''}${disc(4.3)}${o.wedge?faceWedge(o.face):''}<text y="${lab.length>1?1.35:1.7}" font-size="${lab.length>1?3.7:4.8}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`;
 }
 // small numbers for the order of actions (only where the order is not all the same)
 function badgeMarkup(fr,T,sel){

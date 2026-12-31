@@ -133,6 +133,9 @@ const pen=(cdp,type,q)=>cdp.send('Input.dispatchMouseEvent',{type,x:q.x,y:q.y,bu
   ok(turn(await angle(),-69.5)<1.5,'board: the back looks at the basket ('+await angle()+')');
   await p.keyboard.press('v');await drag([140,40],[75,100]);
   ok(turn(await angle(),0)<1.5,'board: dragged below the basket the crescent turns with her, back up ('+await angle()+')');
+  const lit=()=>p.evaluate(()=>['.shd','.gw'].map(c=>{const e=document.querySelector('#layer .tk.d '+c),s=getComputedStyle(e),u=/#([\w-]+)/.exec(s.fill);return s.display!=='none'&&!!u&&!!document.getElementById(u[1])}));
+  ok((await lit()).every(Boolean),'board: figures have light and shadow, their gradients exist');
+  await p.evaluate(()=>{document.documentElement.dataset.contrast='high'});ok(!(await lit()).some(Boolean),'high contrast: plain figures');await p.evaluate(()=>{delete document.documentElement.dataset.contrast});
   ok(await p.evaluate(()=>document.querySelectorAll('#legbody .tk.d .cr').length)===1,'legend: crescent');
   ok(await p.evaluate(()=>document.querySelectorAll('#fstrip .fth svg .tk.d .cr').length)>=1,'step pictures: crescent');
   ok(await p.evaluate(()=>/class="cr"/.test(cdTile(cdGet('wood')))),'court designs: the preview shows the crescent too');
