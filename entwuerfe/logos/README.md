@@ -14,4 +14,4 @@ Je Entwurf vier Dateien: `-symbol` (App-Symbol), `-einfarbig` (nimmt mit `curren
 
 ## Zweite Runde: Dreierlinie und Ball als Kreis
 
-In `kreis/`, nebeneinander in `kreis/uebersicht.png`: links die Dreierlinie mit der Zone, rechts ein halber Basketball, zusammen ein Kreis. 1 Hälften, 2 Aus einem Guss, 3 Eine Linie, 4 Zwei Flächen, 5 Schräg. Dateien wie oben. Noch keiner davon ist in der App.
+In `kreis/`, nebeneinander in `kreis/uebersicht.png`: links die Dreierlinie mit der Zone, rechts ein halber Basketball, zusammen ein Kreis. 1 Hälften, 2 Aus einem Guss, 3 Eine Linie, 4 Zwei Flächen, 5 Schräg, 6 Guss, getrennt (wie 2, aber Zone und Ball durch einen Spalt getrennt). Dateien wie oben. Noch keiner davon ist in der App.
