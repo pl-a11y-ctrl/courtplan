@@ -1,0 +1,9 @@
+.tk.o .bd{stroke:var(--floor);stroke-width:.4}.tk.d .bd{fill:var(--floor);stroke-width:.5}.tk.c .bd{fill:var(--floor);stroke-width:.5}
+.tk.d .cr{stroke:var(--def);stroke-width:.55}
+.tk .cn{stroke:var(--ball);stroke-width:.5;stroke-linejoin:round}
+.ln .ah{stroke:currentColor;stroke-width:.35;stroke-linejoin:round}
+.ring{stroke-width:.55;stroke-dasharray:none;stroke:var(--ln)}.ln .halo{stroke:currentColor;opacity:.25;stroke-width:3.4}
+.ob circle{fill:var(--floor);stroke:var(--ln);stroke-width:.32}.ob text{fill:var(--ln)}
+.gl{stroke-width:.38}.gl.gb{stroke-width:.7}
+.rh .rhs{stroke:var(--ln);stroke-width:.8}.rh .rha{fill:var(--ln);stroke:none}.snapr{stroke:var(--ln);stroke-width:.7}
+.hd .hv{fill:var(--ln);stroke:var(--floor)}.hd.mid .hv{fill:var(--floor);stroke:var(--ln)}.hd.add .hv{fill:var(--floor);stroke:var(--ln);stroke-width:.3}.hd.add .hp{stroke:var(--ln)}
