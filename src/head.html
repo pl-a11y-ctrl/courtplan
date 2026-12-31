@@ -28,7 +28,7 @@
 --accs:color-mix(in srgb,var(--acc) 12%,transparent);--bad:light-dark(#a81d16,#ff8a80);--ok:light-dark(#1e7d3a,#7bd394);--warn:light-dark(#7d4f00,#ffcf70);
 --wood:light-dark(#cfae86,#29241f);--floor:light-dark(#e3c49b,#3b332c);--paint:light-dark(#2f6b7d,#25434d);--t3:transparent;
 --plank:rgb(0 0 0/.07);--cl:light-dark(#fdfaf3,#f3ede2);--ln:light-dark(#16161a,#f6f3ee);--def:light-dark(#cf2530,#ff9d8f);--ball:#f26a21;--free:light-dark(#1546c8,#9cc7ff);
---ln-t:light-dark(#fff,#16161a);--def-t:light-dark(#fff,#16161a);--ring:#fff;--halo:#fff;--clw:.55;
+--ln-t:light-dark(#fff,#16161a);--def-t:light-dark(#fff,#16161a);--clw:.55;
 --sh:0 1px 2px rgb(0 0 0/.06),0 10px 28px rgb(0 0 0/.14);
 /* the eight text sizes (rem, so they follow --fsc); only clamp() sizes, like the clock, stand beside them */
 --t12:.75rem;--t13:.8125rem;--t15:.9375rem;--t17:1.0625rem;--t20:1.25rem;--t24:1.5rem;--t32:2rem;--t56:3.5rem;
@@ -275,32 +275,36 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .oob{fill:var(--wood)}.fl{fill:var(--floor)}.pkl{stroke:var(--plank)}
 .mk{fill:none;stroke:var(--cl);stroke-width:var(--clw);stroke-linecap:round}.mk .t3{fill:var(--t3);stroke:none}
 .mk .pt{fill:var(--paint)}.mk .bb{stroke:var(--ln);stroke-width:1}.mk .rim{stroke:var(--ball);stroke-width:.6}
-.ln{fill:none;stroke:currentColor;stroke-width:.7;stroke-linecap:round;stroke-linejoin:round}
-.ln .ah{fill:currentColor;stroke:none}.ln .halo{stroke:var(--halo);stroke-width:3;opacity:.8}.ln .hit{stroke:transparent;stroke-width:6}
+.ln{fill:none;stroke:currentColor;stroke-width:.66;stroke-linecap:round;stroke-linejoin:round}
+.ln .ah{fill:currentColor;stroke:currentColor;stroke-width:.35}.ln .halo{stroke:currentColor;stroke-width:3.4;opacity:.25}.ln .hit{stroke:transparent;stroke-width:6}
 .ln .ps{stroke-dasharray:2.2 1.6}.ln .bar{stroke-width:1.1}
-.obs{pointer-events:none}.ob circle{fill:var(--dk);stroke:#fff;stroke-width:.45}.ob text{font:700 3.2px 'Barlow Condensed',sans-serif;text-anchor:middle;fill:#fff}
-.hd{cursor:move}.hd .hh{fill:transparent}.hd .hv{fill:#fff;stroke:var(--dk);stroke-width:.6}.hd.mid .hv{fill:var(--dk);stroke:#fff}
-.hd.add .hv{fill:rgb(255 255 255/.9);stroke:var(--dk);stroke-width:.45}.hd.add .hp{stroke:var(--dk);stroke-width:.45;fill:none}
-.gl{fill:none;stroke:var(--ln);stroke-width:.45;stroke-dasharray:2.4 1.6;stroke-linecap:round;opacity:.6;pointer-events:none}
-.gl.gb{stroke-width:.75;stroke-dasharray:.01 1.5}
+.obs{pointer-events:none}.ob circle{fill:var(--floor);stroke:var(--ln);stroke-width:.32}.ob text{font:700 3.2px 'Barlow Condensed',sans-serif;text-anchor:middle;fill:var(--ln)}
+.hd{cursor:move}.hd .hh{fill:transparent}.hd .hv{fill:var(--ln);stroke:var(--floor);stroke-width:.6}.hd.mid .hv{fill:var(--floor);stroke:var(--ln)}
+.hd.add .hv{fill:var(--floor);stroke:var(--ln);stroke-width:.3}.hd.add .hp{stroke:var(--ln);stroke-width:.45;fill:none}
+.gl{fill:none;stroke:var(--ln);stroke-width:.38;stroke-dasharray:2.4 1.6;stroke-linecap:round;opacity:.6;pointer-events:none}
+.gl.gb{stroke-width:.7;stroke-dasharray:.01 1.5}
 .gds{display:grid;gap:0}
-.snapr{fill:none;stroke:var(--ball);stroke-width:1;stroke-dasharray:2 1.2;pointer-events:none}
+.snapr{fill:none;stroke:var(--ln);stroke-width:.7;stroke-dasharray:2 1.2;pointer-events:none}
 .dg.sm .ln{stroke-width:1.1}.dg.sm .ln .ah{transform:scale(1.6)}.dg.sm .ln .bar{stroke-width:1.7}.dg.sm .ln .ps{stroke-dasharray:2.6 2.4}
 .tk .hc{fill:transparent}
 #board .tki,#vboard .tki{transform:scale(var(--tok))}
 .tk text{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-anchor:middle;fill:var(--ln-t);pointer-events:none}.tk.d text{fill:var(--def)}
-.tk.o .bd{fill:var(--ln);stroke:var(--ln-t);stroke-width:.5}.tk.d .bd{fill:var(--def-t);stroke:var(--def);stroke-width:.6}
-.tk.d .cr{fill:var(--def);stroke:var(--def-t);stroke-width:.35;stroke-linejoin:round}
+.tk.o .bd{fill:var(--ln)}.tk.d .bd{fill:var(--floor);stroke:var(--def);stroke-width:.5}
+.tk .shd{fill:url(#tk-shadow)}.tk .gw{fill:url(#tk-glow)}.tk.o .gw{fill:url(#tk-shade)}.tk.d .gw{color:var(--def)}.tk.c .gw{color:var(--ln)}.tk .lt{fill:url(#tk-ball)}
+:root[data-contrast=high] .tk :is(.shd,.gw,.lt){display:none}@media(prefers-contrast:more){.tk :is(.shd,.gw,.lt){display:none}}
+/* a thin edge in the floor's colour keeps the crescent apart from a coloured zone; the glass court needs none */
+.tk .ce{fill:none;stroke:var(--floor);stroke-width:1.1;stroke-linejoin:round}:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .ce{display:none}
+.tk.d .cr{fill:var(--def);stroke:var(--def);stroke-width:.4;stroke-linejoin:round}
 .tk .fc{fill:var(--ln)}
 .rh{display:none;cursor:grab;touch-action:none}
 .rh .rhh{stroke:transparent;stroke-width:5;fill:none}
-.rh .rhs{stroke:var(--acc);stroke-width:1;fill:none}
-.rh .rha{fill:var(--acc);stroke:#fff;stroke-width:.5;stroke-linejoin:round}
+.rh .rhs{stroke:var(--ln);stroke-width:.8;fill:none}
+.rh .rha{fill:var(--ln)}
 #board[data-tool="sel"] .tk:hover .rh,#board[data-tool="sel"] .tk.on .rh,#board .rh.drag{display:block}
-.tk.c .bd{fill:var(--ln-t);stroke:var(--ln);stroke-width:.6}.tk.c text{fill:var(--ln)}
-.tk .bl{fill:var(--ball);stroke:#3a1a08;stroke-width:.3}.tk .sm{fill:none;stroke:#3a1a08;stroke-width:.25}
-.tk .cn{fill:var(--ball)}.tk .cs{stroke:#fff;stroke-width:.7}
-.ring{fill:none;stroke:var(--ring);stroke-width:.8;stroke-dasharray:1.6 1}
+.tk.c .bd{fill:var(--floor);stroke:var(--ln);stroke-width:.5}.tk.c text{fill:var(--ln)}
+.tk .bl{fill:var(--ball)}.tk .sm{fill:none;stroke:#3a1a08;stroke-width:.25}
+.tk .cn{fill:var(--ball);stroke:var(--ball);stroke-width:.5;stroke-linejoin:round}.tk .cs{stroke:#fff;stroke-width:.7}
+.ring{fill:none;stroke:var(--ln);stroke-width:.55}
 .dg{pointer-events:none}
 
 /* ---------- library */

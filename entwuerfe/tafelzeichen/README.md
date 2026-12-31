@@ -12,3 +12,5 @@ Zum Ausprobieren in einer Kopie: `common.js` und danach eine der Dateien `A.js` 
 <radialGradient id="sv-bl" cx=".34" cy=".26" r=".9"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1a08" stop-opacity=".45"/></radialGradient>
 <radialGradient id="sv-sh"><stop offset=".7" stop-opacity=".38"/><stop offset="1" stop-opacity="0"/></radialGradient>
 ```
+
+**H ist in der App eingebaut** (`src/a1.js`, `src/head.html`, Verläufe `tk-*` in `src/body.html`). Die übrigen Entwürfe passen zum Stand davor (Commit aa9b810).

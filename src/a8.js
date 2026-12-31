@@ -29,11 +29,8 @@ const cdDark=()=>HUD.theme==='dark'||(HUD.theme==='system'&&matchMedia('(prefers
 const cdNow=v=>Array.isArray(v)?v[cdDark()?1:0]:v;
 const cdv=(v,f=x=>x)=>v==null?'transparent':Array.isArray(v)?`light-dark(${f(v[0])},${f(v[1])})`:f(v);
 function cdVars(d){
- const light=f=>cdLum(f)>.75;
  return {'--floor':cdv(d.floor),'--wood':cdv(d.oob),'--paint':cdv(d.paint),'--t3':cdv(d.t3),'--cl':cdv(d.lines),'--ln':cdv(d.ink),'--def':cdv(d.def),'--free':cdv(d.free),
   '--ln-t':cdv(d.ink,cdOn),'--def-t':cdv(d.def,cdOn),
-  // the selection ring and the glow under a chosen line: white, on very light floors the accent
-  '--ring':cdv(d.floor,f=>light(f)?'var(--acc-l)':'#fff'),'--halo':cdv(d.floor,f=>light(f)?'color-mix(in srgb,var(--acc-l) 35%,transparent)':'#fff'),
   '--plank':cdv(d.floor,f=>d.pk?`rgb(0 0 0/${(d.pk*(cdLum(f)<.2?.13:.07)).toFixed(2)})`:'transparent'),
   '--clw':({d:.4,n:.55,k:.8})[d.lw]||.55};
 }
@@ -73,7 +70,7 @@ function cdTile(d){
  return `<svg viewBox="8 -7 134 80" style="${esc(st)}" aria-hidden="true"><defs><pattern id="${pid}" width="6" height="44" patternUnits="userSpaceOnUse"><path class="pkl" d="M0 0V44M3 0V44M0 14H3M3 33H6" stroke-width=".4" fill="none"/></pattern></defs>`
   +courtMarkup('half').replace('url(#pk-half)',`url(#${pid})`)
   +`<g class="ln" style="color:var(--ln)"><path d="M114 56Q97 67 85 51" stroke-width="1.7"/><path class="ah" d="M0 0L-5.6-2.8L-5.6 2.8Z" transform="translate(85 51) rotate(-127)"/></g>`
-  +`<g class="tk o" transform="translate(114 56)"><circle r="7" class="bd"/><text y="2.7" font-size="7.8">1</text></g><g transform="translate(60 36) scale(1.63)">${tokenMarkup({id:'cd',t:'d',n:'X1',x:0,y:0},false,defRot('half',[60,36])).replace(/ data-tk="[^"]*"/,'')}</g></svg>`;
+  +`<g class="tk o" transform="translate(114 56)">${disc(7)}<text y="2.7" font-size="7.8">1</text></g><g transform="translate(60 36) scale(1.63)">${tokenMarkup({id:'cd',t:'d',n:'X1',x:0,y:0},false,defRot('half',[60,36])).replace(/ data-tk="[^"]*"/,'')}</g></svg>`;
 }
 const cdTileHtml=d=>`<label title="${esc(d.name+(d.info?' – '+d.info:''))}" data-cdt="${d.id}"><input type="radio" name="h-court" value="${d.id}"${d.id===HUD.board.court?' checked':''}>${cdTile(d)}<span>${esc(d.name)}</span></label>`;
 const cdTiles=()=>cdAll().map(cdTileHtml).join('');
