@@ -956,7 +956,8 @@ input[type=range],input[type=checkbox],input[type=radio]{padding:0}
 
 /* library, training */
 h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.empty h2,.vdrop h2,.lh h2,.in-txt h2{letter-spacing:-.01em}
-.card{padding:6px;transition:background-color var(--dur),border-color var(--dur)}.card:hover{background:var(--fill2);box-shadow:var(--rim)}
+/* library cards: in the light a faint shadow lifts them off the band of light */
+.card{padding:6px;box-shadow:var(--rim),2px 4px 12px light-dark(rgb(0 0 0/.08),transparent);transition:background-color var(--dur),border-color var(--dur),box-shadow var(--dur)}.card:hover{background:var(--fill2);box-shadow:var(--rim),2px 4px 16px light-dark(rgb(0 0 0/.16),transparent)}
 .card .th{border:0;border-radius:18px;overflow:hidden}.card .cb{padding:12px 10px 10px}
 .tag{border-radius:999px;padding:2px 10px;font-weight:500;color:color-mix(in srgb,var(--ink) 70%,var(--mute))}.tag.own{color:var(--ink)}.facts div,.mstage,.cat0,.thb{border-radius:16px}
 .filters{border-bottom:0;padding-bottom:4px}
