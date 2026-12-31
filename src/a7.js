@@ -343,7 +343,7 @@ function introCards(){
  return c;
 }
 function introArt(a){
- if(a==='logo')return '<svg class="in-logo" viewBox="6.75 8 48 48"><path d="M53 12H32a20 20 0 0 0 0 40h21" fill="none" stroke="currentColor" stroke-width="7"/><path d="M53 24H37a8 8 0 0 0 0 16h16z" fill="var(--acc)"/></svg>';
+ if(a==='logo')return '<svg class="in-logo" viewBox="7 7 50 50"><path d="M30.5 8.05A24 24 0 0 0 30.5 55.95V49.44A17.5 17.5 0 0 1 30.5 14.56z" fill="currentColor"/><path d="M30.5 25H26a7 7 0 0 0 0 14H30.5zM33.5 8.05A24 24 0 0 1 47.33 13.54C45.32 18.43 44.24 24.42 44.09 30.5H33.5zM49.64 15.73A24 24 0 0 1 55.95 30.5H46.95C47.09 25.25 47.99 20.07 49.64 15.73zM33.5 55.95A24 24 0 0 0 47.33 50.46C45.32 45.57 44.24 39.58 44.09 33.5H33.5zM49.64 48.27A24 24 0 0 0 55.95 33.5H46.95C47.09 38.75 47.99 43.93 49.64 48.27z" fill="var(--acc)"/></svg>';
  if(a==='board'){const dg=normDiagram(INTRO_DG);return `<svg class="dg sm" viewBox="${INTRO_VB}" preserveAspectRatio="xMidYMid meet">${courtMarkup(dg.court)}${layerMarkup(dg.frames[0])}</svg>`}
  if(a==='stack')return `<div class="in-stack">${['zone','grp','play'].map(n=>`<span>${ic(n,18)}<b></b><b></b></span>`).join('')}</div>`;
  return `<span class="in-ico">${ic(a,44)}</span>`;
