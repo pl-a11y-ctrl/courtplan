@@ -2,8 +2,8 @@
 // Zonenlinien verlängert, Ball-Korb-Linie), chosen for each step: shown on the board, in the step pictures and in saved
 // plays, taken over by a new step, switched off in a single step, copied to all steps, mirrored on the full court, and
 // never in the way of drawing. Runs against index.html (build first with sh build.sh). Ends with ALL GUIDE CHECKS PASSED, or exit 1.
-const {chromium}=require('playwright'),path=require('path');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const near=(a,b,e=.6)=>Math.abs(a[0]-b[0])<=e&&Math.abs(a[1]-b[1])<=e;
 // the segments of the guide path in an element: [[x1,y1],[x2,y2]] each
@@ -15,6 +15,7 @@ const checked=p=>p.evaluate(()=>[...document.querySelectorAll('#guides [data-g]'
 const tick=async(p,id)=>{await p.click(`#guides [data-g="${id}"]`);await p.waitForTimeout(450)};
 
 (async()=>{
+ const srv=await serve();URL=srv.url+'index.html';
  const br=await chromium.launch();
  try{
   const ctx=await br.newContext({viewport:{width:1366,height:860},deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];
@@ -101,6 +102,6 @@ const tick=async(p,id)=>{await p.click(`#guides [data-g="${id}"]`);await p.waitF
   ok(!e2.length,'phone: no page errors '+e2.join(' | '));
   await ph.close();
  }catch(e){ok(false,e.message.split('\n')[0])}
- finally{await br.close()}
+ finally{await br.close();srv.close()}
  console.log(fails?fails+' FAILED':'ALL GUIDE CHECKS PASSED');process.exit(fails?1:0);
 })();

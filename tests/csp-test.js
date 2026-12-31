@@ -58,7 +58,9 @@ async function makeVideo(br){
  await ctx.addInitScript(()=>{window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push(e.effectiveDirective+' '+String(e.blockedURI||'').slice(0,60)),true)});
  const out=[];await ctx.route('**/*',r=>{const u=r.request().url();if(/^(http:\/\/localhost[:/]|data:|blob:)/.test(u))return r.continue();out.push(u);return r.abort()});
  const p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
- const go=async h=>{await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(400)};
+ // closing a window or the settings takes its history entry back a moment later; only then may the address change, or that
+ // step back would undo it
+ const go=async h=>{await p.waitForFunction(()=>!(history.state&&history.state.cpLayer));await p.evaluate(h=>{location.hash=h},h);await p.waitForTimeout(400)};
  const csp=()=>p.evaluate(()=>window.__csp.splice(0));
  try{
   // 1. using the app hits the policy nowhere

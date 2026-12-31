@@ -1,14 +1,15 @@
 // node tests/folgeschritte-test.js – the setting „Kleine Änderungen in Folgeschritte“ (off by default): a small nudge or
 // turn of a figure in one step is made in the later steps too; big moves are not; undo takes it all back (build first: sh build.sh).
 // Ends with ALL CARRY CHECKS PASSED, or exit 1.
-const path=require('path'),{chromium}=require('playwright'),introSeen=require('./intro-seen');
-const URL='file://'+path.join(__dirname,'..','index.html');
+const {chromium}=require('playwright'),introSeen=require('./intro-seen'),serve=require('./serve');
+let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const near=(a,b,e=.15)=>Math.abs(a-b)<=e;
 const board=p=>p.waitForTimeout(450).then(()=>p.evaluate(()=>{const b=JSON.parse(localStorage.getItem('courtplan.board'));return {cur:b.cur,frames:b.frames}}));
 const scr=(p,x,y)=>p.evaluate(([x,y])=>{const q=new DOMPoint(x,y).matrixTransform(document.querySelector('#board').getScreenCTM());return {x:q.x,y:q.y}},[x,y]);
 const tok=(S,f,id='o1')=>S.frames[f].tokens.find(t=>t.id===id);
 (async()=>{
+ const srv=await serve();URL=srv.url+'index.html';
  const br=introSeen(await chromium.launch());
  try{
   const ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -45,6 +46,6 @@ const tok=(S,f,id='o1')=>S.frames[f].tokens.find(t=>t.id===id);
   ok(!errs.length,'no page errors '+errs.join(' | '));
   await ctx.close();
  }catch(e){ok(false,e.message.split('\n')[0])}
- finally{await br.close()}
+ finally{await br.close();srv.close()}
  console.log(fails?fails+' FAILED':'ALL CARRY CHECKS PASSED');process.exit(fails?1:0);
 })();
