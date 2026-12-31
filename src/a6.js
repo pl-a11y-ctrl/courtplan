@@ -1,5 +1,20 @@
 // ---------- live mode
 const LV={p:null,i:0,run:false,t0:0,acc:0,beeped:false,iv:0,seg:-1,ac:null,stop:null,wl:null,st:null};
+// the clock is drawn like the one in the hall: seven segments per digit, those that are off shimmer through. Every place
+// stays in the page (from the right: seconds, colon, minutes, the plus of the overtime), so a change only switches lamps.
+// The time as text is there too, for screen readers.
+const SEG7=(()=>{const H=y=>`M6.8 ${y}l5.5-5.5h35.4l5.5 5.5-5.5 5.5H12.3z`,V=(x,y)=>`M${x} ${y+1.3}l5.5 5.5v30.9l-5.5 5.5-5.5-5.5V${y+6.8}z`;
+ return [H(5.5),V(54.5,5.5),V(54.5,50),H(94.5),V(5.5,50),V(5.5,5.5),H(50)]})(); // a top, b, c, d bottom, e, f, g middle
+const SEG7ON=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+function clockShow(t){
+ const e=$('#l-time');if(e.dataset.t===t)return;e.dataset.t=t;
+ if(!e.firstChild){const svg=(c,w,d)=>`<svg class="${c}" viewBox="0 0 ${w} 100" preserveAspectRatio="xMaxYMid slice"><g transform="skewX(-6) translate(5)">${d.map(x=>`<path d="${x}"/>`).join('')}</g></svg>`,n=svg('n',60,SEG7);
+  e.innerHTML='<span class="sr"></span><div class="cd" aria-hidden="true">'+svg('p',34,['M13 34h8v12h12v8H21v12h-8V54H1v-8h12z'])+n+n+n+svg('c',16,['M2 25h12v12H2z','M2 63h12v12H2z'])+n+n+'</div>'}
+ e.firstChild.textContent=t;const cd=e.lastChild,dg=t.replace(/\D/g,'').slice(-5);cd.classList.toggle('long',t.length>5);
+ cd.querySelector('.p').classList.toggle('off',t[0]!=='+');
+ cd.querySelectorAll('.n').forEach((s,i)=>{const x=dg[dg.length-5+i],on=x===undefined?'':SEG7ON[x];s.classList.toggle('off',!on);
+  if(on)s.querySelectorAll('path').forEach((q,j)=>q.classList.toggle('on',on.includes('abcdefg'[j])))});
+}
 const liveEl=()=>LV.acc+(LV.run?Date.now()-LV.t0:0);
 function startLive(){
  const p=planById(curPlan);if(!p||!blocksOf(p).length)return;
@@ -13,7 +28,7 @@ function tickLive(){
  // with sub-timers the big clock and the bar show the running part, the line below what is left of the block
  let i=0,from=0;while(i<sg.length-1&&el>=from+sg[i].sec*1000){from+=sg[i].sec*1000;i++}
  const ptot=sg.length?sg[i].sec*1000:tot,prem=from+ptot-el,secs=prem>=0?Math.ceil(prem/1000):Math.floor(-prem/1000);
- $('#l-time').textContent=(prem<0?'+':'')+mmss(secs);
+ clockShow((prem<0?'+':'')+mmss(secs));
  if(sg.length){
   $('#l-rem').textContent=rem>=0?`Block noch ${mmss(Math.ceil(rem/1000))}`:'Block ist vorbei';
   if(i!==LV.seg){if(LV.run&&LV.seg>=0&&i>LV.seg)beep(1);LV.seg=i;
