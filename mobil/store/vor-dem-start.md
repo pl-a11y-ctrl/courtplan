@@ -35,7 +35,7 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 ## Rund um das Geld
 
 - [ ] Gewerbe anmelden und steuerliche Einordnung klären, zum Beispiel Kleinunternehmerregelung
-- [ ] Google-Konto mit Händlerstatus. Google will laut eigener Ankündigung ab März 2027 Anschrift und Telefonnummer von Händlern weltweit anzeigen. Der Status muss bis 1. Februar 2027 gemeldet sein. Ein Postfach reicht laut Berichten nicht.
+- [ ] Google-Konto mit Händlerstatus. Wer Geld verdient, gilt als Händler. Bei einem persönlichen Konto zeigt Google dann Anschrift und Telefonnummer öffentlich, laut Berichten ab März 2027 weltweit und ohne Postfach. Bestehende Konten müssen den Status bis 1. Februar 2027 melden. Vorher klären, welche Anschrift du nutzen willst.
 - [ ] Gebühr von Google einrechnen: nach Fachberichten rund 15 % bei Abos. In der Play Console prüfen.
 
 ## Mit einer Anwältin oder einem Anwalt klären
