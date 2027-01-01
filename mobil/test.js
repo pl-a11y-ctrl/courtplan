@@ -18,19 +18,22 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  const [dev]=await _android.devices();if(!dev)throw new Error('kein Gerät');
  const errs=[],hook=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})};
  const open=async()=>{sh(`am start -W -n ${PKG}/app.courtplan.MainActivity`);step('started');const p=await(await dev.webView({pkg:PKG},{timeout:60000})).page();hook(p);await p.waitForFunction(()=>document.querySelector('#board *')&&!document.querySelector('.splash'),null,{timeout:60000});return p};
- step('device found');sh('svc wifi disable; svc data disable');sh('pm clear '+PKG);
+ step('device found');sh('svc wifi disable; svc data disable');sh('pm clear '+PKG);sh('settings put secure immersive_mode_confirmations confirmed');
+ const wv=+(/Current WebView package \(name, version\): \([^,]+, (\d+)/.exec(sh('dumpsys webviewupdate'))||[])[1]||0;step('web view '+wv);
+ if(wv&&wv<123){sh(`am start -W -n ${PKG}/app.courtplan.MainActivity`);ok(await until(()=>/Ein Update fehlt noch/.test(ui()),30000),'a web view that is too old: the app says what to do');shot('1-veraltet');await dev.close().catch(()=>{});done=true;console.log(fails?fails+' ANDROID CHECKS FAILED':'ALL ANDROID CHECKS PASSED');process.exit(fails?1:0)}
  let p=await open();
  ok(true,'starts without the network, on Android '+sh('getprop ro.build.version.release').trim()+', web view '+(/Chrome\/(\d+)/.exec(await p.evaluate(()=>navigator.userAgent))||[])[1]);
  ok(await until(()=>p.$eval('#intro',e=>e.open)),'the introduction comes at the first start');shot('1-einfuehrung');
  await p.evaluate(()=>{document.querySelector('#intro').close();localStorage.setItem('courtplan.intro','1')});await wait(700);shot('2-tafel');
  const g=await p.evaluate(()=>{const t=document.querySelector('.top'),b=document.querySelector('.brand svg').getBoundingClientRect(),c=s=>getComputedStyle(t)[s];return {top:parseFloat(c('paddingTop')),logo:b.top,sw:!!navigator.serviceWorker.controller,over:document.documentElement.scrollWidth-innerWidth}});
- ok(g.logo>=20||g.top===0,'the header stands clear of the status bar '+JSON.stringify(g));ok(!g.sw&&g.over<=0,'no service worker, nothing sticks out');
+ const y=await until(()=>{const m=/<node [^>]*class="android.webkit.WebView"[^>]*bounds="\[\d+,(\d+)\]/.exec(ui());return m?[+m[1]]:null}),px=await p.evaluate(()=>devicePixelRatio);g.web=y?y[0]/px:-1;
+ ok(g.web+g.logo>=24,'the header stands clear of the status bar '+JSON.stringify(g));ok(!g.sw&&g.over<=0,'no service worker, nothing sticks out');
  ok(await p.evaluate(()=>[...document.querySelectorAll('#dsdlg [data-only=native]')].every(e=>!e.hidden)&&[...document.querySelectorAll('#dsdlg [data-only=app]')].every(e=>e.hidden)),'the privacy note is the one for this app');
  // back: the history of the page, then the home screen
  await p.evaluate(()=>{location.hash='bibliothek'});await wait(700);shot('3-bibliothek');sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>location.hash==='#tafel'||!location.hash)),'back goes to the board');
  // kept after the app was stopped
  await p.evaluate(()=>{localStorage.setItem('courtplan.probe','da')});await p.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('probe',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{const t=r.result.transaction('a','readwrite');t.objectStore('a').put(new Blob(['abc']),'b');t.oncomplete=ok;t.onerror=no}}));
- await wait(1500);sh('input keyevent 3');await wait(1500);sh('am force-stop '+PKG);p=await open();
+ await wait(1500);sh('input keyevent 3');await wait(1500);sh('am force-stop '+PKG);await until(()=>!dev.webViews().some(w=>w.pkg()===PKG));p=await open();
  ok(await p.evaluate(async()=>localStorage.getItem('courtplan.probe')==='da'&&await new Promise(ok=>{const r=indexedDB.open('probe',1);r.onsuccess=()=>{const q=r.result.transaction('a').objectStore('a').get('b');q.onsuccess=()=>q.result?q.result.text().then(t=>ok(t==='abc')):ok(false)}})),'what was stored is there after a restart');
  ok(!await p.$eval('#intro',e=>e.open),'the introduction does not come again');
  // export through the app's own way
@@ -52,7 +55,8 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  await p.evaluate(()=>document.querySelector('#sb-print').click());ok(await until(()=>/printspooler/i.test(top()),20000),'print opens the print window of Android');await wait(5000);shot('11-drucken');sh('input keyevent 4');await until(()=>top().includes(PKG));await wait(600);
  if(await p.evaluate(()=>!document.querySelector('#sysheet').hidden))sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>document.querySelector('#sysheet').hidden&&location.hash==='#system')),'back closes the sheet');
  // the running training keeps the screen on
- const on=()=>/KEEP_SCREEN_ON/.test(sh(`dumpsys window windows | grep -A30 'Window #.*${PKG}' || true`));
+ const on=()=>sh('dumpsys window windows').split(/^ *Window #/m).filter(w=>w.split('\n')[0].includes(PKG+'/')).some(w=>/KEEP_SCREEN_ON/.test(w));
+ ok(!on(),'the screen may go dark while nothing runs');
  await p.evaluate(()=>{window.__w=null;navigator.wakeLock.request('screen').then(w=>{window.__w=w})});ok(await until(on),'the screen stays on');
  await p.evaluate(()=>__w.release());ok(await until(()=>!on()),'… and may go dark again afterwards');
  // presenting in full screen, out with back

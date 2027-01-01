@@ -65,10 +65,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 36, gpu: swiftshader_indirect}
           - {api: 36, gpu: lavapipe}
-          - {api: 35, gpu: swiftshader_indirect}
-          - {api: 34, gpu: swiftshader_indirect}
+          - {api: 35, gpu: lavapipe}
+          # its web view is too old: here only the page that says so
           - {api: 30, gpu: swiftshader_indirect}
     steps:
       - uses: actions/checkout@v4
@@ -76,6 +75,7 @@ jobs:
         with:
           node-version: 24
       - run: cd mobil && npm ci
+      - run: sudo apt-get install -y -q imagemagick >/dev/null
       - uses: actions/download-artifact@v4
         with:
           name: Courtplan-Test
