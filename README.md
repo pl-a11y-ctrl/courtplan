@@ -1,6 +1,6 @@
 # Courtplan
 
-Taktiktafel, Bibliothek, Trainingspläne und Video-Zeichnungen für Basketball. Courtplan läuft im Browser und als installierbare App auf PC, Tablet und Handy, auch offline.
+Taktiktafel, Bibliothek, Trainingspläne, Spielsystem und Video-Zeichnungen für Basketball. Courtplan läuft im Browser und als installierbare App auf PC, Tablet und Handy, auch offline.
 
 **App:** https://pl-a11y-ctrl.github.io/courtplan/
 
@@ -27,6 +27,10 @@ Beim Öffnen kommt zuerst der leere Hintergrund, bei längerem Laden mit einem z
 ## Videobibliothek
 
 Was sich nicht zeichnen lässt (Wurftechnik, Beinarbeit, Ballhandling …), kommt als Video in die Bibliothek: „Video hinzufügen“, dann eine eigene Datei oder ein Link. Das Programm dazu ist `src/l1.js`. Der Eintrag liegt bei den anderen Einträgen (`kind:'video'`, mit kleinem Vorschaubild), die Videodatei in einer eigenen IndexedDB `courtplan-videos` nur auf dem Gerät: Sie wird nie hochgeladen und ist nie im Export. Beim Zuschneiden (Anfang, Ende, Bildausschnitt) bleibt die Datei ganz; der Eintrag merkt sich nur `from`, `to` und `crop`. Fehlt die Datei auf einem anderen Gerät, sagt der Eintrag das und nimmt die Datei neu an. Das Vorschaubild ist ein Standbild aus der Datei oder eine Zeichnung von der Taktiktafel („Auf der Tafel zeichnen“ im Formular, auch für Links). Die Zeichnung liegt als `cover` im Eintrag, nicht als Bild: Sie folgt Hell und Dunkel und lässt sich später ändern. Solange man sie zeichnet, bleibt der eigene Entwurf auf der Tafel unberührt. Links öffnen sich auf ihrer eigenen Seite, denn die Content-Security-Policy lässt keine fremden Inhalte in die App.
+
+## Spielsystem
+
+Im Bereich „Spielsystem“ steht, was eine Mannschaft spielt: Spielzüge, Actions und Videos aus der Bibliothek und Regeln in Worten, geordnet nach Spiellagen in Angriff und Verteidigung, jeweils mit Ansage, Stand (Geplant, Im Aufbau, Sitzt) und Triggern („Wenn … dann …“). Dazu kommen Prinzipien und die Rollen der Positionen 1 bis 5. Einträge aus der Bibliothek sind verknüpft, nicht kopiert. „Spielblatt“ zeigt alles kompakt für die Bank und druckt es auf A4. Das Programm ist `src/g1.js`, gespeichert wird in der eigenen Liste `systems`; Export, Import und „Als Datei teilen“ nehmen sie mit.
 
 ## Präsentieren
 
@@ -78,6 +82,7 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `steal-test.js`: Laufweg einer Verteidigerin durch einen Pass – im Auswahl-Fenster „Steal: Ja / Nein“; bei Ja bekommt sie den Ball dort, wo sie den Pass kreuzt, und er läuft mit ihr weiter
 - `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
 - `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
+- `spielsystem-test.js`: das Spielsystem – alte Datenbank ohne Verlust erweitern, Spielzüge verknüpfen, Regeln, Trigger, Stand, Reihenfolge, für eine Lage zeichnen, Spielblatt und Druck, Teilen, Import und Kopie, gelöschte Bibliothekseinträge, Claude-Version
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
 - `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version

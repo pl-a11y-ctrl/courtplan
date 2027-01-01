@@ -20,8 +20,8 @@ function drawLib(){
 function dupItem(it){const cp={...clone(it),id:uid(),title:(it.title||'')+' (Kopie)',points:ptsArr(it.points),updated:Date.now()};delete cp.sample;put('items',cp);return cp}
 function delItem(it){
  drop('items',it.id);vfDropLater(it);if(B.editId===it.id){B.editId=null;renderBoardInfo()}
- if(view==='bibliothek')renderLib();
- toast(`„${it.title}“ gelöscht`,{label:'Rückgängig',fn:()=>{put('items',it);if(view==='bibliothek')renderLib()}});
+ refresh('items');
+ toast(`„${it.title}“ gelöscht`,{label:'Rückgängig',fn:()=>{put('items',it);refresh('items')}});
 }
 
 // ---------- dialog
@@ -66,20 +66,21 @@ function openItem(id){
  };
  showDlg();
 }
+const pickRow=it=>`<li><span class="pth">${thumbHTML(it)}</span><span class="pi"><b>${esc(it.title)}</b><small>${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)} · ${num(it.minutes)} Min${it.sample?'':' · eigene'}</small></span><button class="btn" data-add="${esc(it.id)}">Hinzufügen</button></li>`;
 function openPicker(){
  const p=planById(curPlan);if(!p)return;stopM();
  dlg.setAttribute('aria-label','Übung hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(p.title||'Trainingsplan')}</p><h2>Übung hinzufügen</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><input type="search" id="pk-q" placeholder="Suchen: Titel oder Kategorie" aria-label="Übungen durchsuchen"><ul class="pick" id="pk-list"></ul></div>`;
  const all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),...libSamples()];
- const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(it=>!q||(it.title+' '+it.cat+' '+(KIND[it.kind]||'')).toLowerCase().includes(q)).map(it=>`<li><span class="pth">${thumbHTML(it)}</span><span class="pi"><b>${esc(it.title)}</b><small>${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)} · ${num(it.minutes)} Min${it.sample?'':' · eigene'}</small></span><button class="btn" data-add="${esc(it.id)}">Hinzufügen</button></li>`).join('')||`<li>${all.length?'Keine Treffer.':'Noch keine eigenen Einträge. Die Beispiele sind ausgeblendet („Ansicht anpassen“ → Bibliothek).'}</li>`};
+ const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(it=>!q||(it.title+' '+it.cat+' '+(KIND[it.kind]||'')).toLowerCase().includes(q)).map(pickRow).join('')||`<li>${all.length?'Keine Treffer.':'Noch keine eigenen Einträge. Die Beispiele sind ausgeblendet („Ansicht anpassen“ → Bibliothek).'}</li>`};
  list();$('#pk-q').addEventListener('input',list);
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){dlg.close();return}
   if(b.dataset.add){const it=findItem(b.dataset.add),pl=planById(curPlan);if(it&&pl){addToPlan(pl,it);b.textContent='Hinzugefügt';setTimeout(()=>{b.textContent='Noch einmal'},1200)}}};
  showDlg();$('#pk-q').focus();
 }
-function showCopyFallback(text){
- stopM();dlg.setAttribute('aria-label','Plan als Text');
- dlg.innerHTML=`<div class="mh"><div><p class="kick">Kopieren war nicht möglich</p><h2>Plan als Text</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><p>Text markieren und kopieren:</p><textarea id="cp-t" rows="14" readonly></textarea></div>`;
+function showCopyFallback(text,what='Plan als Text'){
+ stopM();dlg.setAttribute('aria-label',what);
+ dlg.innerHTML=`<div class="mh"><div><p class="kick">Kopieren war nicht möglich</p><h2>${what}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><p>Text markieren und kopieren:</p><textarea id="cp-t" rows="14" readonly></textarea></div>`;
  $('#cp-t').value=text;dlg.onclick=e=>{const b=e.target.closest('button');if(b&&b.hasAttribute('data-close'))dlg.close()};
  showDlg();$('#cp-t').select();
 }

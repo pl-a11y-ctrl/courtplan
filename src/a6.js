@@ -252,13 +252,14 @@ document.addEventListener('keydown',e=>{
 
 // ---------- routing & boot
 function route(){
- const h=location.hash.slice(1),prev=view;view=['tafel','bibliothek','training','video'].includes(h)?h:'tafel';
+ const h=location.hash.slice(1),prev=view;view=['tafel','bibliothek','training','system','video'].includes(h)?h:'tafel';
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
  const go=glide($('.nav'));$$('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));go();
  if(view!=='tafel')stopAnim();
  if(CV&&view!=='tafel')cvEnd(true,true);
+ if(view!=='system')syBlatt(false);
  if(view==='video')vEnter();else vLeave();
- if(view==='bibliothek')renderLib();else if(view==='training')renderTraining();else if(view==='video')vRender(true);else renderBoard(true);
+ if(view==='bibliothek')renderLib();else if(view==='training')renderTraining();else if(view==='system')renderSystem();else if(view==='video')vRender(true);else renderBoard(true);
  if(prev!==view)window.scrollTo(0,0);
  hudRoute();
 }
@@ -293,7 +294,7 @@ $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 // address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
 const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
- {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()},
+ {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()},{k:'sysheet',open:()=>!$('#sysheet').hidden,close:()=>syBlatt(false)},
  {k:'solo',open:()=>PR.solo,close:()=>prSolo(false)}];
 let laySkip=0;
 function laySync(){
@@ -308,7 +309,7 @@ function layInit(){
  const mo=new MutationObserver(laySync);
  for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
- for(const s of ['#tmore','#hud','#live','#out'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
+ for(const s of ['#tmore','#hud','#live','#out','#sysheet'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{
   if(laySkip){laySkip--;return}
   const d=(e.state&&e.state.cpLayer)||0;

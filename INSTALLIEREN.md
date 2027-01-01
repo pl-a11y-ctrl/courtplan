@@ -52,10 +52,10 @@ Ist Courtplan schon installiert, verschwindet der Eintrag „App installieren“
 
 ## Deine Daten
 
-- **Bibliothek, Trainingspläne und Video-Zeichnungen** liegen **nur auf dem jeweiligen Gerät**. Oben steht dann „Auf diesem Gerät gespeichert“. Ein Klick darauf zeigt, wie viel Platz belegt ist und wann du zuletzt exportiert hast.
+- **Bibliothek, Trainingspläne, Spielsysteme und Video-Zeichnungen** liegen **nur auf dem jeweiligen Gerät**. Oben steht dann „Auf diesem Gerät gespeichert“. Ein Klick darauf zeigt, wie viel Platz belegt ist und wann du zuletzt exportiert hast.
 - Handy, Tablet und Computer gleichen sich **nicht** von selbst ab. Zum Übertragen gibt es Dateien:
   - **Alles exportieren:** In der Bibliothek auf das Symbol mit dem Pfeil nach unten. Es entsteht eine Datei `courtplan-JJJJ-MM-TT.courtplan.json`. Auf dem Handy öffnet sich das Teilen-Menü (AirDrop, Messenger, Mail, Dateien …).
-  - **Einzelnes teilen:** Im Eintrag, im Trainingsplan oder in der Videoliste auf **„Als Datei teilen“**.
+  - **Einzelnes teilen:** Im Eintrag, im Trainingsplan, im Spielsystem oder in der Videoliste auf **„Als Datei teilen“**.
   - **Importieren:** In der Bibliothek auf das Symbol mit dem Pfeil nach oben und die Datei wählen. Am Computer kannst du die Datei auch einfach auf die Bibliothek ziehen. Ist die App am Computer installiert (Chrome oder Edge), bietet das System bei einer `.courtplan.json`-Datei auch „Öffnen mit → Courtplan“ an.
   - Vor dem Übernehmen zeigt Courtplan, was neu ist und was sich ändert. Bei gleichen Einträgen gewinnt der neuere. **„Rückgängig“** im Hinweis unten macht den Import wieder rückgängig.
 - Videodateien sind nie im Export, nur die Einträge und Zeichnungen dazu. Auf dem neuen Gerät wählst du die Datei wieder aus. Aus der Bibliothek holst du sie vorher mit „Video sichern“ heraus. Links gehen mit.
@@ -72,7 +72,7 @@ Die Claude-Version bleibt, wie sie ist, und speichert weiter in deinem Claude-Ko
 
 In der App steht dieser Hinweis auch: oben auf „Auf diesem Gerät gespeichert“ tippen, dann auf **Datenschutz**.
 
-- **Deine Inhalte bleiben auf dem Gerät.** Spielzüge, Übungen, Trainingspläne, Video-Zeichnungen und deine Ansicht liegen nur im Speicher des Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.
+- **Deine Inhalte bleiben auf dem Gerät.** Spielzüge, Übungen, Trainingspläne, Spielsysteme, Video-Zeichnungen und deine Ansicht liegen nur im Speicher des Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.
 - **Videos** werden nie hochgeladen. Videodateien in der Bibliothek liegen nur auf deinem Gerät. Ein Link öffnet eine andere Seite, dort gelten ihre Regeln.
 - **Beim Laden der App** kommen die Programmdateien von GitHub Pages. GitHub sieht dabei wie jeder Webserver deine IP-Adresse und deinen Browser, aber keine Inhalte aus Courtplan ([Datenschutzerklärung von GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), englisch). Danach läuft die App auch ohne Internet. Eine Schutzregel im Browser (Content-Security-Policy) sorgt dafür, dass die App nichts von anderen Adressen lädt und nichts an andere Adressen schickt.
 - **Export-Dateien** enthalten alles außer den Videodateien, als lesbaren Text. Wer eine Datei bekommt, kann alles darin lesen. Gib sie nur an Leute weiter, die es sehen sollen.

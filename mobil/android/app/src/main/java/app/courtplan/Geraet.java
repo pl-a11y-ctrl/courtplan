@@ -7,6 +7,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.util.Base64;
 import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
@@ -30,7 +32,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** What the page cannot do in a web view (src/n1.js calls it): save and share files, keep the screen on, colour the status bar. */
+/** What the page cannot do in a web view (src/n1.js calls it): save, share and print, keep the screen on, colour the status bar. */
 @CapacitorPlugin(name = "Geraet")
 public class Geraet extends Plugin {
 
@@ -200,6 +202,26 @@ public class Geraet extends Plugin {
                 .setOnCancelListener(dialog -> done(call, false))
                 .show()
         );
+    }
+
+    /** Prints what the page shows; its print styles decide what goes on the paper. */
+    @PluginMethod
+    public void drucken(PluginCall call) {
+        String name = call.getString("name", "Courtplan");
+        getActivity().runOnUiThread(() -> {
+            PrintManager printer = (PrintManager) getActivity().getSystemService(Context.PRINT_SERVICE);
+            if (printer == null) {
+                call.reject("Kein Druckdienst");
+                return;
+            }
+            try {
+                PrintAttributes paper = new PrintAttributes.Builder().setMediaSize(PrintAttributes.MediaSize.ISO_A4).build();
+                printer.print(name, bridge.getWebView().createPrintDocumentAdapter(name), paper);
+                call.resolve();
+            } catch (RuntimeException e) {
+                call.reject("Nicht gedruckt", e);
+            }
+        });
     }
 
     private void save(PluginCall call, Datei d) {

@@ -1,4 +1,4 @@
-// ---------- the store app (mobil/): the same page inside an Android app, whose web view cannot save or share files and keep
+// ---------- the store app (mobil/): the same page inside an Android app, whose web view cannot save, share or print and keep
 // the screen on by itself. The native side is mobil/android/…/Geraet.java; in every browser this file does nothing.
 const NATIVE=APP_MODE==='app'&&!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
 const nat=(method,o={},plugin='Geraet')=>Capacitor.nativePromise(plugin,method,o);

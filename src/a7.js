@@ -362,7 +362,7 @@ function introArt(a){
 function introMaybe(){
  if(APP_MODE!=='app'||IN.shown)return;
  const v=introGet('l');if(v==='1'||introGet('s')==='1')return;
- const used=(LS_FOUND||[]).some(k=>k!==INTRO_KEY)||S.items.some(o=>!o.sample)||S.plans.length>0||S.videos.length>0;
+ const used=(LS_FOUND||[]).some(k=>k!==INTRO_KEY)||S.items.some(o=>!o.sample)||S.plans.length>0||S.videos.length>0||S.systems.length>0;
  if(used&&v!=='0'){introMark('1');return}
  setTimeout(()=>{
   if(IN.shown)return;

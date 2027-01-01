@@ -10,7 +10,7 @@ Das braucht Node 24, Java 21 und das Android-SDK (`ANDROID_HOME`). Ohne das alle
 
 - `capacitor.config.json`: Kennung `app.courtplan`. Nach dem ersten Hochladen zu Google Play lässt sie sich nicht mehr ändern.
 - `android/…/MainActivity.java`: Start, Vollbild, Zurück-Taste
-- `android/…/Geraet.java` mit `src/n1.js`: Dateien speichern und teilen, Bildschirm anlassen, Farbe der Statusleiste
+- `android/…/Geraet.java` mit `src/n1.js`: Dateien speichern und teilen, drucken, Bildschirm anlassen, Farbe der Statusleiste
 - `test.js`: prüft die Test-App auf einem Gerät oder Emulator (`node test.js bilder`)
 - `store/`: Texte und Antworten für Google Play, Entwurf der Datenschutzseite
 

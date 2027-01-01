@@ -10,7 +10,7 @@ Alles zum Hineinkopieren in die Play Console. Die Zahl in Klammern ist die Höch
 
 **Vollständige Beschreibung (4000):**
 
-Courtplan ist Taktiktafel, Übungsbibliothek und Trainingsplaner für Basketball in einer App.
+Courtplan ist Taktiktafel, Übungsbibliothek, Trainingsplaner und Spielsystem für Basketball in einer App.
 
 TAKTIKTAFEL
 Zeichne Laufwege, Dribblings, Pässe und Blöcke auf das halbe oder ganze Feld. Leg mehrere Schritte an, tippe auf „Abspielen“, und alle laufen los.
