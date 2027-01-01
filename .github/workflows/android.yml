@@ -1,0 +1,77 @@
+# Builds the Android app (mobil/) and checks it on an emulator. The artifact „Courtplan-Test“ is the app to try out; with the
+# upload key in the secrets there is also „Courtplan-Google-Play“, the signed file for the Play Console.
+name: Android-App
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['mobil/**', 'src/**', 'build.sh', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobil
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: mobil/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: sh build.sh
+        working-directory: .
+      - run: npm ci
+      - run: npm run sync
+      - name: Build and check the code
+        run: cd android && ./gradlew --no-daemon assembleDebug lintRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Courtplan-Test
+          path: mobil/android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Signed file for Google Play
+        if: github.ref == 'refs/heads/main'
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          COURTPLAN_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEY" ]; then echo "no upload key yet: nothing to sign"; exit 0; fi
+          export COURTPLAN_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          echo "$KEY" | base64 -d > "$COURTPLAN_KEYSTORE"
+          cd android && ./gradlew --no-daemon bundleRelease
+          rm -f "$COURTPLAN_KEYSTORE"
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with:
+          name: Courtplan-Google-Play
+          path: mobil/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: ignore
+      - name: The emulator may use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Check on an Android phone (emulator)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          working-directory: mobil
+          script: adb install -r android/app/build/outputs/apk/debug/app-debug.apk && node test.js bilder > test.log 2>&1; R=$?; cat test.log; node -e "for(const l of require('fs').readFileSync('test.log','utf8').split('\n').filter(l=>/^FAIL|CHECKS/.test(l)).slice(0,9))console.log('::'+(/^FAIL|FAILED/.test(l)?'error':'notice')+'::'+l)"; exit $R
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Bilder
+          path: mobil/bilder

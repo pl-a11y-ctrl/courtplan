@@ -119,6 +119,7 @@ function expData(sel){
 // a file leaves the app: on phones and tablets through the share menu when it takes files, else as a download.
 // Throws {code:'declined'} when the person closes the share menu.
 async function appSave(blob,filename){
+ if(NATIVE)return natSave(blob,filename);
  let file=null;try{file=new File([blob],filename,{type:blob.type||'application/octet-stream'})}catch(e){}
  if(file&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.share){
   let can=false;try{can=navigator.canShare({files:[file]})}catch(e){}
@@ -255,7 +256,7 @@ ioDlg.addEventListener('click',e=>{if(e.target===ioDlg){ioDlg.close();return}con
 ioDlg.addEventListener('close',()=>{IO.data=null});
 // the privacy notice: opened from the storage window, which stays open beneath it; one text for each build
 {const d=$('#dsdlg');d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#ds-x,[data-close-ds]'))d.close()});
- $$('[data-only]',d).forEach(el=>{el.hidden=el.dataset.only!==APP_MODE})}
+ $$('[data-only]',d).forEach(el=>{el.hidden=!el.dataset.only.split(' ').includes(NATIVE?'native':APP_MODE)})}
 $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';impFile(f)});
 {const s=$('#status');s.addEventListener('click',()=>ioOpen('status'));s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ioOpen('status')}})}
 // a file dropped on the library is imported; a JSON file dropped anywhere else that nobody takes is imported as well,

@@ -1,0 +1,7 @@
+{
+  "appId": "app.courtplan",
+  "appName": "Courtplan",
+  "webDir": "www",
+  "zoomEnabled": false,
+  "plugins": {"SystemBars": {"initialViewportFitValueHint": "cover"}}
+}

@@ -320,7 +320,7 @@ $('#hud').addEventListener('toggle',e=>{if(e.target.id==='hud-more')HMORE=e.targ
 // ---------- „App installieren“ (only the app): with the browser's install event, on iPhone and iPad a short guide;
 // gone when the app already runs installed
 let instEv=null;
-function instStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+function instStandalone(){try{return NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 function instIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
 function instOK(){let fr=true;try{fr=window.top!==window}catch(e){}return APP_MODE==='app'&&!fr&&!instStandalone()&&(!!instEv||instIOS())}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!$('#hud').hidden)hudPanel()});

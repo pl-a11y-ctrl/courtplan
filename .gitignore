@@ -13,3 +13,11 @@ node_modules/
 *.mp4
 *.mov
 *.webm
+# the Android app: what is built
+mobil/www/
+mobil/bilder/
+mobil/test.log
+*.apk
+*.aab
+*.jks
+*.keystore
