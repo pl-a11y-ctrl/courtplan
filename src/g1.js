@@ -240,7 +240,7 @@ function syBlatt(on){
  s.hidden=!on;$('#sy').hidden=on;if(view!=='system')return;scrollTo(0,0);const f=$(on?'#sb-x':'#sy-sheet');if(f)f.focus({preventScroll:true});
 }
 $('#sysheet').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='sb-x')syBlatt(false);else if(b.id==='sb-copy')copySystem();else if(b.id==='sb-print')window.print();
+ if(b.id==='sb-x')syBlatt(false);else if(b.id==='sb-copy')copySystem();else if(b.id==='sb-print')NATIVE?nat('drucken',{name:(syCur()||{}).title||'Spielblatt'}).catch(()=>toast('Drucken ist auf diesem Gerät nicht möglich')):window.print();
  else if(b.dataset.sb){SY.sheet=b.dataset.sb;drawBlatt();$(`[data-sb=${SY.sheet}]`).focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&view==='system'&&!$('#sysheet').hidden&&!$('dialog[open]')&&$('#hud').hidden)syBlatt(false)});
 

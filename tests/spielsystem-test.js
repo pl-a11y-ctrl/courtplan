@@ -62,8 +62,8 @@ async function main(br,url){
  // the sheet
  await p.click('#sy-sheet');ok(/Zone[\s\S]*Mein Spielzug[\s\S]*Nach außen drängen/.test(await T(p,'#sysheet')),'sheet: call, title and the defence');
  await p.emulateMedia({media:'print',colorScheme:'dark'});
- const pr=await p.evaluate(()=>({top:getComputedStyle(document.querySelector('.top')).display,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.querySelector('.sybig')).color,no:getComputedStyle(document.querySelector('.syno')).display}));
- ok(pr.top==='none'&&pr.no==='none'&&pr.bg==='rgb(255, 255, 255)'&&/^rgb\((\d|[1-4]\d), /.test(pr.ink),'paper: only the sheet, dark on white '+JSON.stringify(pr));
+ const pr=await p.evaluate(()=>({top:getComputedStyle(document.querySelector('.top')).display,bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.querySelector('.sybig')).color,no:getComputedStyle(document.querySelector('.syno')).display,fade:getComputedStyle(document.querySelector('#sysheet')).animationName}));
+ ok(pr.top==='none'&&pr.no==='none'&&pr.fade==='none'&&pr.bg==='rgb(255, 255, 255)'&&/^rgb\((\d|[1-4]\d), /.test(pr.ink),'paper: only the sheet, dark on white '+JSON.stringify(pr));
  if(process.env.SHOTS)fs.writeFileSync(process.env.SHOTS+'/blatt.pdf',await p.pdf({format:'A4'}));
  await p.emulateMedia({media:'screen'});await p.keyboard.press('Escape');ok(await p.locator('#sysheet').isHidden()&&await p.evaluate(()=>document.activeElement.id)==='sy-sheet','sheet: Escape closes it');
  await p.click('#sy-sheet');await p.goBack();await p.waitForTimeout(200);ok(await p.locator('#sysheet').isHidden()&&p.url().endsWith('#system'),'sheet: Zurück closes it');

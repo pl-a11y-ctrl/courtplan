@@ -48,6 +48,10 @@ Der Ordner `mac/` ist eine kleine Electron-App: ein eigenes Fenster für die Adr
 cd mac && npm ci && npm start
 ```
 
+## Android-App
+
+Der Ordner [`mobil/`](mobil/README.md) verpackt `dist/` als App für Google Play. `src/n1.js` ist die Brücke zu Android; im Browser tut sie nichts. `.github/workflows/android.yml` baut die App und prüft sie auf einem Emulator.
+
 ## Prüfen
 
 Die Prüfprogramme in `tests/` laufen mit Node und Playwright (Chromium), nach `sh build.sh`, zum Beispiel:
@@ -88,6 +92,8 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `videobibliothek-test.js`: die Videobibliothek – Videodatei oder Link anlegen, zuschneiden, ändern, löschen und zurückholen, Abspielen nach dem Neuladen, im Trainingsplan und im Timer, Export ohne Datei, Import mit Prüfung, kaputte Dateien, ohne Speicher, am Computer und am Handy
 - `vorschaubild-test.js`: das Vorschaubild eines Videos auf der Taktiktafel zeichnen – Link und noch nicht gespeicherte Datei, ändern, abbrechen, Zurück-Taste, entfernen, der eigene Tafel-Entwurf bleibt, hell und dunkel, Export und Import, am Computer und am Handy
 - `ladebildschirm-test.js`: der Ladebildschirm – Linien zeichnen das Logo, es wird grau, leuchtet auf und fliegt in die Kopfzeile, einmal pro Öffnen, überspringbar, gewähltes Hell oder Dunkel, weniger Bewegung, verschwindet auch ohne laufendes Programm
+- `store-app-test.js`: was die Seite in der Store-App anders macht, mit einer nachgestellten Android-Seite
+- `mobil/test.js`: die Android-App auf einem Gerät oder Emulator
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

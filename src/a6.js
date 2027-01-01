@@ -266,7 +266,7 @@ function route(){
 // ---------- the installed app (never in Claude): service worker, the update message, the back button, files opened with the app
 const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
 function swInit(){
- if(inFrame||!('serviceWorker' in navigator))return;
+ if(NATIVE||inFrame||!('serviceWorker' in navigator))return;
  if(!(location.protocol==='https:'||/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)))return;
  navigator.serviceWorker.register('sw.js').then(reg=>{
   const watch=w=>{if(!w)return;const f=()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)updShow(w)};w.addEventListener('statechange',f);f()};
