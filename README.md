@@ -22,7 +22,7 @@ Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine
 
 ## Videobibliothek
 
-Was sich nicht zeichnen lässt (Wurftechnik, Beinarbeit, Ballhandling …), kommt als Video in die Bibliothek: „Video hinzufügen“, dann eine eigene Datei oder ein Link. Das Programm dazu ist `src/l1.js`. Der Eintrag liegt bei den anderen Einträgen (`kind:'video'`, mit kleinem Vorschaubild), die Videodatei in einer eigenen IndexedDB `courtplan-videos` nur auf dem Gerät: Sie wird nie hochgeladen und ist nie im Export. Beim Zuschneiden (Anfang, Ende, Bildausschnitt) bleibt die Datei ganz; der Eintrag merkt sich nur `from`, `to` und `crop`. Fehlt die Datei auf einem anderen Gerät, sagt der Eintrag das und nimmt die Datei neu an. Links öffnen sich auf ihrer eigenen Seite, denn die Content-Security-Policy lässt keine fremden Inhalte in die App.
+Was sich nicht zeichnen lässt (Wurftechnik, Beinarbeit, Ballhandling …), kommt als Video in die Bibliothek: „Video hinzufügen“, dann eine eigene Datei oder ein Link. Das Programm dazu ist `src/l1.js`. Der Eintrag liegt bei den anderen Einträgen (`kind:'video'`, mit kleinem Vorschaubild), die Videodatei in einer eigenen IndexedDB `courtplan-videos` nur auf dem Gerät: Sie wird nie hochgeladen und ist nie im Export. Beim Zuschneiden (Anfang, Ende, Bildausschnitt) bleibt die Datei ganz; der Eintrag merkt sich nur `from`, `to` und `crop`. Fehlt die Datei auf einem anderen Gerät, sagt der Eintrag das und nimmt die Datei neu an. Hat ein Eintrag kein eigenes Bild (Links haben nie eins), zeigt er das Bild seiner Kategorie, gezeichnet in `src/l2.js` in den Farben der App. Links öffnen sich auf ihrer eigenen Seite, denn die Content-Security-Policy lässt keine fremden Inhalte in die App.
 
 ## Aussehen
 

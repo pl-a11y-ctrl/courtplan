@@ -1,6 +1,6 @@
-# Vorschaubilder je Videokategorie (Entwürfe)
+# Vorschaubilder je Videokategorie 
 
-Ein Bild für jede Kategorie, die ein Video haben kann (`catsFor('video')` in `src/a1.js`), in zwei Fassungen: `hell/` und `dunkel/`. Noch nicht in der App. Übersicht: `uebersicht.png`, in der Bibliothek: `in-der-app.png` (Montage).
+Ein Bild für jede Kategorie, die ein Video haben kann (`catsFor('video')` in `src/a1.js`), in zwei Fassungen: `hell/` und `dunkel/`. Die Motive stehen in `src/l2.js` und erscheinen in der App bei Videos ohne eigenes Bild. Übersicht: `uebersicht.png`, in der Bibliothek: `in-der-app.png`.
 
 Farben wie auf der Taktiktafel (Glasfeld, `GLAS` in `src/a8.js`), jede mit einer Bedeutung:
 
@@ -12,4 +12,4 @@ Farben wie auf der Taktiktafel (Glasfeld, `GLAS` in `src/a8.js`), jede mit einer
 
 Neu zeichnen: `node entwuerfe/vorschaubilder/bauen.js` (braucht Playwright für die Übersicht).
 
-Zur Auswahl: `wurftechnik-varianten.png` (eingesetzt: C) und `dribbling-varianten.png` (eingesetzt: A).
+Zur Auswahl: `wurftechnik-varianten.png` (eingesetzt: B) und `dribbling-varianten.png` (eingesetzt: A).

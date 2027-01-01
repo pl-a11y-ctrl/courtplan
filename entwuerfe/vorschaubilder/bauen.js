@@ -1,44 +1,14 @@
-// Zeichnet die Vorschaubilder je Videokategorie: node entwuerfe/vorschaubilder/bauen.js
-// 480 x 360 (4:3). Unter y = 255 bleibt es leer: dort liegen in der App Play-Symbol und Videolänge.
+// Zeichnet die Vorschaubilder je Videokategorie als Dateien: node entwuerfe/vorschaubilder/bauen.js
+// Die Motive selbst stehen in src/l2.js; hier werden nur die Farben der App fest eingesetzt.
 const fs=require('fs'),path=require('path');
-// Farben aus der App: Glasfeld (GLAS in src/a8.js), Ball und Akzent (--ball, --acc in src/head.html). Die Motive schreiben Platzhalter, svg() setzt die Farben ein.
-const TON={hell:{F0:'#e9edf1',F1:'#ffffff',INK:'#14181d',LIN:'#6f7a86',DEF:'#c0262f',BALL:'#f26a21',NAHT:'#14181d',ACC:'#c04a1a'},
- dunkel:{F0:'#1b1f24',F1:'#c3d2e0',INK:'#f3f5f7',LIN:'#a3aeba',DEF:'#ff9b8f',BALL:'#f26a21',NAHT:'#14181d',ACC:'#f0874f'}};
-const W='@INK',G='@LIN',D='@DEF',O='@ACC';
-// Die Dreierlinie liegt groß dahinter und steht je Gruppe woanders, wie das Licht in der App: Mitte x, y und Radius
-const TECH=[-36,150,450],FIT=[240,456,440],BALL=[240,-150,440],DEFG=FIT,TAK=[508,150,450];
-const l=(d,c=W)=>`<path d="${d}" stroke="${c}"/>`;
-const dot=(x,y,r=19,c=W)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="none"/>`;
-const ring=(x,y,r=30)=>`<circle cx="${x}" cy="${y}" r="${r}" stroke="${W}"/>`;
-const X=(x,y,r=25)=>l(`M${x-r} ${y-r}l${2*r} ${2*r}M${x+r} ${y-r}l${-2*r} ${2*r}`,D);
-// Ball: orange Scheibe, Nähte und Rand dunkel
-const ball=(x,y,r,rot=-20)=>{const s=r/50;return `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><circle r="50" fill="@BALL" stroke="@NAHT" stroke-width="${Math.max(4,3/s)}"/><path d="M-50 0H50M-33-37.5Q-4 0-33 37.5M33-37.5Q4 0 33 37.5" stroke="@NAHT" stroke-width="${Math.max(5,3.2/s)}" stroke-linecap="butt"/></g>`};
-// Korb von vorn: Ring und Netz
-const korb=(x,y,w=92)=>l(`M${x-w/2} ${y}h${w}`,G)+`<path d="M${x-w/2+8} ${y+6}l14 52h${w-44}l14-52M${x-w/2+15} ${y+30}h${w-30}" stroke="${G}" stroke-width="5"/>`;
-const sohle='M0-76C25-76 34-50 29-20C26 0 21 12 23 36C25 62 14 76 0 76S-25 62-23 36C-21 12-26 0-29-20C-34-50-25-76 0-76ZM-22 28H22';
-// Linie in eigener Stärke
-const t=(d,w,c=W)=>`<path d="${d}" stroke="${c}" stroke-width="${w}"/>`;
-const M=[
-['Wurftechnik',TECH,()=>t('M172 272L188 158C194 108 222 94 252 106',38)+t('M252 97L320 116M254 104L310 142M250 110L290 160M242 112L264 168',16)+t('M204 136L224 184',17)+ball(356,54,38)],
-['Beinarbeit',TECH,()=>`<g transform="translate(166 172) rotate(-8)">${l(sohle)}</g><g transform="translate(290 176) rotate(38)">${l(sohle)}</g>`+l('M186 62Q248 34 308 66M308 66l-8-29M308 66l-30 5',O)],
-['Ballhandling',TECH,()=>l('M96 62L190 72C242 74 296 84 322 118C330 130 316 142 304 134C280 116 252 114 226 118L190 116L92 104')+l('M226 118C218 132 206 138 194 138')+ball(258,184,44)+l('M206 262Q258 282 310 262',G)],
-['Athletik',FIT,()=>dot(240,88)+l('M240 122V178M196 50L204 96L240 124L276 96L284 50M240 178L204 196L216 240M240 178L276 196L264 240')+l('M184 274H296',O)],
-['Beweglichkeit',FIT,()=>dot(286,112)+l('M220 194C222 168 230 148 246 132C240 76 284 46 340 66M246 132L292 166L238 184M220 194L176 272M220 194L266 272')+l('M176 172C172 112 200 58 252 34',O)],
-['Aufwärmen',FIT,()=>l('M168 172C84 -6 396 -6 312 172',O)+dot(240,98)+l('M240 132V186M168 172L200 176L240 138L280 176L312 172M240 186L214 214L226 250M240 186L266 214L254 250')+l('M190 278H290',G)],
-['Dribbling',BALL,()=>dot(256,64)+l('M240 98L204 166L252 196L234 258H256M204 166L182 216L144 250M240 100L200 126L224 156M240 100L280 138L318 124')+l('M326 214V246M130 278H360',G)+ball(326,166,31)],
-['Passen',BALL,()=>{const h=dot(104,80)+l('M104 116V188M104 130L142 150L178 132M104 188L76 224V270M104 188L140 224V270');return h+`<g transform="translate(480 0) scale(-1 1)">${h}</g>`+ball(240,122,36)}],
-['Korbleger',BALL,()=>l('M378 44V146M378 122H296',G)+`<path d="M304 128l12 50h40l12-50M310 152h52" stroke="${G}" stroke-width="5"/>`+dot(192,130)+l('M196 164L178 214M196 166L238 138L250 96M196 166L152 176L142 210M178 214L226 220L214 262M178 214L154 250L112 264')+ball(258,58,30)],
-['Wurf',BALL,()=>l('M92 268C116 30 300 6 352 138')+korb(354,172)+ball(210,76,40)],
-['Verteidigung',DEFG,()=>dot(240,76,19,D)+l('M240 112V168M240 116L178 136L138 92M240 116L302 136L342 92M240 168L180 184L164 246H140M240 168L300 184L316 246H340',D)+l('M130 278H350',G)],
-['Rebound',BALL,()=>l('M102 44V146M102 122H184',G)+`<path d="M110 128l12 50h40l12-50M116 152h52" stroke="${G}" stroke-width="5"/>`+dot(296,128)+l('M296 162V212M296 166L252 138L258 84M296 166L340 138L334 84M296 212L262 228L270 270M296 212L330 228L322 270')+ball(296,62,32)],
-['Schnellangriff',TAK,()=>l('M76 116H214M116 164H200M76 212H214')+ball(312,164,66)],
-['Angriff Mann-Mann',TAK,()=>ring(158,162,44)+ball(226,116,25)+X(324,162,38)],
-['Angriff Zone',TAK,()=>X(152,92,27)+X(328,92,27)+X(152,236,27)+X(328,236,27)+ball(240,164,38)],
-['Einwurf',TAK,()=>l('M206 50V274',G)+ring(128,162,40)+l('M246 162H276')+ball(336,162,42)],
-['Spielform',TAK,()=>ring(130,96)+X(232,82)+ring(346,112)+X(138,222)+ring(252,246)+X(350,226)+ball(240,162,27)]];
+const {VC,vcPic}=new Function(fs.readFileSync(path.join(__dirname,'../../src/l2.js'),'utf8')+';return {VC,vcPic}')();
+const TON={hell:{bg:'#e9edf1',ink:'#14181d','vc-line':'#6f7a86',def:'#cf2530',ball:'#f26a21',acc:'#c04a1a',g:['#ffffff',.1,.45,1]},
+ dunkel:{bg:'#1b1f24',ink:'#f3f5f7','vc-line':'#a3aeba',def:'#ff9d8f',ball:'#f26a21',acc:'#f0874f',g:['#c3d2e0',.05,.1,.3]}};
+const M=Object.keys(VC).map(n=>[n]);
 const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[^a-z]+/g,'-');
-const svg=([n,[cx,cy,r],f],ton)=>{const T=TON[ton],id=slug(n)+'-'+ton,hell=ton==='hell';
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" role="img" aria-label="${n}"><defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${r}"><stop offset=".45" stop-color="@F1" stop-opacity="${hell?.1:.05}"/><stop offset=".8" stop-color="@F1" stop-opacity="${hell?.45:.1}"/><stop offset="1" stop-color="@F1" stop-opacity="${hell?1:.3}"/></radialGradient></defs><rect width="480" height="360" fill="@F0"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id})" stroke="@LIN" stroke-opacity=".7" stroke-width="2"/><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(28.8 -.8) scale(.88)">${f()}</g></g></svg>\n`.replace(/@([A-Z0-9]+)/g,(m,k)=>T[k])};
+const svg=([n],ton)=>{const T=TON[ton],id=slug(n)+'-'+ton;
+ return vcPic(n).replace('class="vcp"','xmlns="http://www.w3.org/2000/svg"').replace('aria-hidden="true"',`role="img" aria-label="${n}"`).replace('</defs>',`</defs><rect width="480" height="360" fill="${T.bg}"/>`)
+  .replace(/stop-color="var\(--vc-g(\d)\)"/g,(m,i)=>`stop-color="${T.g[0]}" stop-opacity="${T.g[i]}"`).replace(/\bvc\d+\b/g,id).replace(/var\(--vc-seam\)/g,'#14181d').replace(/var\(--([\w-]+)\)/g,(m,k)=>T[k])+'\n'};
 for(const ton in TON){fs.mkdirSync(path.join(__dirname,ton),{recursive:true});for(const m of M)fs.writeFileSync(path.join(__dirname,ton,slug(m[0])+'.svg'),svg(m,ton))}
 // Übersicht: beide Fassungen auf dem Hintergrund der App, dazu klein mit Play-Symbol und Länge
 const font=fs.readdirSync(path.join(__dirname,'../../src/app/fonts')).find(f=>/figtree.*\.woff2$/i.test(f)),b64=font?fs.readFileSync(path.join(__dirname,'../../src/app/fonts',font)).toString('base64'):'';
