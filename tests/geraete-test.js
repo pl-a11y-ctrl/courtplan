@@ -50,7 +50,9 @@ const AUDIT=o=>{
   if(!scroller(el,'x')&&(r.left<-.5||r.right>W+.5))out.push(`outside-x ${desc(el)} ${Math.round(r.left)}..${Math.round(r.right)}/${W}`);
   const fx=fixedish(el),gone=away(el);
   if(fx&&!scroller(el,'y')&&(r.top<-.5||r.bottom>H+.5))out.push(`outside-y ${desc(el)} ${Math.round(r.top)}..${Math.round(r.bottom)}/${H}`);
-  if(fx&&!gone&&r.bottom>0&&r.top<H&&(r.top<o.t-.5||r.bottom>H-o.b+.5||r.left<o.l-.5||r.right>W-o.r+.5))out.push(`inset ${desc(el)} ${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`);
+  // a row cut off at the edge of its scrolling list: only the part that shows counts
+  const sc=scroller(el,'y'),sq=sc&&sc.getBoundingClientRect(),vt=sq?Math.max(r.top,sq.top):r.top,vb=sq?Math.min(r.bottom,sq.bottom):r.bottom;
+  if(fx&&!gone&&r.bottom>0&&r.top<H&&(vt<o.t-.5||vb>H-o.b+.5||r.left<o.l-.5||r.right>W-o.r+.5))out.push(`inset ${desc(el)} ${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`);
   const cx=r.left+r.width/2,cy=r.top+r.height/2;
   if(!gone&&cx>o.l&&cx<W-o.r&&cy>o.t&&cy<H-o.b&&!scroller(el,'y')){const hit=document.elementFromPoint(cx,cy);
    // content of a scrolling page that sits behind a fixed bar can be scrolled out from under it: not covered

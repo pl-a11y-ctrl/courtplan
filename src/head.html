@@ -250,6 +250,7 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 :root[data-lay=phone-l] .bhead .seg .lw{display:none}
 :root[data-lay=phone-l] .top{gap:0 var(--s13)}
 :root[data-lay=phone-l] .nav{order:0;width:auto;align-self:stretch;border-top:0}
+:root[data-lay=phone-l] .hr>*{flex:none}
 :root[data-lay=phone-l] .nav a{flex:none;padding:0 var(--s8)}
 :root[data-lay=phone-l] .st span{display:none}
 :root[data-lay=phone-l] .st{margin-right:0}
@@ -450,7 +451,7 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .syform{display:grid;gap:var(--s13)}.syform>*,.syform .pf{margin:0}.sypane.syform{padding-block:var(--s21)}
 .syrole{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:var(--s8) var(--s13);align-items:end}.syrole>b{font:500 var(--t24)/var(--ctl) Figtree,sans-serif}
 .sytl{display:grid;gap:var(--s13)}.sytl:empty{display:none}.sytl li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:var(--s8);align-items:end}.sysug{display:grid;gap:var(--s5)}
-.sypk{margin-bottom:var(--s13)}.syn{display:none}
+.sypk{margin-bottom:var(--s13)}#sy-title{min-height:44px}.syn{display:none}
 #sysheet{display:grid;gap:var(--s21)}.sybt{display:none}.sybs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s34)}.sybs h2{font-size:var(--t20);padding-bottom:var(--s8)}
 .syb{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:var(--s13);border-top:1px solid var(--rule2);padding:var(--s13) 0;overflow-wrap:anywhere;break-inside:avoid}.syb.txt{grid-template-columns:minmax(0,1fr)}.syb>div{display:grid;gap:var(--s5);align-content:start}.syb .pth{align-self:start;border-radius:13px}
 .sybig{font:600 var(--t24)/1.15 Figtree,sans-serif}
@@ -468,7 +469,7 @@ details.sb>summary:focus-visible{outline-offset:-2px}
  @page{margin:12mm}}
 
 /* ---------- dialog */
-dialog{border:1px solid var(--rule);padding:0;border-radius:12px;width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgb(0 0 0/.3);overflow:auto}
+dialog{border:1px solid var(--rule);padding:0;border-radius:12px;width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px - var(--safe-t) - var(--safe-b));background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgb(0 0 0/.3);overflow:auto}
 dialog::backdrop{background:rgb(10 12 14/.5)}
 /* windows come in fast and slow down; on phones they slide up as sheets */
 @media(prefers-reduced-motion:no-preference){dialog[open]:not(#intro){animation:dlgin .28s cubic-bezier(.16,1,.3,1)}dialog[open]::backdrop{animation:fadein .2s ease-out}:root[data-lay^=phone] dialog[open]:not(#intro){animation-name:shtin}}
