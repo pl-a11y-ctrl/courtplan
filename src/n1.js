@@ -14,6 +14,11 @@ if(NATIVE){
  // the clock in the gym and the presentation keep the screen on
  let wach=0;const lock=async()=>{if(!wach++)await nat('wach',{an:true});let on=true;return {release:async()=>{if(!on)return;on=false;if(!--wach)await nat('wach',{an:false})}}};
  Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:lock}});
+ // the whole page in full screen (presenting): it fills the app already, so only Android's bars go away
+ const R=document.documentElement,fse=Object.getOwnPropertyDescriptor(Document.prototype,'fullscreenElement').get,exit=document.exitFullscreen.bind(document);let voll=false;
+ const full=async an=>{await nat('vollbild',{an});if(voll===an)return;voll=an;document.dispatchEvent(new Event('fullscreenchange'))};
+ R.requestFullscreen=()=>full(true);document.exitFullscreen=()=>voll?full(false):exit();
+ Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>voll?R:fse.call(document)});
  // clock and battery at the top of the screen: light on dark, dark on light; the running training is always dark
  const mq=matchMedia('(prefers-color-scheme: dark)');let was=null;
  const bars=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':mq.matches,k=d+' '+!$('#live').hidden;if(k===was)return;was=k;
