@@ -1,9 +1,13 @@
 # Vorschaubilder je Videokategorie (Entwürfe)
 
-Ein Bild für jede Kategorie, die ein Video haben kann (`catsFor('video')` in `src/a1.js`). Noch nicht in der App. Übersicht: `uebersicht.png`.
+Ein Bild für jede Kategorie, die ein Video haben kann (`catsFor('video')` in `src/a1.js`), in zwei Fassungen: `hell/` und `dunkel/`. Noch nicht in der App. Übersicht: `uebersicht.png`, in der Bibliothek: `in-der-app.png` (Montage).
 
-- Linien in Kreideweiß, dazu genau ein orangefarbenes Element: der Ball oder, wo keiner vorkommt, die Bewegung.
-- Hintergrund je Gruppe: Petrol für Technik, Grün für Körper, dunkles Petrol für Ballarbeit, Rot für Verteidigung, Anthrazit für Spiel und Taktik.
-- 4:3, unten frei: Dort liegen in der App Play-Symbol und Videolänge.
+Farben wie auf der Taktiktafel (Glasfeld, `GLAS` in `src/a8.js`), jede mit einer Bedeutung:
+
+- Tinte: Spieler, Hände, Wege. Rot: Verteidigung. Grau: Korb, Boden, Linien.
+- Orange: der Ball oder, wo keiner vorkommt, die Bewegung.
+- Dahinter die Dreierlinie als Licht. Sie steht je Gruppe woanders: rechts Technik, oben Körper und Verteidigung, unten Ballarbeit, links Spiel und Taktik.
+
+4:3, unten frei: Dort liegen in der App Play-Symbol und Videolänge.
 
 Neu zeichnen: `node entwuerfe/vorschaubilder/bauen.js` (braucht Playwright für die Übersicht).
