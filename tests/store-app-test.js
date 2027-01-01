@@ -12,7 +12,7 @@ const fake=()=>{const F={};window.__n=[];window.__say=true;window.__out=null;
   return {}}}};
 (async()=>{
  const srv=await serve(),br=introSeen(await chromium.launch()),U=srv.url+'dist/index.html';
- const open=async(native,o={})=>{const c=await br.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'light',...o}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>/Content Security/.test(m.text())&&errs.push(m.text()));
+ const open=async(native,o={})=>{const c=await br.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'light',...(native?{userAgent:'Mozilla/5.0 (Linux; Android 16; Pixel 7 Build/BP2A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/133.0.0.0 Mobile Safari/537.36'}:{}),...o}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>/Content Security/.test(m.text())&&errs.push(m.text()));
   if(native)await c.addInitScript(fake);await c.addInitScript(()=>{const S=navigator.serviceWorker;window.__sw=0;if(S)S.register=()=>{window.__sw++;return Promise.reject()}});await p.goto(U+'#tafel');await p.waitForTimeout(600);return {c,p,errs}};
  const calls=(p,m)=>p.evaluate(m=>__n.filter(x=>x[1]===m).map(x=>x[2]),m);
  {const {c,p,errs}=await open(true);
