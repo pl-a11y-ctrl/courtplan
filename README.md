@@ -57,7 +57,8 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `untertimer-test.js`: Untertimer in Trainingsblöcken – aufteilen, Zeiten in Minuten und Sekunden, Textexport, Import, Ablauf und Springen in der Timer-Ansicht
 - `live-uebung-test.js`: die Übung im laufenden Training Stück für Stück ansehen – vor, zurück, wiederholen, ganzer Ablauf, Pfeiltasten, unabhängig vom Timer
 - `bewegung-test.js`: Bewegungen der Oberfläche – Aufklappen, Umschalter, Abspielen/Stopp, gestapelte Meldungen, Blöcke am Griff ziehen, schwingende Figuren; der Zustand gilt immer sofort, und mit „Bewegung reduzieren“ bewegt sich nichts
-- `folgeschritte-test.js`: die Einstellung „Kleine Änderungen in Folgeschritte“ (aus, bis man sie anschaltet): kleine Verschiebungen und Drehungen einer Figur gelten auch in den späteren Schritten, große nicht, Rückgängig nimmt alles zurück
+- `schritte-test.js`: Schritte auf der Taktiktafel duplizieren und verschieben – im Menü neben der Leiste (auch mit der Tastatur) und durch Ziehen in der Leiste, mit Maus und Finger, Rückgängig, ein Tipp wählt weiter nur aus
+- `schrittnotizen-test.js`: Notizen zu einem Schritt auf der Taktiktafel – schreiben, Schritt wechseln, Rückgängig, neuer Schritt ohne Notiz, Speichern, Bibliothek, laufendes Training, Export und Import (auch mit fremdem Inhalt), am Computer und am Handy
 - `figuren-test.js`: die Verteidigung als Mondsichel (Rücken zum Korb, dreht sich mit, überall gleich) und der Ball, der an der Stelle am Rand der Figur sitzt, an der man ihn losgelassen hat, sowie die Blickrichtung (Pfeil beim Überfahren, Drehen, Zurücksetzen)
 - `ballannahme-test.js`: Pass in den Laufweg – der Ball wird dort gefangen und läuft mit dem Angreifer weiter
 - `losball-test.js`: Laufweg durch einen freien Ball – die Angreiferin bekommt ihn unterwegs und er läuft mit ihr weiter

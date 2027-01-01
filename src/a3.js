@@ -386,13 +386,13 @@ function setTool(t,quiet){const T=TOOLS.find(x=>x[0]===t)||VTOOLS.find(x=>x[0]==
 
 function renderFrames(){
  if(VX){vFrames();return}
- $('#fstrip').innerHTML=B.frames.map((f,i)=>`<button class="fth" data-fi="${i}" aria-current="${i===B.cur}" aria-label="Schritt ${i+1}"><span>${i+1}</span>${diagramSVG({court:B.court,frames:[f]},0,true)}</button>`).join('')+`<button class="fth add" id="f-add" title="Neuer Schritt: Alle Aktionen werden ausgeführt, der Ball wechselt den Besitz">${ic('plus',24)}<em>Schritt</em></button>`;
+ $('#fstrip').innerHTML=B.frames.map((f,i)=>`<button class="fth${stepNote(f)?' nt':''}" data-fi="${i}" aria-current="${i===B.cur}" aria-label="Schritt ${i+1}${stepNote(f)?', mit Notiz':''}"><span>${i+1}</span>${diagramSVG({court:B.court,frames:[f]},0,true)}</button>`).join('')+`<button class="fth add" id="f-add" title="Neuer Schritt: Alle Aktionen werden ausgeführt, der Ball wechselt den Besitz">${ic('plus',24)}<em>Schritt</em></button>`;
  markFrame();
 }
 function markFrame(){
  $$('.fth[data-fi]').forEach(b=>b.setAttribute('aria-current',+b.dataset.fi===B.cur));
  $('#f-count').innerHTML=`<span class="fcw">Schritt </span>${B.cur+1} von ${B.frames.length}`;
- renderGuides();$('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
+ renderGuides();renderNote();$('#f-del').disabled=B.frames.length<2;$('#f-prev').disabled=B.cur<1;$('#f-next').disabled=B.cur>=B.frames.length-1;$('#f-play').disabled=B.frames.length<2&&!stopPlay;
 }
 // the guides of the shown step in the side panel; "Für alle Schritte übernehmen" only while the steps differ
 function renderGuides(){
@@ -400,7 +400,31 @@ function renderGuides(){
  $$('#guides [data-g]').forEach(x=>{const on=g.includes(x.dataset.g);if(x.checked!==on)x.checked=on});
  $('#g-all').disabled=B.frames.length<2||B.frames.every(x=>guidesOf(x).join()===k);
 }
+// the note of the shown step in the side panel; its step carries a dot in the strip
+function renderNote(){
+ const f=fr(),el=$('#f-note');if(!f)return;const v=typeof f.note==='string'?f.note:'';if(el.value!==v)el.value=v;
+ $('#n-l').textContent='Zu Schritt '+(B.cur+1);
+}
+// typing is one thing to undo, until the field is left, the step changes or something else happens on the board
+let noteAt=null;
+function stepNoteInput(v){
+ const f=fr();if(!f)return;if(noteAt==null||noteAt!==undo[undo.length-1]){noteAt=snap();pushUndo(noteAt)}
+ if(v.trim())f.note=v;else delete f.note;
+ const b=$(`.fth[data-fi="${B.cur}"]`),on=!!stepNote(f);if(b){b.classList.toggle('nt',on);b.setAttribute('aria-label',`Schritt ${B.cur+1}${on?', mit Notiz':''}`)}
+ saveDraft();
+}
 function setGuides(f,g){if(g.length)f.guides=GUIDES.map(x=>x[0]).filter(id=>g.includes(id));else delete f.guides}
+// a copy of the shown step right behind it, with its lines and its note („+ Schritt“ goes on from where the actions end)
+function dupStep(){stopAnim();const i=B.cur;mutate(()=>{B.frames.splice(i+1,0,clone(fr()));B.cur++;selId=null});
+ const b=$('.fth[aria-current=true]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+ mo(b,[{opacity:0,transform:'translate(-10px,8px) scale(.7)'},{opacity:1,transform:'none'}],320,EASE_BACK);toast(`Schritt ${i+1} dupliziert`,{label:'Rückgängig',fn:doUndo})}
+// step i gets place j and is the one shown
+function moveStep(i,j){
+ if(i===j||!B.frames[i]||!B.frames[j])return;stopAnim();
+ mutate(()=>{const [f]=B.frames.splice(i,1);B.frames.splice(j,0,f);B.cur=j;selId=null});
+ const b=$('.fth[aria-current=true]');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'});
+ toast(`Schritt ${i+1} ist jetzt Schritt ${j+1}`,{label:'Rückgängig',fn:doUndo});
+}
 function resetPlayBtn(){setPP($('#f-play'),false,'Abspielen')}
 function gotoFrame(i){if(i<0||i>=B.frames.length)return;stopAnim();B.cur=i;selId=null;drawLayer();markFrame();renderSel();saveDraft()}
 function playBoard(){
@@ -599,21 +623,6 @@ function addToken(t,p){
  f.tokens.push(o);return id;
 }
 // lines, balls and ends that travel with a figure while it is dragged
-// setting (off by default): a small nudge or turn of a figure is also made in all later steps
-let carryOn=ls.get('courtplan.carry',false)===true;
-const CARRY_D=6,CARRY_A=30;
-function carryShift(d){
- const t=d.t||d.r;if(!carryOn||!t||!PEOPLE(t))return;
- let dx=0,dy=0,da=0;
- if(d.t){dx=t.x-d.att.p0[0];dy=t.y-d.att.p0[1];if(!(Math.hypot(dx,dy)>0)||Math.hypot(dx,dy)>CARRY_D)return}
- else{da=normA(t.a-d.f0);if(!da||Math.abs(da)>CARRY_A)return}
- for(let i=B.cur+1;i<B.frames.length;i++){const g=B.frames[i],u=g.tokens.find(x=>x.id===t.id);if(!u)continue;
-  if(d.t){const inf=attachInfo(u,g);
-   u.x=R(u.x+dx);u.y=R(u.y+dy);
-   for(const x of inf.ls)x.l.pts=x.o.map((pt,j)=>[R(pt[0]+dx*x.w[j]),R(pt[1]+dy*x.w[j])]);
-   for(const x of inf.bs){x.b.x=R(x.o[0]+dx);x.b.y=R(x.o[1]+dy)}}
-  else if(PEOPLE(u)&&(u.t==='o'||u.t==='d'))u.a=R(normA(faceOf(u,B.court,[u.x,u.y])+da))}
-}
 function attachInfo(t,f=fr()){
  const ls=[],bs=[];
  for(const l of f.lines){if(l.k==='free')continue;
@@ -746,7 +755,7 @@ function endPtr(e){
     else if(d.h===n){setEnd(l,l.pts[n]);for(const m of d.kids)m.pts[0]=lastPt(l.pts).slice();for(const m of d.leads)m.pts[m.pts.length-1]=lastPt(l.pts).slice()}}
    if(d.l&&d.h==null){setStart(d.l,d.l.pts[0]);setEnd(d.l,lastPt(d.l.pts))}
    if(d.rd)reride(d.rd);else if(d.att)reride(d.att.rd);
-   carryShift(d);pushUndo(d.s);renderFrames();saveDraft()}
+   pushUndo(d.s);renderFrames();saveDraft()}
   drawLayer();renderSel();if(d.t&&d.m&&!VX)dragLand(d.t);return}
  if(draft){const d=draft;draft=null;finishLine(d)}
 }

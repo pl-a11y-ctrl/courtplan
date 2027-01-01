@@ -46,13 +46,13 @@ function openItem(id){
  dlg.setAttribute('aria-label',it.title||'Details');
  dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}${it.sample?' · Beispiel':''}</p><h2>${esc(it.title||'Ohne Titel')}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div>
  <div class="mb"><div class="mg"><div><div class="mstage"><svg id="m-svg" class="dg" viewBox="${vb(c)}"></svg></div>
-  <div class="mctl"><button class="btn icon" id="m-prev" aria-label="Vorheriger Schritt">${ic('prev')}</button><span id="m-fi"></span><button class="btn icon" id="m-next" aria-label="Nächster Schritt">${ic('next')}</button><button class="btn pri" id="m-play"${n<2?' disabled':''}>${ic('play')}Abspielen</button></div></div>
+  <div class="mctl"><button class="btn icon" id="m-prev" aria-label="Vorheriger Schritt">${ic('prev')}</button><span id="m-fi"></span><button class="btn icon" id="m-next" aria-label="Nächster Schritt">${ic('next')}</button><button class="btn pri" id="m-play"${n<2?' disabled':''}>${ic('play')}Abspielen</button></div>${dg.frames.some(stepNote)?'<p class="snote" id="m-note"></p>':''}</div>
  <div class="minfo">${itemInfo(it)}</div></div></div>
  <div class="mf">${planAdd()}
   <div class="row">${own?`<button class="btn" id="m-share">${ic('share')}Als Datei teilen</button>`:''}<button class="btn" id="m-dup">Duplizieren</button>${own?'<button class="btn ghost danger" id="m-del">Löschen</button>':''}<button class="btn pri" id="m-board">${own?'Auf der Tafel bearbeiten':'Auf der Tafel öffnen'}</button></div></div>`;
  icons(dlg);
  const sv=$('#m-svg'),court=courtMarkup(c);
- const draw=(i,pos,alpha)=>{fi=i;sv.innerHTML=court+layerMarkup(dg.frames[i]||{tokens:[],lines:[]},{pos,alpha,court:c});$('#m-fi').textContent=`Schritt ${i+1} von ${n}`;$('#m-prev').disabled=i<1;$('#m-next').disabled=i>=n-1};
+ const draw=(i,pos,alpha)=>{fi=i;sv.innerHTML=court+layerMarkup(dg.frames[i]||{tokens:[],lines:[]},{pos,alpha,court:c});$('#m-fi').textContent=`Schritt ${i+1} von ${n}`;const nt=$('#m-note'),tx=stepNote(dg.frames[i]);if(nt&&nt.textContent!==tx)nt.textContent=tx;$('#m-prev').disabled=i<1;$('#m-next').disabled=i>=n-1};
  draw(0);
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b||planAct(b,it))return;
   if(b.hasAttribute('data-close'))dlg.close();

@@ -485,6 +485,8 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 :root[data-lay=phone] .fc .fcw,:root[data-lay=phone-l] .fc .fcw{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* narrow phones: the court switch says „Halb“ / „Ganz“ so that every button keeps 44 px */
 @media(max-width:480px){.bhead .seg .lw{display:none}:root[data-lay=phone] .bhead .seg button{padding:0 var(--s5)}}
+/* touch and narrow windows: deleting a step is in the menu beside it, so the controls keep one row */
+@media (pointer:coarse),(max-width:1200px){#f-del{display:none}}
 @media(max-width:420px){.fctl{gap:var(--s5)}.fc{min-width:4em}#f-play{padding:0 var(--s8)}}
 
 /* ---------- live timer (always dark: gym screens) */
@@ -531,6 +533,10 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 .ldctl{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:var(--s8);align-items:center}
 .ldctl p{margin:0;display:grid;text-align:center;line-height:1.3}.ldctl b{font-size:var(--t17);font-variant-numeric:tabular-nums}.ldctl span{color:#c9ccd0}
 .ldctl .btn.icon{width:56px}.ldmore{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:var(--s8)}.ldmore .btn{flex:1 1 auto;padding:0 var(--s13)}
+/* the note of a step: under the drawing in the library and in the timer view; a dot on the step in the strip */
+.snote{margin:var(--s13) 0 0;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45;min-height:1.45em}.snote[hidden]{display:none}.ldiag .snote{margin:0;font-size:var(--t17)}
+.fth.drag{z-index:2;cursor:grabbing;box-shadow:var(--sh);transition:none}.fstrip:has(.drag) .fth:not(.drag){transition:transform .2s cubic-bezier(.2,.7,.2,1)}.fth svg{pointer-events:none}
+.fth.nt::after{content:'';position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 2px var(--card);pointer-events:none}
 .ldiag .cps{font-size:var(--t17)}
 .lsteps{display:flex;gap:var(--s3);height:10px}
 .lsteps i{border-radius:3px;background:rgb(255 255 255/.16);min-width:4px}.lsteps i.done{background:rgb(255 255 255/.5)}.lsteps i.cur{background:var(--acc)}
@@ -711,7 +717,7 @@ div.vpick{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:v
 .tmore{position:fixed;z-index:45;background:var(--card);border:1px solid var(--rule);border-radius:var(--r2);box-shadow:var(--sh);padding:var(--s5);display:grid;gap:var(--s2);min-width:220px;max-height:min(70dvh,520px);overflow:auto}
 .tmore p{margin:var(--s5) var(--s8) var(--s5);font-size:var(--t12);font-weight:600;color:var(--mute)}
 .tmore button{display:flex;align-items:center;gap:var(--s8);min-height:max(40px,var(--ctl));border:0;border-radius:var(--r1);background:transparent;padding:0 var(--s8);cursor:pointer;font-size:var(--t15);text-align:left}
-.tmore button:hover{background:var(--pan)}
+.tmore button:hover{background:var(--pan)}.tmore button:disabled{opacity:.4;cursor:default;background:transparent}
 .tmore button[aria-checked=true]{background:var(--accs);color:var(--acc)}
 .tmore kbd{margin-left:auto;font:600 var(--t12) Figtree,sans-serif;color:var(--mute);border:1px solid var(--rule2);border-radius:4px;padding:1px var(--s5);text-transform:uppercase}
 
@@ -1019,7 +1025,7 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 .vfp{display:block;overflow:hidden;border-radius:13px;background:var(--wood)}.vfp .vthm>i svg,.vfp .vthp svg{width:auto;height:auto}
 .vcov{width:min(100%,320px);aspect-ratio:4/3;border-radius:13px;overflow:hidden}.vcov svg{width:100%;height:100%;display:block}
 /* drawing that picture: the board stays as it is, without steps and without its own „Speichern“ */
-#cvbar{justify-content:space-between}#cvbar p{margin:0;flex:1 1 200px;min-width:0;font-weight:600;overflow-wrap:anywhere}#cvbar[hidden],:root[data-cv] :is(#v-tafel .frames:not(#cvbar),#b-save,[data-sec=folgeschritte],[data-sec=hilfslinien] .info,#g-all){display:none!important}
+#cvbar{justify-content:space-between}#cvbar p{margin:0;flex:1 1 200px;min-width:0;font-weight:600;overflow-wrap:anywhere}#cvbar[hidden],:root[data-cv] :is(#v-tafel .frames:not(#cvbar),#b-save,[data-sec=notiz],[data-sec=hilfslinien] .info,#g-all){display:none!important}
 .mstage.vst,.lsv.vst{color-scheme:dark;background:#14171a!important;color:#fff}
 .vpl{--vh:58dvh;display:grid;background:#14171a}.lsv .vpl{--vh:46dvh}.vf .vpl{--vh:40dvh}
 .vbox{position:relative;overflow:hidden;width:min(100%,calc(var(--vh)*var(--ar,1.78)));aspect-ratio:var(--ar,1.78);margin:0 auto}
