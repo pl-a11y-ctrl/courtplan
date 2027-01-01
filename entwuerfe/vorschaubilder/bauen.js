@@ -16,13 +16,15 @@ const ball=(x,y,r,rot=-20)=>{const s=r/50;return `<g transform="translate(${x} $
 // Korb von vorn: Ring und Netz
 const korb=(x,y,w=92)=>l(`M${x-w/2} ${y}h${w}`,G)+`<path d="M${x-w/2+8} ${y+6}l14 52h${w-44}l14-52M${x-w/2+15} ${y+30}h${w-30}" stroke="${G}" stroke-width="5"/>`;
 const sohle='M0-76C25-76 34-50 29-20C26 0 21 12 23 36C25 62 14 76 0 76S-25 62-23 36C-21 12-26 0-29-20C-34-50-25-76 0-76ZM-22 28H22';
+// Hand von hinten am Ball: gefüllt in Tinte, mit einem Rand in der Farbe der Fläche, der sie vom Ball löst
+const hand=(finger,ballen,arm)=>'<clipPath id="am-ball"><circle cx="240" cy="124" r="86"/></clipPath>'+[['@F0',14],[W,0]].map(([c,d])=>`<g${d?' clip-path="url(#am-ball)"':''}><path d="${finger}" stroke="${c}" stroke-width="${19+d}"/><path d="${ballen}" fill="${c}" stroke="${c}" stroke-width="${34+d}"/><path d="${arm}" stroke="${c}" stroke-width="${40+d}"/></g>`).join('');
 const M=[
-['Wurftechnik',TECH,()=>dot(196,134,30)+l('M204 188L192 282M206 196L278 176L284 92L322 104')+ball(338,58,34)],
+['Wurftechnik',TECH,()=>ball(240,124,88,-90)+hand('M214 214L184 152M230 204L219 124M250 204L256 122M266 212L291 148M222 236L162 206','M224 212L258 212L248 242L234 242Z','M241 240V286')],
 ['Beinarbeit',TECH,()=>`<g transform="translate(166 172) rotate(-8)">${l(sohle)}</g><g transform="translate(290 176) rotate(38)">${l(sohle)}</g>`+l('M186 62Q248 34 308 66M308 66l-8-29M308 66l-30 5',O)],
 ['Ballhandling',TECH,()=>l('M96 62L190 72C242 74 296 84 322 118C330 130 316 142 304 134C280 116 252 114 226 118L190 116L92 104')+l('M226 118C218 132 206 138 194 138')+ball(258,184,44)+l('M206 262Q258 282 310 262',G)],
 ['Athletik',FIT,()=>dot(240,88)+l('M240 122V178M196 50L204 96L240 124L276 96L284 50M240 178L204 196L216 240M240 178L276 196L264 240')+l('M184 274H296',O)],
-['Beweglichkeit',FIT,()=>dot(278,108)+l('M214 190L246 128L264 70L318 54M246 128L284 160L318 190M214 190L150 194L152 262H128M214 190L350 262L362 244')+l('M176 162Q186 92 236 48',O)],
-['Aufwärmen',FIT,()=>dot(276,72)+l('M260 108L240 176M260 110L292 146L326 124M260 110L212 120L196 160M240 176L296 176L290 232H312M240 176L224 226L172 236L164 216')+l('M142 84Q112 134 130 186',O)],
+['Beweglichkeit',FIT,()=>dot(286,112)+l('M220 194C222 168 230 148 246 132C240 76 284 46 340 66M246 132L292 166L238 184M220 194L176 272M220 194L266 272')+l('M176 172C172 112 200 58 252 34',O)],
+['Aufwärmen',FIT,()=>l('M168 172C84 -6 396 -6 312 172',O)+dot(240,98)+l('M240 132V186M168 172L200 176L240 138L280 176L312 172M240 186L214 214L226 250M240 186L266 214L254 250')+l('M190 278H290',G)],
 ['Dribbling',BALL,()=>l('M84 258Q108 196 132 258Q166 146 200 258Q232 166 274 138')+ball(324,110,50)],
 ['Passen',BALL,()=>{const h=dot(104,80)+l('M104 116V188M104 130L142 150L178 132M104 188L76 224V270M104 188L140 224V270');return h+`<g transform="translate(480 0) scale(-1 1)">${h}</g>`+ball(240,122,36)}],
 ['Korbleger',BALL,()=>l('M378 44V146M378 122H296',G)+`<path d="M304 128l12 50h40l12-50M310 152h52" stroke="${G}" stroke-width="5"/>`+dot(192,130)+l('M196 164L178 214M196 166L238 138L250 96M196 166L152 176L142 210M178 214L226 220L214 262M178 214L154 250L112 264')+ball(258,58,30)],
