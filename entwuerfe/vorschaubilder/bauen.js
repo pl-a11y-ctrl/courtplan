@@ -1,7 +1,7 @@
 // Zeichnet die Vorschaubilder je Videokategorie als Dateien: node entwuerfe/vorschaubilder/bauen.js
-// Die Motive selbst stehen in src/l2.js; hier werden nur die Farben der App fest eingesetzt.
+// Die Motive selbst stehen in motive.js; hier werden nur die Farben der App fest eingesetzt.
 const fs=require('fs'),path=require('path');
-const {VC,vcPic}=new Function(fs.readFileSync(path.join(__dirname,'../../src/l2.js'),'utf8')+';return {VC,vcPic}')();
+const {VC,vcPic}=new Function(fs.readFileSync(path.join(__dirname,'motive.js'),'utf8')+';return {VC,vcPic}')();
 const TON={hell:{bg:'#e9edf1',ink:'#14181d','vc-line':'#6f7a86',def:'#cf2530',ball:'#f26a21',acc:'#c04a1a',g:['#ffffff',.1,.45,1]},
  dunkel:{bg:'#1b1f24',ink:'#f3f5f7','vc-line':'#a3aeba',def:'#ff9d8f',ball:'#f26a21',acc:'#f0874f',g:['#c3d2e0',.05,.1,.3]}};
 const M=Object.keys(VC).map(n=>[n]);
