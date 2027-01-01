@@ -58,15 +58,37 @@ async function full(br){
  await shot(p,'m-video');
  ok(!errs.length,'no page errors '+errs.join(' | '));await ctx.close();
 }
+// the marking under what is active: it glides, stretches on the way, starts where it is when it is turned back, and rests
+async function gliding(br){
+ const {ctx,p,errs}=await open(br);
+ const gl=s=>p.$eval(s,b=>{const c=getComputedStyle(b,'::before');return {n:b.getAnimations({subtree:true}).filter(a=>a.effect.pseudoElement==='::before').length,w:parseFloat(c.width)-b.offsetWidth,h:parseFloat(c.height)-b.offsetHeight}});
+ // the change and the look at it in one go, so that a slow computer does not miss the movement
+ const at=(sel,act,ms)=>p.evaluate(async([sel,act,ms])=>{const q=s=>document.querySelector(s);if(act[0]==='#')location.hash=act;else q(act).click();
+  let b;for(let i=0;i<50;i++){b=q(sel);if(b&&b.getAnimations({subtree:true}).some(a=>a.effect.pseudoElement==='::before'))break;await new Promise(r=>setTimeout(r,4))}
+  const A=b?b.getAnimations({subtree:true}).filter(a=>a.effect.pseudoElement==='::before'):[];A.forEach(a=>{a.pause();a.currentTime=ms});const c=getComputedStyle(b,'::before'),o={n:A.length,w:parseFloat(c.width)-b.offsetWidth,h:parseFloat(c.height)-b.offsetHeight};A.forEach(a=>a.play());return o},[sel,act,ms]);
+ let g=await at('#tools [data-tool=pass]','#tools [data-tool=pass]'.replace('#tools','.tafel>.tools'),90);ok(g.n===2&&g.h>10,'tools: the marking glides and stretches '+JSON.stringify(g));
+ g=await at('.nav a[aria-current=page][href="#training"]','#training',90);ok(g.n===2&&g.w>5,'top bar: the marking glides and stretches '+JSON.stringify(g));
+ await p.waitForTimeout(600);g=await gl('.nav a[aria-current=page]');ok(g.n===0&&Math.abs(g.w)<=1&&Math.abs(g.h)<=1,'top bar: it rests under its label '+JSON.stringify(g));
+ const t=await p.evaluate(async()=>{const e=()=>document.querySelector('.nav a[aria-current=page]'),x=()=>e().getBoundingClientRect().left+parseFloat(getComputedStyle(e(),'::before').left),
+  to=h=>new Promise(r=>{addEventListener('hashchange',r,{once:true});location.hash=h}),hold=ms=>e().getAnimations({subtree:true}).filter(a=>a.effect.pseudoElement==='::before').forEach(a=>{a.pause();a.currentTime=ms});
+  await to('tafel');hold(80);const a=x();await to('training');hold(0);return [a,x()]});
+ ok(Math.abs(t[0]-t[1])<2,'top bar: turned back on the way it starts where it is '+t);
+ await p.evaluate(()=>{location.hash='tafel'});await p.waitForTimeout(600);
+ await p.keyboard.press('Control+,');await p.waitForTimeout(600);
+ const id=await p.evaluate(()=>{const all=[...document.querySelectorAll('.hseg input:not(:checked)')];if(!all.some(e=>e.checkVisibility({visibilityProperty:true})))all.forEach(e=>{const d=e.closest('details');if(d)d.open=true});const i=all.find(e=>e.checkVisibility({visibilityProperty:true}));if(!i)return '';i.scrollIntoView({block:'center'});return `.hseg input[name="${i.name}"][value="${i.value}"]`});
+ await p.evaluate(()=>{window.seen=0;const f=()=>{if(document.getAnimations().some(a=>a.effect.pseudoElement==='::before'&&a.effect.target.closest('.hseg')))window.seen++;requestAnimationFrame(f)};f()});
+ ok(!!id,'settings: a choice is there');if(id)await p.click(id);await p.waitForTimeout(600);ok(await p.evaluate(()=>window.seen)>0&&(await gl(id+'+span')).n===0,'settings: the marking glides and rests');
+ ok(!errs.length,'gliding: no page errors '+errs.join(' | '));await ctx.close();
+}
 async function calm(br){
  const {ctx,p,errs}=await open(br,{reducedMotion:'reduce',viewport:{width:1366,height:1700}});
  await p.click('details[data-sec=aufstellung] summary');await p.click('[data-court=full]');await p.waitForTimeout(40);
- const n1=await moving(p);await p.click('#b-save');const n2=await moving(p);await p.click('#save-x');
+ await p.click('#tools [data-tool=pass]');await p.click('.nav a[href="#training"]');await p.click('.nav a[href="#tafel"]');const n1=await moving(p);await p.click('#b-save');const n2=await moving(p);await p.click('#save-x');
  await p.goto(URL+'#training');await p.waitForTimeout(300);await p.click('#p-tpl2');await p.waitForTimeout(300);
  const a=await titles(p),h=await p.$eval('.blk',e=>e.offsetHeight);await grip(p,0,h*1.1);const n3=await moving(p);
  ok(n1+n2+n3===0,`reduced motion: nothing moves (${n1}, ${n2}, ${n3})`);ok((await titles(p))[1]===a[0],'reduced motion: the grip works all the same');
  ok(!errs.length,'reduced motion: no page errors '+errs.join(' | '));await ctx.close();
 }
 (async()=>{const br=introSeen(await chromium.launch());
- for(const [n,f] of [['full',full],['calm',calm]])try{await f(br)}catch(e){ok(false,n+': '+e.message.split('\n')[0])}
+ for(const [n,f] of [['full',full],['gliding',gliding],['calm',calm]])try{await f(br)}catch(e){ok(false,n+': '+e.message.split('\n')[0])}
  await br.close();console.log(fails?fails+' FAILED':'ALL MOTION CHECKS PASSED');process.exit(fails?1:0)})();

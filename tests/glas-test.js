@@ -23,7 +23,7 @@ const solid=s=>!s.ribbon&&s.panes.every(a=>a===1);
   await p.evaluate(()=>{location.hash='tafel'});await p.waitForTimeout(400);
   await p.evaluate(()=>{document.documentElement.dataset.contrast='high'});await p.waitForTimeout(250);
   ok(solid(await state(p)),scheme+': high contrast: solid surfaces, no ribbon');
-  ok(/^linear/.test(await arc('.nav a[aria-current=page]')),scheme+': high contrast: a plain bar instead of the arc');
+  ok(/^(none)?linear/.test(await arc('.nav a[aria-current=page]')),scheme+': high contrast: a plain bar instead of the arc');
   await p.evaluate(()=>{delete document.documentElement.dataset.contrast});
   await p.emulateMedia({contrast:'more'});await p.waitForTimeout(250);
   ok(solid(await state(p)),scheme+': more contrast in the system: the same');
