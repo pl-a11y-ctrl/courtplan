@@ -75,7 +75,7 @@ def floor():
     o.data.materials.append(m)
 def line(a,b,w=.05):
     a,b=Vector(a),Vector(b); d=b-a; o=box((a+b)/2+Vector((0,0,.0006)),(d.length+w,w,.0008),bpy.data.materials.get('line') or mat('line',(.75,.76,.76,1),.28,Coat_Weight=.5),(0,0,math.atan2(d.y,d.x)))
-def hoop(y,face=-1,z=3.05):
+def hoop(y,face=-1,z=3.05,net=True):
     """rim centre at (0,y,z); board behind it on the far side (+y if face=-1)"""
     met=mat('rim',lin('#c8431b'),.35,Metallic=.3); dark=mat('post',(.01,.02,.026,1),.4)
     tube([(.2286*math.cos(a),y+.2286*math.sin(a),z) for a in np.linspace(0,2*math.pi,64,endpoint=False)],.009,met,True)
@@ -86,17 +86,25 @@ def hoop(y,face=-1,z=3.05):
     for (cx,cz,w,h) in [(0,z+.15,.61,.05),(0,z+.6,.61,.05),(-.28,z+.375,.05,.5),(.28,z+.375,.05,.5),(0,z-.14,1.83,.05),(0,z+.9,1.83,.05),(-.89,z+.38,.05,1.07),(.89,z+.38,.05,1.07)]: box((cx,f,cz),(w,.006,h),wh)
     box((0,(y+by)/2+s*.12,z-.02),(.12,.17,.05),met)
     tube([(0,by,z+.3),(0,by+s*1.2,z-.2),(0,by+s*1.7,0)],.07,dark)
-    net=mat('net',(.8,.8,.78,1),.8); n=12
-    rad=[.225,.19,.16,.14,.128,.125]; zz=[0,-.09,-.18,-.27,-.35,-.42]
-    for k in range(n):
-        for d in (1,-1): tube([(rad[i]*math.cos((k+d*i*.5)*2*math.pi/n),y+rad[i]*math.sin((k+d*i*.5)*2*math.pi/n),z+zz[i]) for i in range(6)],.0032,net)
+    if net: drawnet('rest',(0,y,z-3.05))
+def drawnet(kind,off=(0,0,0),r=.0030):
+    import netsim; q=netsim.get(kind); m=mat('net',(.80,.80,.77,1),.85); P=q['P']+np.array(off); c=bpy.data.curves.new('net','CURVE'); c.dimensions='3D'; c.bevel_depth=r; c.bevel_resolution=3
+    for ch in q['c']:
+        s=c.splines.new('NURBS'); s.points.add(len(ch)-1); s.use_endpoint_u=True; s.order_u=4
+        for p,k in zip(s.points,ch): p.co=(*P[k],1)
+    o=bpy.data.objects.new('net',c); bpy.context.collection.objects.link(o); c.materials.append(m)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=r*1.9,location=(0,0,-9)); me=bpy.context.object.data; me.materials.append(m)
+    for p in P[:q['nk']]: k=bpy.data.objects.new('knot',me); k.location=p; bpy.context.collection.objects.link(k)
+    hk=mat('hook',lin('#b53a17'),.4)
+    for a in np.arange(12)*2*math.pi/12: tube([(.2286*math.cos(a)+off[0],.2286*math.sin(a)+off[1],3.046+off[2]),(.222*math.cos(a)+off[0],.222*math.sin(a)+off[1],3.034+off[2])],.003,hk)
+    return None if q['b'] is None else tuple(Vector(q['b'])+Vector(off))
 def light(kind,loc,target,power,col,size=1,**k):
     l=bpy.data.lights.new('l',kind); l.energy=power; l.color=col[:3]
     if kind=='AREA': l.size=size
     else: l.shadow_soft_size=size
     for a,v in k.items(): setattr(l,a,v)
     o=bpy.data.objects.new('l',l); o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); bpy.context.collection.objects.link(o); return o
-WARM=(1,.70,.42); COOL=(.22,.72,.95)
+WARM=(1,.80,.60); COOL=(.22,.72,.95)
 def gym(haze=.012):
     """room 18 x 30 m, view runs along +y"""
     floor(); wall=mat('wall',lin('#1d4552'),.75); dark=mat('dark',(.012,.026,.032,1),.6); pad=mat('pad',lin('#17404d'),.55)
