@@ -9,7 +9,7 @@ let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 
 (async()=>{
  const srv=await serve();URL=srv.url+'index.html';
- const br=await chromium.launch(),p=await br.newPage(),errs=[];
+ const br=require('./intro-seen')(await chromium.launch()),p=await br.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  try{
   await p.goto(URL+'#tafel');await p.waitForTimeout(300);

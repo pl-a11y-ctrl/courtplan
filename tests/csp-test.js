@@ -24,9 +24,9 @@ function staticChecks(){
  ok(a.indexOf(m[0])<first,'app: the policy comes before any style sheet or script');
  const dir={};for(const d of m[1].split(';').map(s=>s.trim()).filter(Boolean)){const [k,...v]=d.split(/\s+/);dir[k]=v}
  const scripts=[...a.matchAll(/<script>([\s\S]*?)<\/script>/g)];
- ok(scripts.length===1&&!/<script[^>]+src=/.test(a),'app: one script, written into the page ('+scripts.length+')');
- const hash="'sha256-"+crypto.createHash('sha256').update(scripts.length?scripts[0][1]:'','utf8').digest('base64')+"'";
- ok(JSON.stringify(dir['script-src'])===JSON.stringify([hash]),'app: script-src is only the checksum of that script '+JSON.stringify(dir['script-src']));
+ ok(scripts.length===2&&!/<script[^>]+src=/.test(a),'app: two scripts, the lines before the first paint and the program, written into the page ('+scripts.length+')');
+ const hash=scripts.map(s=>"'sha256-"+crypto.createHash('sha256').update(s[1],'utf8').digest('base64')+"'");
+ ok(JSON.stringify(dir['script-src'])===JSON.stringify(hash),'app: script-src is only the checksums of these two '+JSON.stringify(dir['script-src']));
  for(const [k,v] of Object.entries(WANT))ok(JSON.stringify(dir[k])===JSON.stringify(v),`app: ${k} ${v.join(' ')} `+JSON.stringify(dir[k]));
  const extra=Object.keys(dir).filter(k=>!(k in WANT)&&k!=='script-src');
  ok(!extra.length,'app: no other directives '+extra.join(' '));

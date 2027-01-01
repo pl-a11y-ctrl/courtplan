@@ -16,7 +16,7 @@ const tick=async(p,id)=>{await p.click(`#guides [data-g="${id}"]`);await p.waitF
 
 (async()=>{
  const srv=await serve();URL=srv.url+'index.html';
- const br=await chromium.launch();
+ const br=require('./intro-seen')(await chromium.launch());
  try{
   const ctx=await br.newContext({viewport:{width:1366,height:860},deviceScaleFactor:1}),p=await ctx.newPage(),errs=[];
   p.on('pageerror',e=>errs.push(e.message));

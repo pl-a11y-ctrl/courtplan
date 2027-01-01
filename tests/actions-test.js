@@ -95,7 +95,7 @@ function data(){
 (async()=>{
  data();
  const srv=await serve();URL=srv.url+'index.html';
- const br=await chromium.launch();
+ const br=require('./intro-seen')(await chromium.launch());
  try{await ui(br)}catch(e){ok(false,'ui run: '+e.message)}
  await br.close();srv.close();
  console.log(fails?`${fails} ACTION CHECKS FAILED`:'ALL ACTION CHECKS PASSED');process.exit(fails?1:0);

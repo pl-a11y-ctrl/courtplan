@@ -16,9 +16,13 @@ sh build.sh
 
 Das baut `index.html` (die Version für Claude, eine Datei) und den Ordner `dist/` (die App mit Manifest, Service Worker, Symbolen und eigenen Schriften). Bei jedem Push auf `main` baut GitHub die App neu und veröffentlicht `dist/` auf GitHub Pages (`.github/workflows/pages.yml`).
 
-`build.sh` schreibt in `dist/index.html` eine Content-Security-Policy mit der SHA-256-Prüfsumme des Programms (dafür braucht es `openssl`). Der Browser führt dann nur dieses eine Skript aus, lädt nichts von anderen Adressen und schickt nichts dorthin. Die Claude-Version bekommt keine eigene Regel, weil Claude eine um das Artefakt legt. Was die App speichert und wer davon erfährt, steht im Datenschutzhinweis (in der App unter Speicher → Datenschutz und in [`INSTALLIEREN.md`](INSTALLIEREN.md#datenschutz)).
+`build.sh` schreibt in `dist/index.html` eine Content-Security-Policy mit den SHA-256-Prüfsummen des Programms und der wenigen Zeilen davor (`src/early.js`) (dafür braucht es `openssl`). Der Browser führt dann nur diese Skripte aus, lädt nichts von anderen Adressen und schickt nichts dorthin. Die Claude-Version bekommt keine eigene Regel, weil Claude eine um das Artefakt legt. Was die App speichert und wer davon erfährt, steht im Datenschutzhinweis (in der App unter Speicher → Datenschutz und in [`INSTALLIEREN.md`](INSTALLIEREN.md#datenschutz)).
 
 Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine fünfte zum Installieren, wo das geht). Sie erscheint genau einmal und nie für jemanden, der die App schon benutzt hat. Wieder öffnen lässt sie sich unter „Ansicht anpassen“ → „Einführung ansehen“. Die Claude-Version zeigt sie nicht. Weil alle anderen Prüfprogramme mit leerem Speicher beginnen, markieren sie die Einführung über `tests/intro-seen.js` als gesehen.
+
+## Ladebildschirm
+
+Beim Öffnen steht zuerst das graue Logo da (nur CSS, ab dem ersten Bild). Sobald die App dahinter fertig ist, leuchten seine Teile nacheinander auf, und es fliegt an seinen Platz in der Kopfzeile (`src/s1.js`, zusammen rund 1,4 Sekunden). Ein Tipp oder eine Taste überspringt ihn. Er kommt einmal pro Öffnen, nicht nach dem Neuladen (`sessionStorage`), und verschwindet nach vier Sekunden auch dann, wenn das Programm nicht läuft. `src/early.js` läuft im Kopf der Seite vor dem ersten Bild: Es setzt das gewählte Hell oder Dunkel und schaltet den Ladebildschirm ein. Seine Prüfsumme steht wie die des Programms in der Content-Security-Policy.
 
 ## Videobibliothek
 
@@ -73,6 +77,7 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `glas-test.js`: die Glasflächen, das Lichtband, der Lichtbogen an aktiven Knöpfen und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
 - `videobibliothek-test.js`: die Videobibliothek – Videodatei oder Link anlegen, zuschneiden, ändern, löschen und zurückholen, Abspielen nach dem Neuladen, im Trainingsplan und im Timer, Export ohne Datei, Import mit Prüfung, kaputte Dateien, ohne Speicher, am Computer und am Handy
 - `vorschaubild-test.js`: das Vorschaubild eines Videos auf der Taktiktafel zeichnen – Link und noch nicht gespeicherte Datei, ändern, abbrechen, Zurück-Taste, entfernen, der eigene Tafel-Entwurf bleibt, hell und dunkel, Export und Import, am Computer und am Handy
+- `ladebildschirm-test.js`: der Ladebildschirm – graues Logo ab dem ersten Bild, leuchtet auf und fliegt in die Kopfzeile, einmal pro Öffnen, überspringbar, gewähltes Hell oder Dunkel, weniger Bewegung, verschwindet auch ohne laufendes Programm
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

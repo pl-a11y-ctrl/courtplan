@@ -57,7 +57,7 @@ const toCard=async(p,i)=>{for(let k=0;k<8;k++){const c=await cur(p);if(!c||c.i==
 const histClean=p=>p.evaluate(()=>!(history.state&&history.state.cpLayer));
 
 (async()=>{
- const sv=await serve();url=sv.url;host=new URL(url).host;br=await chromium.launch();
+ const sv=await serve();url=sv.url;host=new URL(url).host;br=require('./intro-seen').noSplash(await chromium.launch());
  try{
   // 1. the first start
   {const {p,errs,done}=await ctxOf();await start(p);
