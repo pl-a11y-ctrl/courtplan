@@ -224,6 +224,7 @@ $('#tr').addEventListener('focusout',()=>{setTimeout(()=>{const ed=$('#p-ed');if
 // keyboard
 document.addEventListener('keydown',e=>{
  if($('#intro').open)return;
+ if(PR.solo){prKeyS(e);return}
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
  if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
  if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
@@ -292,7 +293,8 @@ $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 // address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
 const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
- {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()}];
+ {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()},
+ {k:'solo',open:()=>PR.solo,close:()=>prSolo(false)}];
 let laySkip=0;
 function laySync(){
  for(const d of LAYDEF){const o=d.open(),i=LAY.indexOf(d.k);
@@ -306,7 +308,7 @@ function layInit(){
  const mo=new MutationObserver(laySync);
  for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
- for(const s of ['#tmore','#hud','#live'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
+ for(const s of ['#tmore','#hud','#live','#out'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{
   if(laySkip){laySkip--;return}
   const d=(e.state&&e.state.cpLayer)||0;
@@ -326,9 +328,10 @@ function start(data){
  icons();setTool('sel',true);resetPlayBtn();
  const go=()=>{addEventListener('hashchange',route);route()};
  // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
- if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();vfClean();splashRun().then(introMaybe)});return}
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{prInit();swInit();layInit();fileLaunch();vfClean();splashRun().then(introMaybe)});return}
  setStatus('connecting');go();splashRun();
  try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
  connect();
 }
-{const H=window.claude&&window.claude.hot;if(H&&H.ready)H.ready(start);else start((H&&H.data)||{})}
+if(OUT)ovStart();
+else{const H=window.claude&&window.claude.hot;if(H&&H.ready)H.ready(start);else start((H&&H.data)||{})}

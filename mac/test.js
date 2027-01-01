@@ -74,6 +74,16 @@ const swReady=w=>w.evaluate(()=>Promise.race([new Promise(r=>setTimeout(()=>r(fa
   const ext=await app.evaluate(()=>global.__ext),n=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length);
   ok(ext.includes('https://example.org/neu')&&ext.includes('https://example.org/weg'),'links: other addresses go to the browser '+JSON.stringify(ext));
   ok(n===1&&win.url().startsWith(URL),'links: the app stays on Courtplan ('+n+' window, '+win.url()+')');
+  // the output of a presentation is the one second window, as locked up as the first; it goes with „Beenden“
+  // (clicked in the page: Playwright still waits for the address refused above)
+  const press=s=>win.evaluate(s=>document.querySelector(s).click(),s);
+  const [o]=await Promise.all([app.waitForEvent('window'),press('#pr-open')]);await o.waitForSelector('#out-l [data-tk]',{timeout:10000});
+  const ow=await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().map(w=>{const p=w.webContents.getLastWebPreferences();return p.contextIsolation&&p.sandbox&&!p.nodeIntegration}));
+  ok(ow.length===2&&ow.every(Boolean)&&/[?]ausgabe=/.test(o.url()),'presenting: the output opens as a second window');
+  await o.evaluate(()=>{window.open(location.href)});await win.evaluate(()=>{window.open(location.pathname+'?x=1')});await win.waitForTimeout(500);
+  ok(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length)===2,'presenting: no further window opens');
+  await press('#pr-end');await win.waitForTimeout(700);
+  ok(await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows().length)===1,'presenting: „Beenden“ closes the output');
   // 5. a download (export of the library) is saved as a file
   const out=path.join(tmp,'export.json');
   await app.evaluate(({session},p)=>{global.__dl=null;session.defaultSession.once('will-download',(e,item)=>{item.setSavePath(p);global.__dl={name:item.getFilename()};
