@@ -226,7 +226,7 @@ document.addEventListener('keydown',e=>{
  if(!$('#tmore').hidden&&$('#tmore').contains(e.target))return;
  if(!$('#live').hidden){if(e.key==='Escape')closeLive();else if(e.key===' '&&!/^(BUTTON|VIDEO|A|INPUT)$/.test(e.target.tagName)){e.preventDefault();liveToggle()}else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.tagName!=='INPUT'){const d=e.key==='ArrowRight'?1:-1;$('#l-diag').contains(e.target)?lvStep(d):liveGo(d)}return}
  // Ctrl/Cmd+S on the board: the save window (the video area saves in its own panel)
- if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'&&view==='tafel'&&!dlg.open){e.preventDefault();openSave();return}
+ if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='s'&&view==='tafel'&&!dlg.open){e.preventDefault();CV?cvEnd(true):openSave();return}
  if($('#savedlg').open)return;
  if((view!=='tafel'&&view!=='video')||dlg.open)return;
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.target.isContentEditable)return;
@@ -252,6 +252,7 @@ function route(){
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
  $$('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
  if(view!=='tafel')stopAnim();
+ if(CV&&view!=='tafel')cvEnd(true,true);
  if(view==='video')vEnter();else vLeave();
  if(view==='bibliothek')renderLib();else if(view==='training')renderTraining();else if(view==='video')vRender(true);else renderBoard(true);
  if(prev!==view)window.scrollTo(0,0);

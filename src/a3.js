@@ -152,8 +152,9 @@ function ioItem(o){
  if(o.sample||SAMPLES.some(s=>s.id===o.id))return false;
  const film=o.kind==='video',vid=film?ioVid(o):null;if(film?!vid:!ioObj(o.diagram))return null;
  let dg;if(!film)try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
+ const cov={};if(film&&ioObj(o.cover))try{cov.cover=vCover(normDiagram(clone(o.cover)))}catch(e){}
  const it={id:o.id,kind:normKind(o.kind),title:ioStr(o.title,200),cat:ioStr(o.cat,80),level:ioStr(o.level,40),players:ioStr(o.players,40),minutes:Math.max(1,num(o.minutes,10)),desc:ioStr(o.desc,20000),
-  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),vid}:{diagram:dg}),updated:ioNum(o.updated,0)};
+  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),...cov,vid}:{diagram:dg}),updated:ioNum(o.updated,0)};
  return JSON.stringify(it).length>240000?null:it;
 }
 function ioPlan(o){
@@ -289,6 +290,8 @@ function validBoard(b){
 let B=blank(),tool='sel',selId=null,undo=[],redo=[],drag=null,draft=null,stopPlay=null,playing=false,view='tafel';
 // the video area borrows this editor: while VX is set, B holds the video's scenes and drawing goes to the video
 let VX=null;
+// the same for a video's picture drawn on the board (src/l1.js): while CV is set, B holds that drawing
+let CV=null;
 const svg=$('#board'),gC=$('#court'),gL=$('#layer');
 const fr=()=>B.frames[B.cur];
 const tokMap=f=>new Map(f.tokens.map(t=>[t.id,t]));
@@ -315,8 +318,8 @@ function restore(s){const o=JSON.parse(s),full='meta' in o;Object.assign(B,o);B.
 function doUndo(){if(!undo.length)return;stopAnim();const s=undo.pop();redo.push(snap('meta' in JSON.parse(s)));restore(s);syncUndo()}
 function doRedo(){if(!redo.length)return;stopAnim();const s=redo.pop();undo.push(snap('meta' in JSON.parse(s)));restore(s);syncUndo()}
 function mutate(fn,full){const s=snap(full);fn();pushUndo(s);renderBoard(full)}
-let dT=0;function saveDraft(){if(VX){vSaveSoon();return}clearTimeout(dT);dT=setTimeout(()=>ls.set('courtplan.board',B),300)}
-const boardB=()=>VX?VX.saved.B:B;
+let dT=0;function saveDraft(){if(VX){vSaveSoon();return}if(CV)return;clearTimeout(dT);dT=setTimeout(()=>ls.set('courtplan.board',B),300)}
+const boardB=()=>CV?CV.saved.B:VX?VX.saved.B:B;
 
 function drawCourt(){svg.setAttribute('viewBox',vb(B.court));gC.innerHTML=courtMarkup(B.court);$$('[data-court]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.court===B.court))}
 // size of one court unit on screen, so handles stay finger-sized on phones

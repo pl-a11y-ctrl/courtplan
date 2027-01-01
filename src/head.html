@@ -1011,8 +1011,13 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 .vthm>i{left:var(--s8);width:30px;height:30px;display:grid;place-items:center}.vthm>b{right:var(--s8);padding:var(--s2) var(--s8);font-size:var(--t12);font-weight:600;font-variant-numeric:tabular-nums}
 .card .vthm svg,.thb .vthm svg,.pth .vthm svg{width:auto;height:auto}
 :is(.thb,.pth) .vthm>b,:is(.thb,.pth) .vthp{display:none}:is(.thb,.pth) .vthm>i{left:var(--s5);bottom:var(--s5);width:24px;height:24px}
-.vthm.vc{--vc-line:light-dark(#6f7a86,#a3aeba);--vc-seam:#14181d;--vc-g1:light-dark(rgb(255 255 255/.1),rgb(195 210 224/.05));--vc-g2:light-dark(rgb(255 255 255/.45),rgb(195 210 224/.1));--vc-g3:light-dark(#fff,rgb(195 210 224/.3));background:light-dark(#e9edf1,#1b1f24)}
-.vthm svg.vcp{position:absolute;inset:0;width:100%;height:100%;display:block}.vthm.vc>b{max-width:calc(100% - 62px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a drawing from the board as the picture: in the colours of the court, light or dark */
+.vthm.vd{background:transparent}.vthm.vd>svg.dg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vfc{display:grid;grid-template-columns:minmax(96px,160px) minmax(0,1fr);gap:var(--s13);align-items:center}.vfc h3,.vfc p{margin:0}.vfc>div{display:grid;gap:var(--s8)}
+.vfp{display:block;overflow:hidden;border-radius:13px;background:var(--wood)}.vfp .vthm>i svg,.vfp .vthp svg{width:auto;height:auto}
+.vcov{width:min(100%,320px);aspect-ratio:4/3;border-radius:13px;overflow:hidden}.vcov svg{width:100%;height:100%;display:block}
+/* drawing that picture: the board stays as it is, without steps and without its own „Speichern“ */
+#cvbar{justify-content:space-between}#cvbar p{margin:0;flex:1 1 200px;min-width:0;font-weight:600;overflow-wrap:anywhere}#cvbar[hidden],:root[data-cv] :is(#v-tafel .frames:not(#cvbar),#b-save,[data-sec=folgeschritte],[data-sec=hilfslinien] .info,#g-all){display:none!important}
 .mstage.vst,.lsv.vst{color-scheme:dark;background:#14171a!important;color:#fff}
 .vpl{--vh:58dvh;display:grid;background:#14171a}.lsv .vpl{--vh:46dvh}.vf .vpl{--vh:40dvh}
 .vbox{position:relative;overflow:hidden;width:min(100%,calc(var(--vh)*var(--ar,1.78)));aspect-ratio:var(--ar,1.78);margin:0 auto}

@@ -1,5 +1,5 @@
 // ---------- video library: entries of the kind „video“ in the library, for what cannot be drawn on the board.
-// An entry holds the details, a small picture and vid = {src:'file',file,name,size,dur} or {src:'link',url}.
+// An entry holds the details, a small picture (thumb: a frame of the file, or cover: a drawing from the board) and vid = {src:'file',file,name,size,dur} or {src:'link',url}.
 // A cut never touches the file: from and to (seconds) are the part that plays, crop {x,y,w,h} (0 to 1) the part of the picture.
 // The file itself stays in a database of its own on this device: never uploaded, never in an export.
 const isVid=it=>!!it&&it.kind==='video';
@@ -51,9 +51,9 @@ function vSpan(v,len){len=len||v.dur||0;const f=v.from&&(!len||v.from<len-.1)?v.
 const vLen=v=>{const [f,t]=vSpan(v);return Math.max(0,t-f)};
 const vTime=s=>{const n=Math.round(s*10);return Math.floor(n/600)+':'+pad(Math.floor(n/10)%60)+','+n%10};
 
-// the small picture of any entry: the diagram, or the video's picture; without one the picture of its category, for a link with its site
-const thumbHTML=it=>{if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{},vc=it.thumb?'':vcPic(it.cat),site=vc&&v.src==='link'?vHost(v.url):'';
- return `<span class="vthm${vc?' vc':''}">${vc||(it.thumb?`<img src="${esc(it.thumb)}" alt="" decoding="async">`:`<span class="vthp">${ic('film',28)}<small>${esc(v.src==='link'?vHost(v.url):'Video')}</small></span>`)}<i>${ic('play',18)}</i>${vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:site?`<b>${esc(site)}</b>`:''}</span>`};
+// the small picture of any entry: the diagram, or the video's picture: drawn on the board, or a frame of the file
+const thumbHTML=it=>{if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{};
+ return `<span class="vthm${it.cover?' vd':''}">${it.cover?diagramSVG(it.cover,0,true):it.thumb?`<img src="${esc(it.thumb)}" alt="" decoding="async">`:`<span class="vthp">${ic('film',28)}<small>${esc(v.src==='link'?vHost(v.url):'Video')}</small></span>`}<i>${ic('play',18)}</i>${vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:it.cover&&v.src==='link'?`<b>${esc(vHost(v.url))}</b>`:''}</span>`};
 
 // plays one part of a video: from the start again, or a stop at the end. The clock of the browser is too coarse for
 // short parts, so it looks at every frame. o: {span:()=>[from,to], loop, tick}
@@ -76,7 +76,7 @@ const vpBtn=(b,on)=>{const k=on?'pause':'play';if(b.dataset.on!==k){b.dataset.on
 function vpOff(host){const v=host&&$('video',host);if(v){v.pause();if(v._u)URL.revokeObjectURL(v._u);v._u='';v.removeAttribute('src');v.load()}}
 async function vpOn(host,it,muted){
  vpOff(host);const v=it.vid||{};
- if(v.src==='link'){host.innerHTML=`<div class="vmsg">${it.thumb?'':ic('film',34)}<p>Dieses Video liegt bei ${esc(vHost(v.url))} und braucht Internet.</p><a class="btn pri" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${ic('play')}Video öffnen</a></div>`;return false}
+ if(v.src==='link'){host.innerHTML=`<div class="vmsg">${it.cover?`<span class="vcov">${diagramSVG(it.cover,0,true)}</span>`:it.thumb?'':ic('film',34)}<p>Dieses Video liegt bei ${esc(vHost(v.url))} und braucht Internet.</p><a class="btn pri" href="${esc(v.url)}" target="_blank" rel="noopener noreferrer">${ic('play')}Video öffnen</a></div>`;return false}
  host.innerHTML=`<div class="vpl"><div class="vbox"><video playsinline preload="metadata" aria-label="${esc(it.title||'Video')}"></video>${it.thumb?`<img src="${esc(it.thumb)}" alt="">`:''}</div>
   <div class="vpc"><button class="btn icon ghost" data-vp="play"></button><input type="range" min="0" max="1" step="any" value="0" aria-label="Stelle im Video"><span></span><button class="btn icon ghost" data-vp="mute"></button><button class="btn icon ghost" data-vp="full" aria-label="Vollbild">${ic('focus')}</button></div></div>`;
  const el=$('video',host),b=await vdb.get(v.file);if(!el.isConnected)return false;
@@ -136,7 +136,7 @@ let VF=null;
 function openVForm(it,file){
  stopM();vpOff(dlg);
  const v=it&&it.vid||{},m=it||{title:'',cat:VCATS[0],level:'U10',players:'',minutes:10,desc:'',points:[]};
- const F=VF={it,src:v.src||'file',file:null,thumb:it&&it.thumb||'',dur:v.dur||0,cut:vCut(v),shot:null,ok:false,busy:false,dirty:false};
+ const F=VF={it,src:v.src||'file',file:null,thumb:it&&it.thumb||'',cover:it&&it.cover||null,dur:v.dur||0,cut:vCut(v),shot:null,ok:false,busy:false,dirty:false};
  dlg.setAttribute('aria-label',it?'Video bearbeiten':'Video hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><h2>${it?'Video bearbeiten':'Video hinzufügen'}</h2><p class="info">Für alles, was sich nicht zeichnen lässt: Wurftechnik, Beinarbeit, Ballhandling …</p></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div>
  <div class="mb"><div class="mg vf"><div class="sv">
@@ -146,6 +146,7 @@ function openVForm(it,file){
    <p class="info">Das Video bleibt auf diesem Gerät und läuft auch ohne Internet. Beim Zuschneiden bleibt das Original erhalten.</p></div>
   <div id="vf-link" class="sv"><label>Adresse des Videos<input id="vf-url" type="url" inputmode="url" autocomplete="off" placeholder="https://…" value="${esc(v.url||'')}"></label>
    <p class="info">Zum Beispiel von YouTube, TikTok oder Instagram. Das Video öffnet sich dort und braucht Internet.</p></div>
+  <div class="vfc"><span class="vfp" id="vf-pic"></span><div><h3>Vorschaubild</h3><div class="row"><button class="btn" id="vf-draw">${ic('free')}<span></span></button><button class="btn ghost" id="vf-nodraw">Zeichnung entfernen</button></div></div></div>
  </div><div class="sv">
   <label>Titel<input id="vf-title" autocomplete="off" maxlength="200" placeholder="z. B. Einbeiniger Stopp" value="${esc(m.title)}"></label>
   <div class="two"><label>Kategorie<select id="vf-cat">${[...new Set([...catsFor('video'),m.cat])].filter(Boolean).map(c=>`<option${c===m.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
@@ -157,7 +158,9 @@ function openVForm(it,file){
  </div></div></div>
  <div class="mf"><p class="ioerr" id="vf-err" role="alert"></p><div class="row"><button class="btn" data-close>Abbrechen</button><button class="btn pri" id="vf-save">${it?'Änderungen speichern':'Video speichern'}</button></div></div>`;
  const prev=$('#vf-prev'),err=t=>{$('#vf-err').textContent=t||''};
- const show=()=>{$$('[data-src]',dlg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===F.src));$('#vf-file').hidden=F.src!=='file';$('#vf-link').hidden=F.src!=='link';$('#vf-pick').textContent=F.ok?'Anderes Video wählen':'Video wählen oder aufnehmen'};
+ const show=()=>{$$('[data-src]',dlg).forEach(b=>b.setAttribute('aria-pressed',b.dataset.src===F.src));$('#vf-file').hidden=F.src!=='file';$('#vf-link').hidden=F.src!=='link';$('#vf-pick').textContent=F.ok?'Anderes Video wählen':'Video wählen oder aufnehmen';pic()};
+ // the picture as the library will show it
+ const pic=()=>{$('#vf-pic').innerHTML=thumbHTML({kind:'video',cover:F.cover,thumb:F.src==='file'?F.thumb:'',vid:{src:F.src,url:$('#vf-url').value}});$('#vf-draw span').textContent=F.cover?'Zeichnung ändern':'Auf der Tafel zeichnen';$('#vf-nodraw').hidden=!F.cover};F.pic=pic;
  const none=()=>{vpOff(prev);prev.innerHTML=`<div class="vmsg">${ic('film',34)}<p>Noch kein Video gewählt</p></div>`;$('#vf-shot').hidden=$('#vf-trim').hidden=true;F.ok=false;show()};
  // plays the file to see whether this browser can show it, and takes a picture near the start
  const load=(b,fresh)=>{
@@ -165,7 +168,7 @@ function openVForm(it,file){
   const bad=()=>{if(!el.isConnected||!el._u)return;F.file=null;none();err('Dieser Browser kann das Video nicht abspielen. Speichere es als MP4 und wähle es noch einmal.')};
   el.onerror=bad;
   el.onloadeddata=()=>{if(!el.videoWidth){bad();return}el.onloadeddata=null;F.ok=true;F.dur=Number.isFinite(el.duration)?el.duration:0;$('#vf-shot').hidden=false;show();vTrim(F,el,$('#vf-trim'));
-   if(fresh||!F.thumb){el.onseeked=()=>{el.onseeked=null;F.thumb=vShot(el,F.cut.crop)};const [f,t]=vSpan(F.cut,F.dur);el.currentTime=f+Math.min(1,(t-f)*.2||0)}else el.currentTime=vSpan(F.cut,F.dur)[0]};
+   if(fresh||!F.thumb){el.onseeked=()=>{el.onseeked=null;F.thumb=vShot(el,F.cut.crop);pic()};const [f,t]=vSpan(F.cut,F.dur);el.currentTime=f+Math.min(1,(t-f)*.2||0)}else el.currentTime=vSpan(F.cut,F.dur)[0]};
   el._u=URL.createObjectURL(b);el.src=el._u;el.load()};
  const take=f=>{if(F.busy)return;err('');if(!isVideoFile(f)){err('Das ist keine Videodatei.');return}F.src='file';F.file=f;F.dirty=true;F.thumb='';F.cut={};F.shot=null;F.ok=false;show();load(f,true)};
  none();
@@ -176,10 +179,38 @@ function openVForm(it,file){
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b||F.busy)return;
   if(b.hasAttribute('data-close'))dlg.close();
   else if(b.dataset.src){F.src=b.dataset.src;const el=$('video',prev);if(el)el.pause();err('');show()}
-  else if(b.id==='vf-shot'){const el=$('video',prev);if(el){el.pause();F.shot=el.currentTime;F.thumb=vShot(el,F.cut.crop)||F.thumb;F.dirty=true;toast('Vorschaubild übernommen')}}
+  else if(b.id==='vf-shot'){const el=$('video',prev);if(el){el.pause();F.shot=el.currentTime;F.thumb=vShot(el,F.cut.crop)||F.thumb;F.cover=null;F.dirty=true;pic();toast('Vorschaubild übernommen')}}
+  else if(b.id==='vf-draw'){if(F.src==='file'&&F.file&&!F.ok)err('Das Video wird noch geladen. Einen Moment bitte.');else cvStart(F)}
+  else if(b.id==='vf-nodraw'){F.cover=null;F.dirty=true;pic();$('#vf-draw').focus()}
   else if(b.id==='vf-save')vfSave(F,err)};
  showDlg();if(!file)$(it?'#vf-title':'[data-src=file]',dlg).focus();
 }
+// ---------- a picture drawn on the board: the form waits aside (its elements stay alive, with the chosen file), the board
+// takes an empty drawing or the one from before, and the person's own draft there comes back untouched
+const vCover=d=>({court:d.court,frames:[clone(d.frames[0])]});
+function cvStart(F){
+ const v=$('video',dlg),t=$('#vf-title').value.trim();if(v)v.pause();
+ CV={F,back:view,label:dlg.getAttribute('aria-label'),click:dlg.onclick,input:dlg.oninput,nodes:[...dlg.childNodes],saved:{B,undo,redo,selId,tool}};
+ // the draft is kept now: a write still waiting would take the drawing
+ clearTimeout(dT);ls.set('courtplan.board',B);
+ dlg.replaceChildren();dlg.onclick=null;dlg.close();
+ B=F.cover?{...blank(),...clone(F.cover)}:blank();undo=[];redo=[];selId=null;CV.was=JSON.stringify(vCover(B));
+ document.documentElement.dataset.cv='';$('#cvbar').hidden=false;$('#cv-t').textContent=t?`Vorschaubild für „${t}“`:'Vorschaubild für das Video';
+ setTool('sel');location.hash='tafel';renderBoard(true);
+}
+// back to the form, with the drawing or without. Leaving the board another way (the back button, the navigation) keeps it too
+function cvEnd(keep,left){
+ const c=CV;if(!c)return;stopAnim();const f=fr(),d=vCover({court:B.court,frames:[f]}),any=f.tokens.length||f.lines.length;
+ if(keep&&!any&&!left){toast('Zeichne zuerst etwas auf die Tafel');return}
+ const s=c.saved,F=c.F;CV=null;B=s.B;undo=s.undo;redo=s.redo;selId=s.selId;
+ delete document.documentElement.dataset.cv;$('#cvbar').hidden=true;setTool(s.tool);renderBoard(true);
+ if(keep&&any&&JSON.stringify(d)!==c.was){F.cover=d;F.dirty=true}
+ if(!left)location.hash=c.back;
+ // the form opens once the address has changed, so the back button closes it first
+ setTimeout(()=>{if(dlg.open)dlg.close();
+  setTimeout(()=>{VF=F;dlg.replaceChildren(...c.nodes);dlg.setAttribute('aria-label',c.label);dlg.onclick=c.click;dlg.oninput=c.input;F.pic();showDlg();$('#vf-draw').focus()},0)},60);
+}
+$('#cv-ok').addEventListener('click',()=>cvEnd(true));$('#cv-no').addEventListener('click',()=>cvEnd(false));
 function vShot(el,r){r=r||{x:0,y:0,w:1,h:1};try{const w=el.videoWidth*r.w,h=el.videoHeight*r.h,k=Math.min(1,480/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);c.getContext('2d').drawImage(el,el.videoWidth*r.x,el.videoHeight*r.y,w,h,0,0,c.width,c.height);return vThumbOk(c.toDataURL('image/jpeg',.72))}catch(e){return ''}}
 // a changed cut takes a new small picture: at the moment picked by hand, else at the start of the part
 function vReshoot(F){const el=$('#vf-prev video');if(!el||F.src!=='file'||!F.ok||!F.recut)return Promise.resolve();
@@ -236,7 +267,7 @@ async function vfSave(F,err){
  if(F.src==='file'&&!F.file&&old.src!=='file'){stop('Bitte zuerst ein Video wählen.','#vf-in');return}
  if(!val('title')){stop('Bitte einen Titel eingeben.','#vf-title');return}
  await vReshoot(F);if(VF!==F)return;
- const n={id:it?it.id:uid(),kind:'video',title:val('title'),cat:val('cat'),level:val('level'),players:val('players'),minutes:Math.max(1,num(val('min'),10)),desc:$('#vf-desc').value,points:ptsArr($('#vf-points').value),thumb:F.src==='file'?F.thumb:'',updated:Date.now()};
+ const n={id:it?it.id:uid(),kind:'video',title:val('title'),cat:val('cat'),level:val('level'),players:val('players'),minutes:Math.max(1,num(val('min'),10)),desc:$('#vf-desc').value,points:ptsArr($('#vf-points').value),thumb:F.src==='file'?F.thumb:'',...(F.cover?{cover:F.cover}:{}),updated:Date.now()};
  if(F.src==='link')n.vid={src:'link',url};
  else if(!F.file){const {from,to,crop,...o}=old;n.vid={...o,dur:F.dur||old.dur||0,...F.cut}}
  else{const b=$('#vf-save'),t=b.textContent,id=vfKey();F.busy=true;b.disabled=true;b.textContent='Speichert …';
@@ -244,7 +275,7 @@ async function vfSave(F,err){
   if(VF!==F||!dlg.open){if(!bad)vdb.del(id);return}
   if(bad){err(bad);return}
   n.vid={src:'file',file:id,name:F.file.name||'Video',size:F.file.size,dur:F.dur,...F.cut}}
- if(JSON.stringify(n).length>240000){err('Beschreibung und Coaching-Punkte sind zu lang.');return}
+ if(JSON.stringify(n).length>240000){err('Beschreibung und Coaching-Punkte sind zu lang, oder die Zeichnung ist zu groß.');return}
  put('items',n);if(old.file&&!vfUsed(old.file))vdb.del(old.file);
  F.dirty=false;dlg.close();
  if(LF.kind!=='all'&&LF.kind!=='video')libKind('video');
