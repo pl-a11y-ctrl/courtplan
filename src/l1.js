@@ -51,9 +51,9 @@ function vSpan(v,len){len=len||v.dur||0;const f=v.from&&(!len||v.from<len-.1)?v.
 const vLen=v=>{const [f,t]=vSpan(v);return Math.max(0,t-f)};
 const vTime=s=>{const n=Math.round(s*10);return Math.floor(n/600)+':'+pad(Math.floor(n/10)%60)+','+n%10};
 
-// the small picture of any entry: the diagram, or the video's picture
-const thumbHTML=it=>{if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{};
- return `<span class="vthm">${it.thumb?`<img src="${esc(it.thumb)}" alt="" decoding="async">`:`<span class="vthp">${ic('film',28)}<small>${esc(v.src==='link'?vHost(v.url):'Video')}</small></span>`}<i>${ic('play',18)}</i>${vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:''}</span>`};
+// the small picture of any entry: the diagram, or the video's picture; without one the picture of its category, for a link with its site
+const thumbHTML=it=>{if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{},vc=it.thumb?'':vcPic(it.cat),site=vc&&v.src==='link'?vHost(v.url):'';
+ return `<span class="vthm${vc?' vc':''}">${vc||(it.thumb?`<img src="${esc(it.thumb)}" alt="" decoding="async">`:`<span class="vthp">${ic('film',28)}<small>${esc(v.src==='link'?vHost(v.url):'Video')}</small></span>`)}<i>${ic('play',18)}</i>${vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:site?`<b>${esc(site)}</b>`:''}</span>`};
 
 // plays one part of a video: from the start again, or a stop at the end. The clock of the browser is too coarse for
 // short parts, so it looks at every frame. o: {span:()=>[from,to], loop, tick}

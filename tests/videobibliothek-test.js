@@ -79,7 +79,12 @@ const errText=p=>p.$eval('#vf-err',e=>e.textContent);
   // on the phone the closed timer first gives back its step of the back button
   await p.waitForFunction(()=>!(history.state&&history.state.cpLayer));await p.waitForTimeout(300);await go('bibliothek');await p.click('#lib-vid');await p.click('[data-src=link]');await p.fill('#vf-title','Wurf von YouTube');
   await p.fill('#vf-url','javascript:alert(1)');await p.click('#vf-save');ok(/Adresse/.test(await errText(p)),name+': only web addresses');
+  const cats=await p.$$eval('#vf-cat option',o=>o.map(x=>x.value).filter(Boolean)),src=require('fs').readFileSync(__dirname+'/../src/l2.js','utf8');ok(cats.length>10&&cats.every(c=>src.includes(`'${c}':[`)),name+': every video category has a picture');
   await p.fill('#vf-url','Schau mal: https://www.youtube.com/watch?v=abc');await p.click('#vf-save');await p.waitForTimeout(400);
+  // without a picture of its own the card shows the one of the category, in the colours of the app, with the site of the link
+  const pic=()=>card('Wurf von YouTube').locator('.vthm').evaluate(e=>({n:e.querySelectorAll('svg.vcp').length,bg:getComputedStyle(e).backgroundColor,site:(e.querySelector(':scope>b')||{}).textContent,w:Math.round(e.querySelector('svg.vcp').getBoundingClientRect().width-e.getBoundingClientRect().width)}));
+  let P=await pic();ok(P.n===1&&P.site==='YouTube'&&P.w===0&&P.bg==='rgb(233, 237, 241)',name+': a link shows the picture of its category and its site '+JSON.stringify(P));
+  await p.emulateMedia({colorScheme:'dark'});P=await pic();ok(P.bg==='rgb(27, 31, 36)',name+': the picture follows dark');await p.emulateMedia({colorScheme:'light'});
   await card('Wurf von YouTube').click();const a=await p.$eval('#m-vid a',e=>[e.href,e.target,e.rel].join(' '));
   ok(a==='https://www.youtube.com/watch?v=abc _blank noopener noreferrer',name+': the link opens at its own site');
   // change: another file takes the place of the link, and of the old file

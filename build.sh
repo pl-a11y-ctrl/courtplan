@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds from src/: index.html (one file, for Claude) and dist/ (the installable app: own fonts, no Claude parts).
 # Scripts: v1-v5 video area (v4 pipette, v5 court lines and scene analysis), a9 fixed actions, a8 court colours,
-# l1 video library, m1 motion, a7 view settings (HUD), a6 boots the app and comes last. APP_MODE tells the program which of the two it is.
+# l1 video library, l2 its category pictures, m1 motion, a7 view settings (HUD), a6 boots the app and comes last. APP_MODE tells the program which of the two it is.
 cd "$(dirname "$0")" || exit 1
-JS="src/a1.js src/m1.js src/a2.js src/a9.js src/a3.js src/a4.js src/l1.js src/a5.js src/v1.js src/v2.js src/v3.js src/v4.js src/v5.js src/a8.js src/a7.js src/a6.js"
+JS="src/a1.js src/m1.js src/a2.js src/a9.js src/a3.js src/a4.js src/l1.js src/l2.js src/a5.js src/v1.js src/v2.js src/v3.js src/v4.js src/v5.js src/a8.js src/a7.js src/a6.js"
 # the program: one script in the page. Its checksum goes into the app's Content-Security-Policy, so the browser runs
 # this script and nothing else (no other script, no inline handlers, no eval); nothing may be loaded from or sent to
 # another address, and there are no forms. The Claude build has none of its own: Claude sets one around the artifact.
