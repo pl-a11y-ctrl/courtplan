@@ -326,8 +326,8 @@ function start(data){
  icons();setTool('sel',true);resetPlayBtn();
  const go=()=>{addEventListener('hashchange',route);route()};
  // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
- if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();introMaybe();vfClean()});return}
- setStatus('connecting');go();
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{swInit();layInit();fileLaunch();vfClean();splashRun().then(introMaybe)});return}
+ setStatus('connecting');go();splashRun();
  try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
  connect();
 }

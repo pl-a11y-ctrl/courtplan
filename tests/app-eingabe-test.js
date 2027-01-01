@@ -206,7 +206,7 @@ async function turning(br){
 
 (async()=>{
  const srv=await serve();URL=srv.url+'index.html';
- const br=await chromium.launch();
+ const br=require('./intro-seen')(await chromium.launch());
  try{for(const f of [basics,tablet,phoneSide,pens,holdStraight,turning]){try{await f(br)}catch(e){ok(false,f.name+': '+e.message.split('\n')[0])}}}
  finally{await br.close();srv.close()}
  console.log(fails?fails+' FAILED':'ALL INPUT CHECKS PASSED');process.exit(fails?1:0);

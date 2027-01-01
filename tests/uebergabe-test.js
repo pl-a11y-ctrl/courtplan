@@ -64,7 +64,7 @@ function lastRun(){return RUN[RUN.length-1]}
 async function editor(){
  let chromium;try{({chromium}=require('playwright'))}catch(e){ok(false,'playwright missing: editor checks not run');return}
  const srv=await serve(),URL=srv.url+'index.html';
- const br=await chromium.launch(),ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];
+ const br=require('./intro-seen')(await chromium.launch()),ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  const board={court:'half',cur:0,frames:[{tokens:[{id:'o1',t:'o',n:'1',x:O1[0],y:O1[1]},{id:'o2',t:'o',n:'2',x:RUN[0][0],y:RUN[0][1]},{id:'o3',t:'o',n:'3',x:20,y:20},
   {id:'b',t:'b',n:'',x:O1[0]+3.6,y:O1[1]-3.6,holder:'o1'}],lines:[{id:'m',k:'move',c:'o',from:'o2',pts:RUN,order:1}]}]};

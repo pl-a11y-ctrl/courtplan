@@ -45,7 +45,7 @@ const base=()=>({tokens:[{id:'o1',t:'o',n:'1',x:40,y:40},{id:'o2',t:'o',n:'2',x:
 async function editor(){
  let chromium;try{({chromium}=require('playwright'))}catch(e){ok(false,'playwright missing: editor checks not run');return}
  const srv=await serve(),URL=srv.url+'index.html';
- const br=await chromium.launch(),ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];
+ const br=require('./intro-seen')(await chromium.launch()),ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  // one of every figure and every line, well apart; the lines cross the row of figures nowhere
  const TK=[['o1','o','1',20,125],['d1','d','X1',50,125],['b','b','',80,125],['k1','k','',110,125],['c','c','T',135,125]];

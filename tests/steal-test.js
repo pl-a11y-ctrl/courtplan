@@ -36,7 +36,7 @@ ok(!E.stealPass(frame({run:[[70,95],[70,80]]}),frame({run:[[70,95],[70,80]]}).li
 // ---------- the editor: the choice in the selection box (against index.html, build first with sh build.sh)
 async function editor(){
  let chromium;try{({chromium}=require('playwright'))}catch(e){ok(false,'playwright missing: editor checks not run');return}
- const srv=await serve(),br=await chromium.launch(),p=await (await br.newContext({viewport:{width:1366,height:860}})).newPage(),errs=[];
+ const srv=await serve(),br=require('./intro-seen')(await chromium.launch()),p=await (await br.newContext({viewport:{width:1366,height:860}})).newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  await p.goto(srv.url+'index.html#tafel');
  await p.evaluate(b=>{localStorage.clear();localStorage.setItem('courtplan.board',JSON.stringify(b))},{court:'half',cur:0,frames:[frame({steal:false})]});
