@@ -12,6 +12,6 @@ Das braucht Node 24, Java 21 und das Android-SDK (`ANDROID_HOME`). Ohne das alle
 - `android/…/MainActivity.java`: Start, Vollbild, Zurück-Taste
 - `android/…/Geraet.java` mit `src/n1.js`: Dateien speichern und teilen, drucken, Bildschirm anlassen, Farbe der Statusleiste
 - `test.js`: prüft die Test-App auf einem Gerät oder Emulator (`node test.js bilder`)
-- `store/`: Texte und Antworten für Google Play, Entwurf der Datenschutzseite
+- `store/`: Texte und Antworten für Google Play, Entwurf der Datenschutzseite, offene Punkte vor dem Start mit Konto und Abo
 
 Die Test-App heißt „Courtplan Test“ und steht neben der aus dem Store. Ihre Daten sind getrennt.

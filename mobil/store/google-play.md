@@ -1,12 +1,14 @@
 # Google Play: Texte und Antworten
 
+Entwurf für den Start mit Konto, Abo und Abgleich. Die jetzige Test-App kann das noch nicht, sie braucht kein Konto. Was vor dem Start noch fehlt: [vor-dem-start.md](vor-dem-start.md).
+
 Alles zum Hineinkopieren in die Play Console. Die Zahl in Klammern ist die Höchstlänge von Google.
 
 ## Store-Eintrag
 
 **App-Name (30):** Courtplan: Basketball-Taktik
 
-**Kurzbeschreibung (80):** Spielzüge zeichnen und abspielen, Training planen. Ohne Konto, auch offline.
+**Kurzbeschreibung (80):** Spielzüge zeichnen und abspielen, Training planen. Auf allen deinen Geräten.
 
 **Vollständige Beschreibung (4000):**
 
@@ -27,10 +29,16 @@ Zeichne Laufwege direkt auf ein Spielvideo von deinem Gerät.
 PRÄSENTIEREN
 Zeig das Feld und die Notiz bildschirmfüllend.
 
-OHNE KONTO, OHNE WERBUNG
-Alles bleibt auf deinem Gerät. Courtplan funktioniert auch ohne Internet. Mit Export und Import nimmst du deine Spielzüge mit auf ein anderes Gerät.
+AUF ALLEN DEINEN GERÄTEN
+Mit deinem Konto hast du deine Spielzüge auf Handy und Tablet. In der Halle arbeitest du auch ohne Internet weiter, abgeglichen wird später. Videodateien bleiben auf deinem Gerät.
 
-**Kategorie:** Sport · **Sprache:** Deutsch · **Preis:** kostenlos
+OHNE WERBUNG
+Keine Werbung, kein Verkauf deiner Daten.
+
+ABO
+[WAS IST KOSTENLOS, WAS IM ABO] [PREIS UND LAUFZEIT]. Das Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
+
+**Kategorie:** Sport · **Sprache:** Deutsch · **Preis:** kostenlos laden, Abo in der App
 
 **Bilder:** `play-handy/` (6), `play-tablet/` (6), `play-titelbild-1024x500.png`; Symbol: `src/app/icons/icon-512-v3.png`
 
@@ -40,14 +48,17 @@ Alles bleibt auf deinem Gerät. Courtplan funktioniert auch ohne Internet. Mit E
 |---|---|---|
 | Datenschutzerklärung | Adresse der Datenschutzseite | erst veröffentlichen, wenn der Kontakt darin steht |
 | Werbung | Nein | es gibt keine |
-| App-Zugriff | Alles ohne Anmeldung nutzbar | kein Konto |
-| Datensicherheit: Daten erhoben? | Nein | nichts verlässt das Gerät |
-| Datensicherheit: Daten geteilt? | Nein | eine Datei teilt nur, wer selbst darauf tippt |
-| Zielgruppe | ab 13 | für Trainer:innen; Kinder sind nicht die Zielgruppe |
-| Altersfreigabe (Fragebogen) | keine Gewalt, kein Glücksspiel, keine Käufe, kein Austausch zwischen Nutzern | |
+| App-Zugriff | Anmeldung nötig, Zugang zum Prüfen angeben | Google braucht ein Testkonto mit freigeschaltetem Abo |
+| Datensicherheit: Daten erhoben? | Ja: E-Mail-Adresse, Nutzer-ID, Kaufverlauf, andere von Nutzern erstellte Inhalte | Konto, Abo und Abgleich; Zweck ist jeweils „App-Funktionen“ und „Kontoverwaltung“ |
+| Fotos (Vorschaubilder von Videos) | Ja, wenn sie mit abgeglichen werden | sie liegen dann auf dem Server |
+| Daten geteilt? | Nein | der Serveranbieter arbeitet nur im Auftrag |
+| Bei der Übertragung verschlüsselt? | Ja | muss so gebaut werden |
+| Löschen möglich? | Ja, mit Adresse der Löschseite | Google verlangt den Weg in der App und im Web |
+| Zielgruppe | 16 bis 17 und ab 18 | passt zum Mindestalter für das Konto |
+| Altersfreigabe (Fragebogen) | keine Gewalt, kein Glücksspiel, digitale Käufe: ja, Austausch zwischen Nutzern: nein | |
 | Nachrichten, Gesundheit, Finanzen, Behörde | Nein | |
 
-Die Antworten gelten für die App, wie sie jetzt ist. Prüfe sie vor dem Absenden selbst: Du bestätigst sie gegenüber Google.
+Die Antworten gelten für die geplante App mit Konto. Gleiche sie mit der fertigen App ab. Prüfe sie vor dem Absenden selbst: Du bestätigst sie gegenüber Google.
 
 ## Der Upload-Schlüssel
 
