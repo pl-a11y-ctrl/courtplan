@@ -5,7 +5,7 @@
 var HUDREADY=false;
 const HUD_KEY='courtplan.hud';
 const HAREA={tafel:{name:'Taktiktafel',tools:TOOLS,bar:'#tools',side:'#side-tafel'},video:{name:'Video',tools:VTOOLS,bar:'#vtools',side:'#side-video'}};
-const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien'],['folgeschritte','Folgeschritte']],
+const HSECS={tafel:[['legend','Legende'],['aufstellung','Aufstellung'],['hilfslinien','Hilfslinien'],['notiz','Notizen']],
  video:[['feld','Feld'],['szene','Szene'],['darstellung','Darstellung'],['spielzug','Spielzug und Tafel'],['export','Speichern'],['video','Video']]};
 // id, name, light, dark, text on light, text on dark: each pair checked for 4.5:1 text and 3:1 against the surfaces
 const FBAR=[['tool','Werkzeug'],['undo','Rückgängig und Wiederholen'],['step','Schritt vor und zurück'],['play','Abspielen']];
@@ -13,7 +13,7 @@ const tIds=a=>HAREA[a].tools.map(t=>t==='|'?'|':t[0]);
 const tDef=(a,id)=>HAREA[a].tools.find(t=>Array.isArray(t)&&t[0]===id);
 function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'system',density:'normal',font:100,contrast:false,
  tools:{tafel:{order:tIds('tafel'),hidden:[]},video:{order:tIds('video'),hidden:[]},pos:'left',size:48,labels:false,keys:false},
- side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend','folgeschritte']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
+ side:{pos:'right',width:330,tafel:{order:HSECS.tafel.map(s=>s[0]),hidden:[],closed:['legend']},video:{order:HSECS.video.map(s=>s[0]),hidden:[],closed:[]}},
  board:{court:'glas',mine:[],numbers:'auto',tokenScale:1,hint:true},
  lib:{samples:true},
  steps:{strip:'thumbs',speed:1},
@@ -223,13 +223,23 @@ let tmA=null;
 function tmOpen(btn,a,all){
  const m=$('#tmore'),c=HUD.tools[a],ids=c.order.filter(x=>x!=='|'&&(all||hudOff(a,x)));
  m.innerHTML=`<p>${all?'Werkzeug':'Weitere Werkzeuge'}</p>`+ids.map(id=>{const t=tDef(a,id);return `<button role="menuitemradio" aria-checked="${tool===id}" data-tool="${id}">${toolIcon(id,20)}<span>${t[1]}</span><kbd>${t[2]}</kbd></button>`}).join('');
+ tmPlace(btn,all?'Werkzeug':'Weitere Werkzeuge');
+}
+// what can be done with the shown step: the same menu, at the step bar
+function stepMenu(btn){
+ const n=B.frames.length,c=B.cur;
+ $('#tmore').innerHTML=`<p>Schritt ${c+1}</p>`+[['dup','copy','Duplizieren',false],['left','prev','Nach vorn verschieben',c<1],['right','next','Nach hinten verschieben',c>=n-1],['del','trash','Löschen',n<2]].map(([k,i,t,off])=>`<button role="menuitem" data-step="${k}"${off?' disabled':''}>${ic(i,20)}<span>${t}</span></button>`).join('');
+ tmPlace(btn,'Schritt '+(c+1));
+}
+function tmPlace(btn,label){
+ const m=$('#tmore');m.setAttribute('aria-label',label);
  m.hidden=false;const r=btn.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight,W=innerWidth,H=innerHeight;let x,y;
  if(r.top>H*.55){x=Math.min(Math.max(8,r.left+r.width/2-mw/2),W-mw-8);y=r.top-mh-8}
  else if(r.right+8+mw<=W){x=r.right+8;y=Math.min(r.top,H-mh-8)}
  else{x=Math.max(8,r.left-mw-8);y=Math.min(r.top,H-mh-8)}
  const S=safeIns();m.style.left=Math.min(Math.max(S.l+8,x),W-S.r-mw-8)+'px';m.style.top=Math.min(Math.max(S.t+8,y),H-S.b-mh-8)+'px';
  if(tmA&&tmA!==btn)tmA.setAttribute('aria-expanded','false');tmA=btn;btn.setAttribute('aria-expanded','true');
- (m.querySelector('[aria-checked=true]')||m.querySelector('button')).focus();
+ (m.querySelector('[aria-checked=true]')||m.querySelector('button:not(:disabled)')).focus();
 }
 // ---------- the name of a tool beside its button: after pointing for a moment (mouse), or on a long press (touch)
 const TIP_MOUSE=300,TIP_TOUCH=500;let tipT=0,tipC=null;
@@ -542,11 +552,12 @@ for(const [s,b] of SHEETS){const sd=$(s);let sw=null;
   if(dx>70&&Math.abs(dy)<dx*.6){sw=null;sideSheet(false)}},{passive:true});
  for(const ev of ['pointerup','pointercancel'])sd.addEventListener(ev,()=>{sw=null});
 }
-$('#tmore').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');if(!b)return;hudPick(b.dataset.tool);tmClose(true)});
-$('#tmore').addEventListener('keydown',e=>{const items=$$('#tmore button'),i=items.indexOf(document.activeElement);
+$('#tmore').addEventListener('click',e=>{const s=e.target.closest('[data-step]');if(s){const k=s.dataset.step;tmClose(true);if(k==='dup')dupStep();else if(k==='del')delStep();else moveStep(B.cur,B.cur+(k==='left'?-1:1));return}
+ const b=e.target.closest('[data-tool]');if(!b)return;hudPick(b.dataset.tool);tmClose(true)});
+$('#tmore').addEventListener('keydown',e=>{const items=$$('#tmore button:not(:disabled)'),i=items.indexOf(document.activeElement);
  if(e.key==='Escape'){e.preventDefault();tmClose(true)}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus()}
  else if(e.key==='Home'||e.key==='End'){e.preventDefault();items[e.key==='Home'?0:items.length-1].focus()}else if(e.key==='Tab')tmClose(false)});
-document.addEventListener('pointerdown',e=>{if(!$('#tmore').hidden&&!e.target.closest('#tmore,[data-more],[data-fb=tool]'))tmClose(false)},true);
+document.addEventListener('pointerdown',e=>{if(!$('#tmore').hidden&&!e.target.closest('#tmore,[data-more],[data-fb=tool],#f-more'))tmClose(false)},true);
 $('#hudfb').addEventListener('click',e=>{const b=e.target.closest('[data-fb]');if(!b)return;const k=b.dataset.fb,v=view==='video';
  if(k==='tool'){if(tmA===b)tmClose(true);else tmOpen(b,v?'video':'tafel',true);return}
  const M={undo:()=>$(v?'#v-undo':'#b-undo').click(),redo:()=>$(v?'#v-redo':'#b-redo').click(),prev:()=>gotoFrame(B.cur-1),next:()=>gotoFrame(B.cur+1),

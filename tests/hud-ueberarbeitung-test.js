@@ -15,7 +15,7 @@ async function saveDlg(br){
  p.on('pageerror',e=>errs.push(e.message));
  await fresh(p,'#tafel');
  ok(await p.locator('#side-tafel [data-sec=speichern]').count()===0,'save: no save section in the side panel');
- ok(await secs(p)==='legend,aufstellung,hilfslinien,folgeschritte','save: side sections legend,aufstellung,hilfslinien,folgeschritte ('+await secs(p)+')');
+ ok(await secs(p)==='legend,aufstellung,hilfslinien,notiz','save: side sections legend,aufstellung,hilfslinien,notiz ('+await secs(p)+')');
  const b=p.locator('.bhead #b-save');
  ok(await b.count()===1&&await b.isVisible()&&(await b.textContent()).trim()==='Speichern','save: button "Speichern" above the court');
  if(await b.count()){
@@ -35,9 +35,9 @@ async function saveDlg(br){
  }
  // an old view setting that still lists the save section
  await p.goto(URL+'#tafel');
- await p.evaluate(()=>localStorage.setItem('courtplan.hud',JSON.stringify({v:1,side:{tafel:{order:['speichern','legend','aufstellung']}}})));
+ await p.evaluate(()=>localStorage.setItem('courtplan.hud',JSON.stringify({v:1,side:{tafel:{order:['speichern','legend','aufstellung','folgeschritte'],closed:['legend','folgeschritte']}}})));
  await p.reload();await p.waitForTimeout(300);
- ok(await secs(p)==='legend,aufstellung,hilfslinien,folgeschritte','save: old setting with the save section loads, the new guide section after Aufstellung ('+await secs(p)+')');
+ ok(await secs(p)==='legend,aufstellung,hilfslinien,notiz'&&await p.$eval('[data-sec=notiz]',e=>e.open),'save: old setting with sections that are gone loads, the new ones after Aufstellung ('+await secs(p)+')');
  // a draft with a title typed earlier shows it in the window
  await p.evaluate(()=>{const b=JSON.parse(localStorage.getItem('courtplan.board'));b.meta.title='Mein Entwurf';localStorage.setItem('courtplan.board',JSON.stringify(b))});
  await p.reload();await p.waitForTimeout(300);
@@ -162,7 +162,7 @@ async function phone(br){
  const v=await p.evaluate(()=>{const r=s=>document.querySelector(s).getBoundingClientRect();const b=r('#board'),f=r('#f-play'),t=r('#tools');return {b:[Math.round(b.top),Math.round(b.bottom)],f:[Math.round(f.top),Math.round(f.bottom)],t:Math.round(t.top),sy:scrollY}});
  ok(v.sy===0&&v.b[0]>=0&&v.b[1]<=v.t,'phone: the whole court is visible above the tools '+JSON.stringify(v));
  ok(v.f[0]>=0&&v.f[1]<=v.t,'phone: "Abspielen" is visible above the tools');
- {const r=await p.evaluate(()=>{const t=s=>Math.round(document.querySelector(s).getBoundingClientRect().top);return [t('#f-prev'),t('#f-play'),t('#f-del')]});
+ {const r=await p.evaluate(()=>{const t=s=>Math.round(document.querySelector(s).getBoundingClientRect().top);return [t('#f-prev'),t('#f-play'),t('#f-more')]});
   ok(r[0]===r[1]&&r[1]===r[2],'phone: step controls in one row '+r);
   ok((await p.textContent('#f-count')).includes('Schritt'),'phone: the step count still names the step for screen readers')}
  const hud=await p.evaluate(()=>JSON.parse(localStorage.getItem('courtplan.hud')||'null'));

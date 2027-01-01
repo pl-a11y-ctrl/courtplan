@@ -242,6 +242,8 @@ function autoOrder(prev,l,chain){
  return Math.min(o,99);
 }
 
+// a step can carry a note (frame.note): plain text, not taken along into a new step
+const NOTE_MAX=1000,stepNote=f=>f&&typeof f.note==='string'&&f.note.trim()?f.note.slice(0,NOTE_MAX):'';
 // ---------- old data: fill in from/to/holder/order in memory, never written back
 function normFrame(f){
  f=f&&typeof f==='object'?f:{};
@@ -276,6 +278,7 @@ function normFrame(f){
  }
  const prev=[];for(const l of lines){if(legacy.has(l))l.order=autoOrder(prev,l);prev.push(l)}
  if('guides' in f){const g=guidesOf(f);if(g.length)f.guides=g;else delete f.guides}
+ if('note' in f){const n=stepNote(f);if(n)f.note=n;else delete f.note}
  f.tokens=toks;f.lines=lines;return f;
 }
 const NC=new WeakMap();

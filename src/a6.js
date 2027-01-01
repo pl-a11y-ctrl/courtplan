@@ -63,8 +63,8 @@ function drillPieces(dg){
   const nx=F[fi+1],tr=transition(f,nx),G=tr.groups;
   G.forEach((g,i)=>pc.push({fi,tr,t0:g.t0,t1:nx&&i===G.length-1?tr.end:g.t1,ids:g.ids}));
   if(!G.length&&nx)pc.push({fi,tr,t0:0,t1:tr.end,ids:[]});
-  // a last step without actions is where the one before ends; it is a piece of its own only if it shows something new
-  if(!G.length&&!nx&&fi&&(f.lines.length||ids(f)!==ids(F[fi-1])))pc.push({fi,tr,t0:0,t1:0,ids:[]});
+  // a last step without actions is where the one before ends; it is a piece of its own only if it shows or says something new
+  if(!G.length&&!nx&&fi&&(f.lines.length||stepNote(f)||ids(f)!==ids(F[fi-1])))pc.push({fi,tr,t0:0,t1:0,ids:[]});
  });
  return pc;
 }
@@ -83,7 +83,7 @@ function lvDiagram(p,b,it){
 // a video of the library plays in place of the drawing, without sound; start, pause and ticks leave it alone
 function lvVideo(p,b,it){
  const key=[p.id,b.id,it.id,it.updated||0].join('|');if(LV.vk===key)return;
- lvStop();LV.st=null;LV.vk=key;$('#l-svg').parentNode.hidden=true;$('#l-dctl').hidden=true;$('#l-vid').hidden=false;vpOn($('#l-vid'),it,true);
+ lvStop();LV.st=null;LV.vk=key;$('#l-snote').hidden=true;$('#l-svg').parentNode.hidden=true;$('#l-dctl').hidden=true;$('#l-vid').hidden=false;vpOn($('#l-vid'),it,true);
 }
 function lvVidOff(){const h=$('#l-vid');vpOff(h);h.innerHTML='';h.hidden=true;LV.vk=null}
 function lvStop(){if(LV.stop){LV.stop();LV.stop=null}if(LV.st)LV.st.all=false}
@@ -94,7 +94,8 @@ function lvDraw(k,t){
 }
 function lvLabel(){
  const st=LV.st,n=st.pc.length,q=st.pc[st.k-1],pv=$('#l-dprev'),nx=$('#l-dnext'),had=document.activeElement;
- const what=q?[...new Set(st.dg.frames[q.fi].lines.filter(l=>q.ids.includes(l.id)).map(l=>LKN[l.k]))].join(' + ')||'Neue Aufstellung':'Ausgangsstellung';
+ const what=q?[...new Set(st.dg.frames[q.fi].lines.filter(l=>q.ids.includes(l.id)).map(l=>LKN[l.k]))].join(' + ')||(q.t1?'Neue Aufstellung':'Endstellung'):'Ausgangsstellung',note=stepNote(st.dg.frames[q?q.fi:0]),sn=$('#l-snote');
+ sn.hidden=!note;if(sn.textContent!==note)sn.textContent=note;
  $('#l-dn').textContent=st.k?`Aktion ${st.k} von ${n}`:n===1?'1 Aktion':n+' Aktionen';$('#l-dwhat').textContent=what;
  pv.disabled=st.k<1;nx.disabled=st.k>=n;$('#l-dagain').disabled=st.k<1;
  // a button that has just been switched off hands the focus on, so the arrow keys keep working
@@ -150,8 +151,10 @@ $('#b-undo').addEventListener('click',doUndo);$('#b-redo').addEventListener('cli
 $('#b-clear').addEventListener('click',()=>{if(!fr().lines.length){toast('In diesem Schritt gibt es keine Linien');return}mutate(()=>{fr().lines=[];selId=null});toast('Linien gelöscht',{label:'Rückgängig',fn:doUndo})});
 $('#fstrip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='f-add'){stopAnim();mutate(()=>{B.frames.splice(B.cur+1,0,nextFrame(fr()));B.cur++;selId=null});mo($('.fth[aria-current=true]'),[{opacity:0,transform:'translate(-10px,8px) scale(.7)'},{opacity:1,transform:'none'}],320,EASE_BACK);const a=$('#f-add');a&&a.scrollIntoView({block:'nearest',inline:'nearest'});return}if(b.dataset.fi!=null)gotoFrame(+b.dataset.fi)});
 $('#f-prev').addEventListener('click',()=>gotoFrame(B.cur-1));$('#f-next').addEventListener('click',()=>gotoFrame(B.cur+1));
+$('#f-more').addEventListener('click',e=>{const b=e.currentTarget;if(tmA===b)tmClose(true);else{stopAnim();stepMenu(b)}});
 $('#f-play').addEventListener('click',playBoard);
-$('#f-del').addEventListener('click',()=>{if(B.frames.length<2)return;stopAnim();mutate(()=>{B.frames.splice(B.cur,1);B.cur=Math.max(0,B.cur-1);selId=null});toast('Schritt gelöscht',{label:'Rückgängig',fn:doUndo})});
+$('#f-del').addEventListener('click',delStep);
+function delStep(){if(B.frames.length<2)return;stopAnim();mutate(()=>{B.frames.splice(B.cur,1);B.cur=Math.max(0,B.cur-1);selId=null});toast('Schritt gelöscht',{label:'Rückgängig',fn:doUndo})}
 $('#savedlg').addEventListener('input',e=>{const k=FMAP[e.target.id];if(k){B.meta[k]=k==='minutes'?num(e.target.value,10):e.target.value;if(k==='kind'){fillCats();if(!catsFor(B.meta.kind).includes(B.meta.cat))B.meta.cat=catsFor(B.meta.kind)[0];$('#f-cat').value=B.meta.cat}saveDraft()}});
 $('#f-save').addEventListener('click',()=>{if(saveItem(false))closeSave(true)});$('#f-copy').addEventListener('click',()=>{if(saveItem(true))closeSave(true)});$('#f-new').addEventListener('click',()=>{closeSave(true);newBoard()});
 $('#b-save').addEventListener('click',openSave);$('#save-x').addEventListener('click',()=>closeSave(true));
@@ -164,7 +167,7 @@ $('#guides').insertAdjacentHTML('beforeend',GUIDES.map(([id,n])=>`<label class="
 $('#guides').addEventListener('change',e=>{const id=e.target.dataset.g;if(!id)return;const on=e.target.checked;stopAnim();
  mutate(()=>{const f=fr(),g=guidesOf(f).filter(x=>x!==id);if(on)g.push(id);setGuides(f,g)});
  if(id==='bk'&&on&&!fr().tokens.some(t=>t.t==='b'))toast('Die Ball-Korb-Linie erscheint, sobald ein Ball auf dem Feld liegt')});
-{const c=$('#f-carry');c.checked=carryOn;c.addEventListener('change',()=>{carryOn=c.checked;ls.set('courtplan.carry',carryOn);toast(carryOn?'Kleine Änderungen gelten ab jetzt auch für alle folgenden Schritte':'Änderungen gelten nur noch für diesen Schritt')})}
+{const n=$('#f-note');n.addEventListener('focus',()=>{stopAnim();noteAt=null});n.addEventListener('input',()=>stepNoteInput(n.value));n.addEventListener('blur',()=>{noteAt=null})}
 $('#g-all').addEventListener('click',()=>{const g=guidesOf(fr());stopAnim();mutate(()=>{for(const f of B.frames)setGuides(f,g)});
  toast(g.length?'Hilfslinien in allen Schritten wie hier':'Hilfslinien in allen Schritten aus',{label:'Rückgängig',fn:doUndo})});
 fillCats();

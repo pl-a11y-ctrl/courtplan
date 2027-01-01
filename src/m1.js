@@ -68,6 +68,34 @@ function dragLand(t){
  const a=SW.id===t.id?SW.a:0;SW.id=null;
  mo($(`[data-tk="${CSS.escape(t.id)}"] .tki`,gL),[{transform:`rotate(${a.toFixed(1)}deg) scale(1.12)`},{transform:`rotate(${(-a*.45).toFixed(1)}deg) scale(.97)`,offset:.45},{transform:'none'}],340,'ease-out');
 }
+// steps are moved in the strip: with the mouse at once, with the finger after a short hold (before that the strip scrolls).
+// The menu beside the strip does the same without dragging
+$('#fstrip').addEventListener('pointerdown',e=>{
+ const th=e.target.closest('.fth[data-fi]'),box=$('#fstrip');if(!th||e.button||B.frames.length<2)return;
+ const all=$$('.fth[data-fi]',box),i=+th.dataset.fi,touch=e.pointerType!=='mouse',x0=e.clientX,s0=box.scrollLeft,y0=e.clientY;
+ let cx=x0,on=false,j=i,raf=0,hold=0,mid,w;
+ const start=()=>{on=true;stopAnim();tipHide();const q=all.map(r=>r.getBoundingClientRect());mid=q.map(r=>r.left+r.width/2);w=q.length>1?Math.abs(q[1].left-q[0].left):q[0].width;
+  th.classList.add('drag');try{th.setPointerCapture(e.pointerId)}catch(err){}raf=requestAnimationFrame(step)};
+ const step=()=>{
+  const r=box.getBoundingClientRect(),edge=cx<r.left+30?cx-r.left-30:cx>r.right-30?cx-r.right+30:0;if(edge)box.scrollLeft+=Math.max(-10,Math.min(10,edge*.3));
+  const dx=Math.max(mid[0]-mid[i]-w/3,Math.min(mid[mid.length-1]-mid[i]+w/3,cx-x0+box.scrollLeft-s0)),m=mid[i]+dx;th.style.transform=`translateX(${dx}px) scale(1.06)`;j=i;
+  for(let k=0;k<i;k++)if(m<mid[k]+w*.1){j=k;break}
+  for(let k=all.length-1;k>i;k--)if(m>mid[k]-w*.1){j=k;break}
+  all.forEach((b,k)=>{if(b!==th)b.style.transform=j!==i&&k>=Math.min(i,j)&&k<=Math.max(i,j)?`translateX(${j>i?-w:w}px)`:''});
+  raf=requestAnimationFrame(step)};
+ const mv=ev=>{if(ev.pointerId!==e.pointerId)return;cx=ev.clientX;if(on)return;if(Math.hypot(cx-x0,ev.clientY-y0)>6){if(touch)end(ev);else start()}},
+  still=ev=>{if(on)ev.preventDefault()},
+  end=ev=>{
+   if(ev.pointerId!==e.pointerId)return;clearTimeout(hold);cancelAnimationFrame(raf);
+   for(const [t,f] of [['pointermove',mv],['pointerup',end],['pointercancel',end]])document.removeEventListener(t,f);box.removeEventListener('touchmove',still);
+   if(!on)return;const was=th.getBoundingClientRect().left;th.classList.remove('drag');all.forEach(b=>{b.style.transform=''});
+   // the click that follows the drag must not choose the step that is there now
+   const eat=c=>{c.stopPropagation();c.preventDefault()};window.addEventListener('click',eat,{capture:true,once:true});setTimeout(()=>window.removeEventListener('click',eat,true),60);
+   if(!th.isConnected)return;if(ev.type==='pointerup'&&j!==i)moveStep(i,j);
+   const n=$(`.fth[data-fi="${ev.type==='pointerup'?j:i}"]`,box);if(n)mo(n,[{transform:`translateX(${was-n.getBoundingClientRect().left}px) scale(1.06)`},{transform:'none'}],260)};
+ if(touch)hold=setTimeout(start,320);
+ document.addEventListener('pointermove',mv);document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);box.addEventListener('touchmove',still,{passive:false});
+});
 // blocks of a training are moved by the grip (the arrow buttons do the same from the keyboard)
 $('#tr').addEventListener('pointerdown',e=>{
  const g=e.target.closest('.bgrip');if(!g||e.button)return;const li=g.closest('.blk'),rows=$$('.blk',li.parentNode),i=rows.indexOf(li),id=li.dataset.b;if(rows.length<2)return;

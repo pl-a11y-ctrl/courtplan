@@ -42,6 +42,7 @@
      <span class="fc" id="f-count">Schritt 1 von 1</span>
      <button class="btn icon" id="f-next" data-ic="next" aria-label="Nächster Schritt"></button>
      <button class="btn pri" id="f-play">Abspielen</button>
+     <button class="btn icon ghost" id="f-more" data-ic="more" aria-haspopup="menu" aria-expanded="false" aria-controls="tmore" aria-label="Schritt duplizieren, verschieben oder löschen" data-tip="Duplizieren, verschieben"></button>
      <button class="btn icon ghost danger" id="f-del" data-ic="trash" aria-label="Schritt löschen" data-tip="Schritt löschen"></button>
     </div>
    </div>
@@ -62,9 +63,9 @@
     <p class="info">Gelten für diesen Schritt. Ein neuer Schritt übernimmt sie.</p>
     <button class="btn" id="g-all" disabled>Für alle Schritte übernehmen</button>
    </div></details>
-   <details class="sb" data-sec="folgeschritte" open><summary><h3>Folgeschritte</h3></summary><div class="sbb">
-    <label class="chk"><input type="checkbox" id="f-carry"> Kleine Änderungen übernehmen</label>
-    <p class="info">Eine kleine Verschiebung oder Drehung einer Figur gilt dann auch in den folgenden Schritten. Große Änderungen bleiben im Schritt.</p>
+   <details class="sb" data-sec="notiz" open><summary><h3>Notizen</h3></summary><div class="sbb">
+    <label><span id="n-l">Zu Schritt 1</span><textarea id="f-note" rows="4" maxlength="1000" placeholder="Worauf kommt es hier an?"></textarea></label>
+    <p class="info">Erscheinen auch in der Bibliothek und im laufenden Training.</p>
    </div></details>
   </aside>
  </div>
@@ -264,7 +265,7 @@
     <button class="btn icon" id="l-dprev" data-ic="prev" title="Vorherige Aktion" aria-label="Vorherige Aktion"></button>
     <p role="status"><b id="l-dn"></b><span id="l-dwhat"></span></p>
     <button class="btn icon" id="l-dnext" data-ic="next" title="Nächste Aktion" aria-label="Nächste Aktion"></button>
-    <div class="ldmore"><button class="btn" id="l-dagain">Wiederholen</button><button class="btn" id="l-dplay">Ablauf abspielen</button></div></div><ul class="cps" id="l-pts"></ul></div>
+    <div class="ldmore"><button class="btn" id="l-dagain">Wiederholen</button><button class="btn" id="l-dplay">Ablauf abspielen</button></div></div><p class="snote" id="l-snote" hidden></p><ul class="cps" id="l-pts"></ul></div>
  </div>
  <div class="lsteps" id="l-steps"></div>
 </div>
