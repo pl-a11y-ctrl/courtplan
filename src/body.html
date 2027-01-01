@@ -13,7 +13,7 @@
 <div class="aura" aria-hidden="true"><i></i></div>
 <header class="top">
  <a class="brand" href="#tafel"><svg viewBox="7 7 50 50" width="24" height="24" aria-hidden="true"><path d="M30.5 8.05A24 24 0 0 0 30.5 55.95V49.44A17.5 17.5 0 0 1 30.5 14.56z" fill="currentColor"/><path d="M30.5 25H26a7 7 0 0 0 0 14H30.5zM33.5 8.05A24 24 0 0 1 47.33 13.54C45.32 18.43 44.24 24.42 44.09 30.5H33.5zM49.64 15.73A24 24 0 0 1 55.95 30.5H46.95C47.09 25.25 47.99 20.07 49.64 15.73zM33.5 55.95A24 24 0 0 0 47.33 50.46C45.32 45.57 44.24 39.58 44.09 33.5H33.5zM49.64 48.27A24 24 0 0 0 55.95 33.5H46.95C47.09 38.75 47.99 43.93 49.64 48.27z" fill="var(--acc)"/></svg>Courtplan</a>
- <nav class="nav" aria-label="Bereiche"><a href="#tafel">Taktiktafel</a><a href="#bibliothek">Bibliothek</a><a href="#training">Training</a></nav>
+ <nav class="nav" aria-label="Bereiche"><a href="#tafel">Taktiktafel</a><a href="#bibliothek">Bibliothek</a><a href="#training">Training</a><a href="#system">Spielsystem</a></nav>
  <div class="hr"><span class="st" id="status" data-m="connecting" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="iodlg"><span>Verbinde…</span></span><!--CLAUDE-UI--><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share><!--/CLAUDE-UI--><div class="prbar" id="prbar" role="group" aria-label="Präsentation" hidden><i class="prl" aria-hidden="true"></i><button class="btn ghost hbtn" id="pr-notes" data-ic="note" title="Notizen auf der Ausgabe zeigen" aria-label="Notizen zeigen" aria-pressed="true"><span>Notizen</span></button><button class="btn ghost hbtn" id="pr-hold" data-ic="still" title="Ausgabe einfrieren und in Ruhe weiter vorbereiten" aria-label="Standbild" aria-pressed="false"><span>Standbild</span></button><button class="btn ghost hbtn" id="pr-full" data-ic="full" title="Ausgabe im Vollbild zeigen" aria-label="Vollbild" hidden><span>Vollbild</span></button><button class="btn ghost hbtn" id="pr-end" data-ic="x" title="Präsentation beenden und Ausgabefenster schließen" aria-label="Präsentation beenden"><span>Beenden</span></button></div><button class="btn icon ghost hbtn" id="pr-open" data-ic="present" aria-pressed="false" title="Präsentieren: nur Feld und Notiz auf dem zweiten Bildschirm" aria-label="Präsentieren" hidden></button><button class="btn icon ghost hbtn" id="hud-focus" data-ic="focus" aria-pressed="false" title="Fokus-Modus: nur Feld bzw. Video (Umschalt+F)" aria-label="Fokus-Modus"></button><button class="btn icon ghost hbtn" id="hud-open" data-ic="sliders" aria-expanded="false" aria-controls="hud" title="Ansicht anpassen (Strg+,)" aria-label="Ansicht anpassen"></button></div>
 </header>
 
@@ -88,6 +88,10 @@
 
 <section id="v-training" class="view">
  <div class="wrap tr" id="tr"></div>
+</section>
+<section id="v-system" class="view">
+ <div class="wrap tr" id="sy"></div>
+ <div class="wrap" id="sysheet" hidden></div>
 </section>
 <section id="v-video" class="view" aria-labelledby="vd-h">
  <h1 id="vd-h" class="sr">Video</h1>
@@ -201,7 +205,7 @@
  <div class="mh"><div><h2 id="io-h">Speicher</h2><p class="info" id="io-where"></p></div><button class="btn icon ghost" id="io-x" data-ic="x" aria-label="Schließen"></button></div>
  <div class="mb">
   <div id="io-stat"><dl class="iostat"><div><dt>Belegt</dt><dd id="io-used">–</dd></div><div><dt>Inhalt</dt><dd id="io-count"></dd></div><div><dt>Letzter Export</dt><dd id="io-last"></dd></div></dl>
-   <p class="info">„Exportieren“ legt alles in eine Datei: Spielzüge, Übungen, Actions, Trainingspläne und Video-Zeichnungen, ohne die Videodateien. Mit „Importieren“ holst du die Datei auf ein anderes Gerät.</p></div>
+   <p class="info">„Exportieren“ legt alles in eine Datei: Spielzüge, Übungen, Actions, Trainingspläne, Spielsysteme und Video-Zeichnungen, ohne die Videodateien. Mit „Importieren“ holst du die Datei auf ein anderes Gerät.</p></div>
   <div id="io-prev" hidden><p class="iosum" id="io-sum"></p><p class="info" id="io-what"></p><p class="info" id="io-skip" hidden></p><p class="info">„Übernehmen“: Neue Einträge kommen dazu. Ist ein Eintrag schon da, gewinnt der neuere Stand.</p></div>
   <p class="ioerr" id="io-msg" role="alert" hidden></p>
  </div>
@@ -212,16 +216,18 @@
 <dialog id="dsdlg" aria-labelledby="ds-h">
  <div class="mh"><div><h2 id="ds-h">Datenschutz</h2><p class="info">Was Courtplan speichert und wer davon erfährt</p></div><button class="btn icon ghost" id="ds-x" data-ic="x" aria-label="Schließen"></button></div>
  <div class="mb ds">
-  <section data-only="app"><h3>Deine Inhalte bleiben auf diesem Gerät</h3><p>Spielzüge, Übungen, Trainingspläne, Video-Zeichnungen und deine Ansicht liegen nur im Speicher dieses Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.</p></section>
-  <section data-only="claude"><h3>Deine Einträge liegen in deinem Claude-Konto</h3><p>In dieser Version speichert Claude Spielzüge, Übungen, Trainingspläne und Video-Zeichnungen in deinem Claude-Konto, damit du sie auf deinen Geräten hast. Dafür gelten die Datenschutzhinweise von Anthropic. Die Schriften kommen von Google Fonts; Google sieht dabei deine IP-Adresse.</p></section>
+  <section data-only="native"><h3>Deine Inhalte bleiben auf diesem Gerät</h3><p>Spielzüge, Übungen, Trainingspläne, Spielsysteme, Video-Zeichnungen und deine Ansicht liegen nur im Speicher dieser App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik. Auch die Sicherung von Android nimmt sie nicht mit. Exportiere deshalb ab und zu, was du behalten willst.</p></section>
+  <section data-only="app"><h3>Deine Inhalte bleiben auf diesem Gerät</h3><p>Spielzüge, Übungen, Trainingspläne, Spielsysteme, Video-Zeichnungen und deine Ansicht liegen nur im Speicher dieses Browsers oder der Mac-App. Courtplan schickt nichts davon weg: Es gibt kein Konto, keinen Server, keine Werbung und keine Statistik.</p></section>
+  <section data-only="claude"><h3>Deine Einträge liegen in deinem Claude-Konto</h3><p>In dieser Version speichert Claude Spielzüge, Übungen, Trainingspläne, Spielsysteme und Video-Zeichnungen in deinem Claude-Konto, damit du sie auf deinen Geräten hast. Dafür gelten die Datenschutzhinweise von Anthropic. Die Schriften kommen von Google Fonts; Google sieht dabei deine IP-Adresse.</p></section>
   <section><h3>Videos</h3><p>Videos werden nie hochgeladen. Eine Videodatei, die du in die Bibliothek legst, speichert Courtplan nur auf diesem Gerät; zum Eintrag gehört außerdem ein kleines Vorschaubild. Beim Zeichnen auf ein Video werden nur die Zeichnungen, die Szenen und die Feld-Erkennung gespeichert, nicht das Video. Ein Link führt zu einer anderen Seite, zum Beispiel YouTube: Erst wenn du ihn öffnest, erfährt sie etwas von dir, und dort gelten ihre Regeln.</p></section>
   <section data-only="app"><h3>Beim Laden der App</h3><p>Die Programmdateien kommen von GitHub Pages. GitHub sieht dabei wie jeder Webserver deine IP-Adresse und deinen Browser, aber keine Inhalte aus Courtplan. Danach läuft die App auch ohne Internet. Sie lädt nichts von anderen Adressen und kann nichts an andere Adressen schicken.</p></section>
   <section><h3>Export-Dateien</h3><p>Eine Export-Datei enthält alles außer den Videodateien, als lesbaren Text, auch die Vorschaubilder der Videos. Wer sie bekommt, kann alles darin lesen. Gib sie nur an Leute weiter, die es sehen sollen.</p></section>
+  <section data-only="native"><h3>Alles löschen</h3><p>In den Android-Einstellungen unter Apps → Courtplan → Speicher die Daten löschen, oder die App deinstallieren. Exportiere vorher, was du behalten willst.</p></section>
   <section data-only="app"><h3>Alles löschen</h3><p>Im Browser und bei der App auf dem Handy: in den Einstellungen die <span class="nw">Website-Daten</span> von <span class="nw">pl-a11y-ctrl.github.io</span> löschen. In der Mac-App: Courtplan beenden und den Ordner <span class="nw">~/Library/Application Support/Courtplan</span> in den Papierkorb legen. Exportiere vorher, was du behalten willst.</p></section>
-  <section data-only="claude"><h3>Löschen</h3><p>Einträge löschst du in der Bibliothek oder im Trainingsplan; damit sind sie auch aus deinem Claude-Konto entfernt.</p></section>
+  <section data-only="claude"><h3>Löschen</h3><p>Einträge löschst du in der Bibliothek, im Trainingsplan oder im Spielsystem; damit sind sie auch aus deinem Claude-Konto entfernt.</p></section>
   <section><h3>Im Verein</h3><p>Trägst du Namen von Spieler:innen ein, gilt für den Verein die DSGVO. Nimm lieber Vornamen, Nummern oder Positionen und schreib keine Gesundheitsangaben in Notizen. Videos von Spieler:innen speicherst du nur mit ihrer Erlaubnis, bei Kindern mit der ihrer Eltern.</p></section>
  </div>
- <div class="mf"><span class="info">Stand: Dezember 2026</span><button class="btn" data-close-ds>Zurück</button></div>
+ <div class="mf"><span class="info">Stand: Januar 2027</span><button class="btn" data-close-ds>Zurück</button></div>
 </dialog>
 <dialog id="intro" aria-labelledby="in-h0">
  <button class="btn" id="in-skip">Überspringen</button>

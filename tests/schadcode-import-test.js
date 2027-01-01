@@ -14,7 +14,8 @@ const dg={court:'half',frames:[{tokens:[{id:'o1',t:'o',n:X('tok'),x:40,y:40},{id
 const item={id:'xss1',kind:'play',title:X('title'),cat:X('cat'),level:X('level'),players:X('players'),minutes:10,desc:X('desc'),points:[X('point')],diagram:dg,updated:Date.now()};
 const plan={id:'xp1',title:X('ptitle'),date:'2026-12-18',start:'18:00',team:X('team'),target:90,focus:X('focus'),notes:X('notes'),blocks:[{id:'b0',itemId:'xss1',title:X('btitle'),cat:X('bcat'),minutes:10,note:X('bnote')}],updated:Date.now()};
 const video={id:'xv1',kind:'video',title:X('vtitle'),createdAt:1,updatedAt:Date.now(),court:'half',standard:'fiba',side:'rechts',scenes:[],lines:[],media:{name:X('vname'),size:1,duration:10,w:640,h:360}};
-const FILE=JSON.stringify({app:'courtplan',format:1,exported:new Date().toISOString(),items:[item],plans:[plan],videos:[video]});
+const system={id:'xy1',title:X('ytitle'),team:X('yteam'),level:X('ylevel'),notes:X('ynotes'),principles:[X('yprin')],roles:[{o:X('yro'),d:X('yrd')}],entries:[{id:X('yid'),side:'o',grp:'mann',itemId:'xss1',title:X('yet'),call:X('ycall'),note:X('ynote'),stat:1,trig:[{id:X('ytid'),w:X('yw'),t:X('yt'),ref:'i:'+X('yref')}]},{id:'y2',side:'o',grp:'mann',itemId:X('yitem'),title:X('ylost'),trig:[{id:'t2',w:X('yw2'),t:'',ref:'e:'+X('yid')}]}],trig:{o:[{id:'t3',w:X('yg'),t:X('ygt'),ref:''}],d:[]},active:1,updated:Date.now()};
+const FILE=JSON.stringify({app:'courtplan',format:1,exported:new Date().toISOString(),items:[item],plans:[plan],videos:[video],systems:[system]});
 
 const srv=http.createServer((q,r)=>{const f=path.join(DIST,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));
  if(!f.startsWith(DIST)){r.writeHead(403);r.end();return}
@@ -48,6 +49,10 @@ srv.listen(0,'127.0.0.1',async()=>{
   await p.click('#dlg [data-close]');await p.waitForTimeout(300);
   await p.evaluate(()=>startLive());await p.waitForTimeout(600);await check('live mode','#live');
   await p.click('#l-close');await p.waitForTimeout(400);
+  await go('system');await check('playing system','#sy');
+  for(const t of ['t','g']){await p.click(`#sy [data-tab=${t}]`);await check('playing system, part '+t,'#sy')}
+  await p.click('#sy [data-tab=o]');await p.locator('#sy [data-edit]').first().click();await p.waitForTimeout(300);await check('system entry','#dlg[open]');
+  await p.click('#dlg [data-close]');await p.waitForTimeout(300);await p.click('#sy-sheet');await p.waitForTimeout(300);await check('bench sheet','#sysheet');
   await go('video');await check('video list','#v-video');
  }catch(e){ok(false,'run: '+e.message.split('\n')[0])}
  ok(!errs.length,'no page errors '+errs.join(' | '));

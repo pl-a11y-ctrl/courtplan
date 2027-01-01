@@ -35,7 +35,7 @@ const walk=(d,b='')=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirec
  ok(!net.length,'app: no request leaves the device '+net.slice(0,3).join(' '));
  // the bar at the top has no Video tab for now; the video area itself still opens at #video
  const nav=await p.$$eval('.nav a',l=>l.map(a=>a.textContent.trim()+' '+a.getAttribute('href')));
- ok(nav.join('|')==='Taktiktafel #tafel|Bibliothek #bibliothek|Training #training','app: the bar has Taktiktafel, Bibliothek and Training, no Video '+JSON.stringify(nav));
+ ok(nav.join('|')==='Taktiktafel #tafel|Bibliothek #bibliothek|Training #training|Spielsystem #system','app: the bar has Taktiktafel, Bibliothek, Training and Spielsystem, no Video '+JSON.stringify(nav));
  await p.evaluate(()=>{location.hash='video'});await p.waitForTimeout(400);
  const vd=await p.evaluate(()=>({on:document.querySelector('#v-video').classList.contains('on'),file:!!document.querySelector('#v-file'),vis:document.querySelector('#v-video').getBoundingClientRect().height>0}));
  ok(vd.on&&vd.file&&vd.vis,'app: #video still opens the video area '+JSON.stringify(vd));

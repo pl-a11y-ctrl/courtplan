@@ -96,11 +96,12 @@ $('#fstrip').addEventListener('pointerdown',e=>{
  if(touch)hold=setTimeout(start,320);
  document.addEventListener('pointermove',mv);document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);box.addEventListener('touchmove',still,{passive:false});
 });
-// blocks of a training are moved by the grip (the arrow buttons do the same from the keyboard)
-$('#tr').addEventListener('pointerdown',e=>{
- const g=e.target.closest('.bgrip');if(!g||e.button)return;const li=g.closest('.blk'),rows=$$('.blk',li.parentNode),i=rows.indexOf(li),id=li.dataset.b;if(rows.length<2)return;
+// rows are moved by the grip (the keyboard has its own way): root listens, sel and key name the rows and their data-…,
+// list() gives the array behind them and done() saves it and draws it again
+function gripSort(root,sel,key,list,done){$(root).addEventListener('pointerdown',e=>{
+ const g=e.target.closest('.bgrip');if(!g||e.button)return;const li=g.closest(sel),par=li.parentNode,rows=[...par.children].filter(r=>r.matches(sel)),i=rows.indexOf(li),id=li.dataset[key];if(rows.length<2)return;
  e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(err){}
- const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#p-blocks'))ae.blur();
+ const ae=document.activeElement;if(ae&&par.contains(ae))ae.blur();
  const q=rows.map(r=>r.getBoundingClientRect()),mid=q.map(r=>r.top+scrollY+r.height/2),h=q[i].height,y0=e.clientY+scrollY,calm=rmo1();
  let cy=e.clientY,j=i,last=null,tilt=0,raf=0;li.classList.add('drag');
  const step=()=>{
@@ -113,11 +114,13 @@ $('#tr').addEventListener('pointerdown',e=>{
   raf=requestAnimationFrame(step)};
  const mv=ev=>{cy=ev.clientY},up=ev=>{
   cancelAnimationFrame(raf);g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
-  const p=planById(curPlan),bl=p?blocksOf(p):[],at=bl.findIndex(b=>b.id===id),go=ev.type==='pointerup'&&j!==i&&at>=0&&bl.length===rows.length;
+  const bl=list(id),at=bl.findIndex(b=>b.id===id),go=ev.type==='pointerup'&&j!==i&&at>=0&&bl.length===rows.length;
   if(!li.isConnected)return;
-  flip(()=>$('#p-blocks'),'.blk','b',()=>{
+  flip(()=>$(root),sel,key,()=>{
    rows.forEach(r=>{r.style.transition='none';r.style.transform=''});li.classList.remove('drag');
-   if(go){const [b]=bl.splice(at,1);bl.splice(j,0,b);touchPlan(p,0);renderSum();renderBlocks()}});
+   if(go){const [b]=bl.splice(at,1);bl.splice(j,0,b);done(bl,id)}});
   requestAnimationFrame(()=>rows.forEach(r=>{r.style.transition=''}))};
  g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);raf=requestAnimationFrame(step);
-});
+})}
+// the blocks of a training
+gripSort('#tr','.blk','b',()=>{const p=planById(curPlan);return p?blocksOf(p):[]},()=>{const p=planById(curPlan);touchPlan(p,0);renderSum();renderBlocks()});

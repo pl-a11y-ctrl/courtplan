@@ -320,7 +320,7 @@ $('#hud').addEventListener('toggle',e=>{if(e.target.id==='hud-more')HMORE=e.targ
 // ---------- „App installieren“ (only the app): with the browser's install event, on iPhone and iPad a short guide;
 // gone when the app already runs installed
 let instEv=null;
-function instStandalone(){try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
+function instStandalone(){try{return NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}}
 function instIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)}
 function instOK(){let fr=true;try{fr=window.top!==window}catch(e){}return APP_MODE==='app'&&!fr&&!instStandalone()&&(!!instEv||instIOS())}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!$('#hud').hidden)hudPanel()});
@@ -362,7 +362,7 @@ function introArt(a){
 function introMaybe(){
  if(APP_MODE!=='app'||IN.shown)return;
  const v=introGet('l');if(v==='1'||introGet('s')==='1')return;
- const used=(LS_FOUND||[]).some(k=>k!==INTRO_KEY)||S.items.some(o=>!o.sample)||S.plans.length>0||S.videos.length>0;
+ const used=(LS_FOUND||[]).some(k=>k!==INTRO_KEY)||S.items.some(o=>!o.sample)||S.plans.length>0||S.videos.length>0||S.systems.length>0;
  if(used&&v!=='0'){introMark('1');return}
  setTimeout(()=>{
   if(IN.shown)return;

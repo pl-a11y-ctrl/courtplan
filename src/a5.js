@@ -152,6 +152,8 @@ function delPlan(){const p=planById(curPlan);if(!p)return;drop('plans',p.id);cur
 let edDirty=false;
 function refresh(col){
  if(col==='videos'){vRefresh();return}
+ if(view==='system')syRefresh();
+ if(col==='systems')return;
  if(col==='items'){if(view==='bibliothek')renderLib();renderBoardInfo();if(view==='training'){const ed=$('#p-ed');if(ed&&!ed.contains(document.activeElement))renderBlocks()}return}
  if(view!=='training')return;
  if(curPlan&&!planById(curPlan)){renderTraining();return}

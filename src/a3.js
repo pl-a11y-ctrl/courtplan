@@ -1,8 +1,8 @@
 // ---------- storage: in Claude the private account space when available, the browser otherwise;
 // the app keeps everything on the device: IndexedDB, or localStorage where there is none
-const S={items:[],plans:[],videos:[]};
-const LSK='courtplan.data.v1',COLS=['items','plans','videos'];
-const asS=d=>({items:Array.isArray(d&&d.items)?d.items:[],plans:Array.isArray(d&&d.plans)?d.plans:[],videos:Array.isArray(d&&d.videos)?d.videos:[]});
+const S={items:[],plans:[],videos:[],systems:[]};
+const LSK='courtplan.data.v1',COLS=['items','plans','videos','systems'];
+const asS=d=>Object.fromEntries(COLS.map(c=>[c,Array.isArray(d&&d[c])?d[c]:[]]));
 Object.assign(S,asS(ls.get(LSK,{})));
 const st={mode:'connecting',cols:null,over:new Map(),chains:{},timers:{}};
 const STXT={connecting:'Verbinde…',cloud:'In deinem Konto gespeichert',local:'Nur in diesem Browser gespeichert',slow:'Konto gerade nicht erreichbar',error:'Speichern im Konto nicht möglich',device:'Auf diesem Gerät gespeichert'};
@@ -89,36 +89,37 @@ async function connect(){
  try{id=user?await user.id():null}catch(e){}
  if(!db||!id){setStatus('local');return}
  let cols;
- try{const base='data/users/'+id+'/lists/';cols={items:db.collection(base+'items'),plans:db.collection(base+'plans'),videos:db.collection(base+'videos')};hudConnect(db.collection(base+'prefs'))}catch(e){setStatus('local');return}
+ try{const base='data/users/'+id+'/lists/';cols={items:db.collection(base+'items'),plans:db.collection(base+'plans'),videos:db.collection(base+'videos'),systems:db.collection(base+'systems')};hudConnect(db.collection(base+'prefs'))}catch(e){setStatus('local');return}
  const got={};
  const timer=setTimeout(()=>{if(!(got.items&&got.plans))setStatus('slow')},10000);
- for(const col of ['items','plans','videos']){
+ for(const col of COLS){
   cols[col].onSnapshot(snap=>{
    const list=snap.docs.map(d=>{const o=clone(d.data()||{});o.id=d.id;return o});
    for(const e of st.over.values())if(e.col===col){const i=list.findIndex(x=>x.id===e.id);
     if(e.del){if(i>=0)list.splice(i,1)}else if(i>=0)list[i]=clone(e.obj);else list.unshift(clone(e.obj))}
    S[col]=list;saveLocal();refresh(col);
    if(!snap.metadata.fromCache&&!got[col]){got[col]=true;if(got.items&&got.plans){clearTimeout(timer);setStatus('cloud')}}
-  },()=>{if(col==='videos')return;clearTimeout(timer);setStatus('error')});
+  },()=>{if(col==='videos'||col==='systems')return;clearTimeout(timer);setStatus('error')});
  }
  st.cols=cols;
  for(const k of st.over.keys())schedule(k,0);
 }
-// ---------- export and import: one JSON file with the own entries, plans and video drawings
+// ---------- export and import: one JSON file with the own entries, plans, video drawings and playing systems
 // (never the video files, never the samples of the app)
 const IOF=1,IO_MAX=20*1024*1024;
 const ioName=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,80)||'courtplan';
 function expData(sel){
  const pick=c=>{const w=sel?(sel[c]||[]):null;return S[c].filter(o=>o&&!o.sample&&(!w||w.includes(o.id))).map(o=>clone(o))};
- const items=pick('items'),plans=pick('plans'),videos=pick('videos');
- if(sel){// a plan takes along the own exercises it uses; the samples are in every Courtplan
-  const need=new Set(plans.flatMap(p=>(Array.isArray(p.blocks)?p.blocks:[]).map(b=>b&&b.itemId)));
+ const items=pick('items'),plans=pick('plans'),videos=pick('videos'),systems=pick('systems');
+ if(sel){// a plan or a system takes along the own entries it uses; the samples are in every Courtplan
+  const need=new Set([...plans.flatMap(p=>(Array.isArray(p.blocks)?p.blocks:[]).map(b=>b&&b.itemId)),...systems.flatMap(syItems)]);
   for(const o of S.items)if(o&&!o.sample&&need.has(o.id)&&!items.some(i=>i.id===o.id))items.push(clone(o))}
- return {app:'courtplan',format:IOF,exported:new Date().toISOString(),items,plans,videos};
+ return {app:'courtplan',format:IOF,exported:new Date().toISOString(),items,plans,videos,systems};
 }
 // a file leaves the app: on phones and tablets through the share menu when it takes files, else as a download.
 // Throws {code:'declined'} when the person closes the share menu.
 async function appSave(blob,filename){
+ if(NATIVE)return natSave(blob,filename);
  let file=null;try{file=new File([blob],filename,{type:blob.type||'application/octet-stream'})}catch(e){}
  if(file&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.share){
   let can=false;try{can=navigator.canShare({files:[file]})}catch(e){}
@@ -179,7 +180,7 @@ function impParse(text){
  if(!ioObj(d)||d.app!=='courtplan')return {ok:false,msg:'Das ist keine Courtplan-Datei.',skipped:0};
  if(typeof d.format!=='number'||!(d.format>=1))return {ok:false,msg:'Die Datei ist beschädigt: Die Angabe zum Format fehlt.',skipped:0};
  if(d.format>IOF)return {ok:false,msg:'Diese Datei stammt aus einer neueren Courtplan-Version. Bitte Courtplan aktualisieren und dann noch einmal importieren.',skipped:0};
- const fix={items:ioItem,plans:ioPlan,videos:ioVideo},data={items:[],plans:[],videos:[]};let skipped=0;
+ const fix={items:ioItem,plans:ioPlan,videos:ioVideo,systems:ioSystem},data=asS();let skipped=0;
  for(const c of COLS){const L=d[c];if(L===undefined)continue;if(!Array.isArray(L)){skipped++;continue}
   for(const o of L){const r=fix[c](o);if(r===false)continue;if(!r){skipped++;continue}
    const i=data[c].findIndex(x=>x.id===r.id);if(i<0)data[c].push(r);else if(ioUpd(r)>ioUpd(data[c][i]))data[c][i]=r}}
@@ -203,7 +204,11 @@ function impApply(data,mode){
   for(const o of data.items){const n=uid();map[o.id]=n;put('items',{...clone(o),id:n,title:ttl('items',o),updated:now});touched.push(['items',n])}
   for(const p of data.plans){const n=uid();put('plans',{...clone(p),id:n,title:ttl('plans',p),updated:now,blocks:p.blocks.map(b=>({...b,id:uid(),itemId:b.itemId&&map[b.itemId]||b.itemId}))});touched.push(['plans',n])}
   for(const v of data.videos){const n='v'+uid();put('videos',{...clone(v),id:n,title:ttl('videos',v),updatedAt:now});touched.push(['videos',n])}
- }else for(const c of COLS)for(const o of data[c]){const ex=before[c].get(o.id);if(!ex||ioUpd(o)>ioUpd(ex)){put(c,clone(o));touched.push([c,o.id])}}
+  for(const y of data.systems){const n=uid();put('systems',{...syRemap(clone(y),map),id:n,title:ttl('systems',y),active:0,updated:now});touched.push(['systems',n])}
+ }else for(const c of COLS)for(const o of data[c]){const ex=before[c].get(o.id);if(!ex||ioUpd(o)>ioUpd(ex)){const n=clone(o);
+  // a system that comes in does not take the place of the current one
+  if(c==='systems'&&before[c].size)n.active=ex?ex.active:0;
+  put(c,n);touched.push([c,o.id])}}
  for(const c of COLS)refresh(c);
  const n=touched.length;
  if(!n){toast('Nichts zu übernehmen, alles ist schon da');return}
@@ -224,9 +229,9 @@ function impPick(){const i=$('#imp-file');i.value='';i.click()}
 const IO={mode:'status',data:null};
 const ioDlg=$('#iodlg');
 const fmtBytes=b=>b<1e6?Math.max(1,Math.round(b/1e3))+' KB':b<1e9?(b/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' MB':(b/1e9).toLocaleString('de-DE',{maximumFractionDigits:1})+' GB';
-const ioCount=d=>{const f=d.items.filter(isVid).length,n=d.items.length-f,p=d.plans.length,v=d.videos.length;return `${n} ${n===1?'Eintrag':'Einträge'} · ${p} ${p===1?'Plan':'Pläne'} · ${f} ${f===1?'Video':'Videos'}`+(v?` · ${v} Video-${v===1?'Zeichnung':'Zeichnungen'}`:'')};
+const ioCount=d=>{const f=d.items.filter(isVid).length,n=d.items.length-f,p=d.plans.length,v=d.videos.length,y=d.systems.length;return `${n} ${n===1?'Eintrag':'Einträge'} · ${p} ${p===1?'Plan':'Pläne'} · ${f} ${f===1?'Video':'Videos'}`+(v?` · ${v} Video-${v===1?'Zeichnung':'Zeichnungen'}`:'')+(y?` · ${y} ${y===1?'Spielsystem':'Spielsysteme'}`:'')};
 function ioStat(){
- $('#io-count').textContent=ioCount({items:S.items.filter(o=>!o.sample),plans:S.plans,videos:S.videos});
+ $('#io-count').textContent=ioCount({...S,items:S.items.filter(o=>!o.sample)});
  const t=ls.get('courtplan.lastExport',0);
  $('#io-last').textContent=t?new Intl.DateTimeFormat('de-DE',{dateStyle:'medium',timeStyle:'short'}).format(new Date(t)):'Noch nie';
  const u=$('#io-used');u.textContent='–';
@@ -255,7 +260,7 @@ ioDlg.addEventListener('click',e=>{if(e.target===ioDlg){ioDlg.close();return}con
 ioDlg.addEventListener('close',()=>{IO.data=null});
 // the privacy notice: opened from the storage window, which stays open beneath it; one text for each build
 {const d=$('#dsdlg');d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#ds-x,[data-close-ds]'))d.close()});
- $$('[data-only]',d).forEach(el=>{el.hidden=el.dataset.only!==APP_MODE})}
+ $$('[data-only]',d).forEach(el=>{el.hidden=!el.dataset.only.split(' ').includes(NATIVE?'native':APP_MODE)})}
 $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';impFile(f)});
 {const s=$('#status');s.addEventListener('click',()=>ioOpen('status'));s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ioOpen('status')}})}
 // a file dropped on the library is imported; a JSON file dropped anywhere else that nobody takes is imported as well,
@@ -277,7 +282,7 @@ const HINT={sel:'Figuren ziehen, Linien antippen. Am + in der Mitte ziehen biegt
  move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab. Auf ihrem Laufweg rastet die Übergabe ein, dort bekommt sie den Ball im Vorbeilaufen.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen. Am Ende kurz still halten: Der Strich wird gerade.'};
 const TOKEN_T=new Set(['o','d','b','k','c']);
 const META0=()=>({title:'',kind:'play',cat:'Angriff Mann-Mann',level:'U14',players:'5',minutes:10,desc:'',points:''});
-const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,sampleOf:null,meta:META0()});
+const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,sampleOf:null,link:null,meta:META0()});
 function boardFromItem(it,own){
  const n=normDiagram(it.diagram);
  return {court:n.court,frames:clone(n.frames),cur:0,editId:own?it.id:null,sampleOf:it.sample?it.id:null,
@@ -285,7 +290,7 @@ function boardFromItem(it,own){
 }
 function validBoard(b){
  if(!b||!Array.isArray(b.frames)||!b.frames.length||!b.frames.every(f=>f&&Array.isArray(f.tokens)&&Array.isArray(f.lines)))return null;
- return {court:b.court==='full'?'full':'half',frames:b.frames.map(normFrame),cur:Math.max(0,Math.min(num(b.cur),b.frames.length-1)),editId:b.editId||null,sampleOf:b.sampleOf||null,meta:{...META0(),...(b.meta||{})}};
+ return {court:b.court==='full'?'full':'half',frames:b.frames.map(normFrame),cur:Math.max(0,Math.min(num(b.cur),b.frames.length-1)),editId:b.editId||null,sampleOf:b.sampleOf||null,link:b.link||null,meta:{...META0(),...(b.meta||{})}};
 }
 let B=blank(),tool='sel',selId=null,undo=[],redo=[],drag=null,draft=null,stopPlay=null,playing=false,view='tafel';
 // the video area borrows this editor: while VX is set, B holds the video's scenes and drawing goes to the video
@@ -519,7 +524,7 @@ function setBall(t,on){const f=fr();mutate(()=>{
  b.holder=t.id;b.x=R(t.x+BOFF[0]);b.y=R(t.y+BOFF[1])})}
 function renderBoardInfo(){
  const own=B.editId&&S.items.some(i=>i.id===B.editId);
- $('#ed-info').textContent=B.editId?'Eigener Eintrag: „Änderungen speichern“ überschreibt ihn.':B.sampleOf?'Beispiel aus der Bibliothek: Speichern legt eine eigene Kopie an.':'Neuer Entwurf: Titel eingeben und speichern.';
+ $('#ed-info').textContent=B.editId?'Eigener Eintrag: „Änderungen speichern“ überschreibt ihn.':B.sampleOf?'Beispiel aus der Bibliothek: Speichern legt eine eigene Kopie an.':syLinkOf(B)?'Nach dem Speichern steht der Spielzug im Spielsystem.':'Neuer Entwurf: Titel eingeben und speichern.';
  $('#f-save').textContent=B.editId?'Änderungen speichern':'In Bibliothek speichern';
  $('#f-copy').hidden=!(B.editId&&own);
 }
@@ -535,8 +540,8 @@ function saveItem(copy){
  if(JSON.stringify(it).length>240000){toast('Das Diagramm ist zu groß. Bitte Freihand-Linien reduzieren');return false}
  put('items',it);B.editId=id;B.sampleOf=null;
  if(copy){B.meta.title=it.title;fillForm()}
- renderBoardInfo();saveDraft();
- toast(copy?'Als Kopie gespeichert':'In deiner Bibliothek gespeichert',{label:'Ansehen',fn:()=>{location.hash='bibliothek';setTimeout(()=>openItem(id),50)}});
+ const sy=sySaved(it);renderBoardInfo();saveDraft();
+ if(sy)toast(`Gespeichert und im Spielsystem unter „${sy}“ eingetragen`,{label:'Zum Spielsystem',fn:()=>{location.hash='system'}});else toast(copy?'Als Kopie gespeichert':'In deiner Bibliothek gespeichert',{label:'Ansehen',fn:()=>{location.hash='bibliothek';setTimeout(()=>openItem(id),50)}});
  return true;
 }
 // the save window: title, type and category first, the rest folded away

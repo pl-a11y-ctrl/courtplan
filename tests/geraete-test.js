@@ -50,7 +50,9 @@ const AUDIT=o=>{
   if(!scroller(el,'x')&&(r.left<-.5||r.right>W+.5))out.push(`outside-x ${desc(el)} ${Math.round(r.left)}..${Math.round(r.right)}/${W}`);
   const fx=fixedish(el),gone=away(el);
   if(fx&&!scroller(el,'y')&&(r.top<-.5||r.bottom>H+.5))out.push(`outside-y ${desc(el)} ${Math.round(r.top)}..${Math.round(r.bottom)}/${H}`);
-  if(fx&&!gone&&r.bottom>0&&r.top<H&&(r.top<o.t-.5||r.bottom>H-o.b+.5||r.left<o.l-.5||r.right>W-o.r+.5))out.push(`inset ${desc(el)} ${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`);
+  // a row cut off at the edge of its scrolling list: only the part that shows counts
+  const sc=scroller(el,'y'),sq=sc&&sc.getBoundingClientRect(),vt=sq?Math.max(r.top,sq.top):r.top,vb=sq?Math.min(r.bottom,sq.bottom):r.bottom;
+  if(fx&&!gone&&r.bottom>0&&r.top<H&&(vt<o.t-.5||vb>H-o.b+.5||r.left<o.l-.5||r.right>W-o.r+.5))out.push(`inset ${desc(el)} ${Math.round(r.left)},${Math.round(r.top)},${Math.round(r.right)},${Math.round(r.bottom)}`);
   const cx=r.left+r.width/2,cy=r.top+r.height/2;
   if(!gone&&cx>o.l&&cx<W-o.r&&cy>o.t&&cy<H-o.b&&!scroller(el,'y')){const hit=document.elementFromPoint(cx,cy);
    // content of a scrolling page that sits behind a fixed bar can be scrolled out from under it: not covered
@@ -120,6 +122,12 @@ async function job(br,d,q,preset,video){
   if(await p.locator('#imp-file').count()){await p.setInputFiles('#imp-file',{name:'a.courtplan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'courtplan',format:1,exported:'2026-12-18T10:00:00Z',items:[{id:'g1',kind:'play',title:'Geräte-Prüfung',diagram:{court:'half',frames:[{tokens:[],lines:[]}]},updated:1}],plans:[],videos:[]}))});
    await p.waitForTimeout(400);await check('Import-Vorschau');await esc()}
   await go('training');await check('Training');
+  // the playing system: empty, then the example with its four parts, the windows and the sheet
+  await go('system');if(await tap('#sy-smp'))await p.waitForTimeout(150);
+  for(const t of ['d','t','g','o']){await tap(`#sy [data-tab=${t}]`);await check('Spielsystem '+t)}
+  if(await tap('#sy [data-edit]')){await check('Spielsystem Eintrag');await esc()}
+  if(await tap('#sy [data-add]')){await check('Spielsystem Auswahl');await esc()}
+  if(await tap('#sy-sheet')){await check('Spielblatt');await esc()}
   if(video&&theme==='light'){await go('video');await p.setInputFiles('#v-file',{name:'test.webm',mimeType:'video/webm',buffer:video});
    await p.waitForSelector('#vmain:not([hidden])',{timeout:8000}).catch(()=>{});await p.waitForTimeout(900);
    await check('Video',await p.evaluate(STAGE,o))}
