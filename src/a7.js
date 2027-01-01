@@ -116,7 +116,7 @@ function hudApply(o={}){
  if(o.redraw&&smp!==HUDV.samples){if(view==='bibliothek')renderLib();vFillLib()}
  hudBar('tafel');hudBar('video');hudFit();hudSecs(!!o.closed);
  if(o.redraw){if(view==='tafel'&&!VX)drawLayer();else if(view==='video'&&VS.it){vRender(false);vHead()}}
- hudFB();
+ hudFB();if(o.redraw)prSend();
 }
 // ---------- layout by space, never by the name of the device: the first rule that fits wins
 function layOf(w,h){return h<=500?'phone-l':w<=720?'phone':w<1180?'tab':'pc'}
@@ -608,6 +608,6 @@ function hudRoute(){
  const ok=view==='tafel'||view==='video';$('#hud-focus').hidden=!ok;tmClose();
  if(hudFocusOn()&&!(view==='tafel'||(view==='video'&&VS.it)))hudFocus(false,true);else hudFB();
  const sw=$('#hud [data-k="_focus"]');if(sw)sw.disabled=!(view==='tafel'||(view==='video'&&VS.it));
- hudFit();
+ prUI();
 }
 HUDREADY=true;hudApply({closed:true});

@@ -15,7 +15,11 @@ const toMin=s=>{const m=/^(\d\d?):(\d\d)/.exec(s||'');return m?(+m[1])*60+(+m[2]
 const hm=m=>{m=((Math.round(m)%1440)+1440)%1440;return pad(Math.floor(m/60))+':'+pad(m%60)};
 // the app's keys in localStorage as the page found them, before this start writes any (a7.js tells a first start by them)
 const LS_FOUND=(()=>{try{return Object.keys(localStorage).filter(k=>k.startsWith('courtplan.'))}catch(e){return null}})();
-const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+// the output window of a presentation (src/p1.js) shares the storage with the app: it only reads, and the app's keys and the
+// window events that would start anything of the app stay without effect there
+const OUT=typeof document!=='undefined'&&'out' in document.documentElement.dataset;
+if(OUT)for(const e of ['keydown','resize','beforeinstallprompt','dragover','drop'])addEventListener(e,x=>{x.stopImmediatePropagation();if(e[0]==='d')x.preventDefault()},true);
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){if(OUT)return true;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function toast(msg,act){
  const t=$('#toast');
  // a message that is still there moves behind the new one and fades
@@ -79,6 +83,10 @@ const I={
  film:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 5v14M16 5v14M3.5 9.5H8M3.5 14.5H8M16 9.5h4.5M16 14.5h4.5"/>',
  sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
  focus:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+ present:'<path d="M3 4.5h18M4.5 4.5V16h15V4.5M12 16v4.5M8.5 20.5h7"/><path d="M10 7.6l4.4 2.6-4.4 2.6z" fill="currentColor"/>',
+ note:'<path d="M5 6h14M5 10.5h14M5 15h9"/>',
+ still:'<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"/>',
+ full:'<path d="M13.5 10.5L20 4M15 4h5v5M10.5 13.5L4 20M9 20H4v-5"/>',
  panel:'<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M14.5 4.5v15"/>',
  more:'<circle cx="6" cy="12" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="18" cy="12" r="1.2" fill="currentColor"/>',
  grip:'<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>',

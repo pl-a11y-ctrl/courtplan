@@ -1,7 +1,7 @@
 // Courtplan for the Mac: a window of its own that opens Courtplan from its address on the web.
 // The page's service worker keeps the app on the Mac: after the first start it runs without internet, and new versions
 // arrive from the website by themselves („Neue Version bereit“). Data stay on the Mac (IndexedDB of this app).
-const {app,BrowserWindow,Menu,shell,session,nativeTheme}=require('electron');
+const {app,BrowserWindow,Menu,screen,shell,session,nativeTheme}=require('electron');
 const path=require('path');
 
 const START=process.env.COURTPLAN_URL||'https://pl-a11y-ctrl.github.io/courtplan/';
@@ -13,7 +13,15 @@ const DENY=new Set(['media','geolocation','notifications','midi','midiSysex','di
  'idle-detection','window-management','pointerLock','keyboardLock','openExternal','speaker-selection']);
 
 if(!app.requestSingleInstanceLock())app.quit();
-let win=null;
+let win=null,out=null;
+// the one second window the page may open: the output of a presentation (only the court and the note), on the other screen
+// in full screen when there is one
+const isOut=u=>{try{return inApp(u)&&new URL(u).searchParams.has('ausgabe')}catch(e){return false}};
+function outOpts(){
+ const here=screen.getDisplayMatching(win.getBounds()),d=screen.getAllDisplays().find(x=>x.id!==here.id);
+ return {title:'Courtplan Ausgabe',autoHideMenuBar:true,minWidth:320,minHeight:240,backgroundColor:nativeTheme.shouldUseDarkColors?'#13161a':'#f6f6f4',
+  ...(d?{...d.bounds,fullscreen:true}:{width:1280,height:720}),webPreferences:{contextIsolation:true,sandbox:true,nodeIntegration:false,spellcheck:false}};
+}
 
 function open(){
  win=new BrowserWindow({width:1280,height:820,minWidth:360,minHeight:480,title:'Courtplan',show:false,
@@ -22,11 +30,13 @@ function open(){
  win.once('ready-to-show',()=>win.show());
  // the window keeps its name (the page's title is longer)
  win.on('page-title-updated',e=>e.preventDefault());
- win.on('closed',()=>{win=null});
+ win.on('closed',()=>{win=null;if(out&&!out.isDestroyed())out.close()});
  const wc=win.webContents;
  // links to other addresses open in the browser, never in this window
- wc.setWindowOpenHandler(({url})=>{if(/^(https?|mailto):/.test(url)&&!inApp(url))shell.openExternal(url);return {action:'deny'}});
+ wc.setWindowOpenHandler(({url})=>{if(isOut(url)&&!out)return {action:'allow',overrideBrowserWindowOptions:outOpts()};if(/^(https?|mailto):/.test(url)&&!inApp(url))shell.openExternal(url);return {action:'deny'}});
  wc.on('will-navigate',(e,url)=>{if(inApp(url))return;e.preventDefault();if(/^(https?|mailto):/.test(url))shell.openExternal(url)});
+ wc.on('did-create-window',w=>{out=w;w.on('closed',()=>{out=null});w.webContents.setWindowOpenHandler(()=>({action:'deny'}));
+  w.webContents.on('will-navigate',(e,url)=>{if(!isOut(url))e.preventDefault()})});
  // the very first start without internet: a page that says so and tries again
  wc.on('did-fail-load',(e,code,desc,url,main)=>{if(main&&code!==-3&&inApp(url))win.loadFile(path.join(__dirname,'offline.html'),{query:{u:START+'#tafel'}})});
  win.loadURL(START+'#tafel');

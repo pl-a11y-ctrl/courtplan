@@ -295,13 +295,13 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .snapr{fill:none;stroke:var(--ln);stroke-width:.7;stroke-dasharray:2 1.2;pointer-events:none}
 .dg.sm .ln{stroke-width:1.1}.dg.sm .ln .ah{transform:scale(1.6)}.dg.sm .ln .bar{stroke-width:1.7}.dg.sm .ln .ps{stroke-dasharray:2.6 2.4}
 .tk .hc{fill:transparent}
-#board .tki,#vboard .tki{transform:scale(var(--tok))}
+#board .tki,#vboard .tki,#out .tki{transform:scale(var(--tok))}
 .tk text{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-anchor:middle;fill:var(--ln-t);pointer-events:none}.tk.d text{fill:var(--def)}
 .tk.o .bd{fill:var(--ln)}.tk.d .bd{fill:var(--floor);stroke:var(--def);stroke-width:.5}
 .tk .shd{fill:url(#tk-shadow)}.tk .gw{fill:url(#tk-glow)}.tk.o .gw{fill:url(#tk-shade)}.tk.d .gw{color:var(--def)}.tk.c .gw{color:var(--ln)}.tk .lt{fill:url(#tk-ball)}
 :root[data-contrast=high] .tk :is(.shd,.gw,.lt){display:none}@media(prefers-contrast:more){.tk :is(.shd,.gw,.lt){display:none}}
 /* a thin edge in the floor's colour keeps the crescent apart from a coloured zone; the glass court needs none */
-.tk .ce{fill:none;stroke:var(--floor);stroke-width:1.1;stroke-linejoin:round}:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .ce{display:none}
+.tk .ce{fill:none;stroke:var(--floor);stroke-width:1.1;stroke-linejoin:round}:root[data-court-style=glas] :is(#board,#out,.card,.fth,.thb,.mstage,.pth,.vbd) .ce{display:none}
 .tk.d .cr{fill:var(--def);stroke:var(--def);stroke-width:.4;stroke-linejoin:round}
 .tk .fc{fill:var(--ln)}
 .rh{display:none;cursor:grab;touch-action:none}
@@ -956,9 +956,9 @@ input[type=range],input[type=checkbox],input[type=radio]{padding:0}
 #gl-t3 .g0{stop-color:light-dark(#fff,#a9bac9);stop-opacity:0}#gl-t3 .g1{stop-color:light-dark(#fff,#a9bac9);stop-opacity:.09}
 #gl-t3 .g2{stop-color:light-dark(#fff,#a9bac9);stop-opacity:.24}
 :root[data-court-style=glas]{--gfloor:light-dark(rgb(255 255 255/.34),rgb(255 255 255/.045));--gpaint:light-dark(rgb(60 78 98/.15),rgb(190 206 222/.13))}
-:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .fl{fill:var(--gfloor)}
-:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .mk .pt{fill:var(--gpaint)}
-:root[data-court-style=glas] :is(#board,.card,.fth,.thb,.mstage,.pth,.vbd) .mk .t3{fill:url(#gl-t3)}
+:root[data-court-style=glas] :is(#board,#out,.card,.fth,.thb,.mstage,.pth,.vbd) .fl{fill:var(--gfloor)}
+:root[data-court-style=glas] :is(#board,#out,.card,.fth,.thb,.mstage,.pth,.vbd) .mk .pt{fill:var(--gpaint)}
+:root[data-court-style=glas] :is(#board,#out,.card,.fth,.thb,.mstage,.pth,.vbd) .mk .t3{fill:url(#gl-t3)}
 :root[data-court-style=glas] :is(.card,.fth,.thb,.mstage,.pth,.vbd) .oob{fill:transparent}
 :root[data-court-style=glas] :is(.card .th,.fth:not(.add),.thb,.mstage,.pth,.vbd){background:var(--pan)}
 :root[data-court-style=glas] #board .oob{fill:var(--glass);stroke:var(--rule2);stroke-width:1px;vector-effect:non-scaling-stroke;rx:4px}
@@ -1068,6 +1068,23 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 .spnm{position:absolute;top:calc(50% + var(--sz)*.5 + 21px);font:600 var(--t24)/1 Figtree,sans-serif;color:var(--ink);opacity:0}
 @media(prefers-reduced-motion:reduce){:root[data-splash] .sphi{animation:none}.sppc,.spnm{opacity:1}.spdr{stroke-dashoffset:0}}
 @media print{.splash{display:none!important}}
+/* ---------- presenting (src/p1.js): the bar in the header while a second window shows the court, and that window's only content */
+.prbar{display:flex;align-items:center;gap:var(--s2);margin-right:var(--s5)}.prbar .btn{padding:0 var(--s8);gap:var(--s5);font-size:var(--t13)}
+.prl{width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:var(--s5)}
+@media(max-width:1179px){.prbar .btn span{display:none}.prbar .btn{width:var(--ctl);padding:0;justify-content:center}}
+@media(max-width:700px){.prbar{order:-1}.top:has(.prbar:not([hidden])) .st{display:none}}
+:root[data-cv] #pr-open{display:none}
+/* small phones with large buttons: the header keeps its one row */
+@media(max-width:420px){.hr{gap:var(--s2)}.hr .btn.hbtn{width:44px;min-width:44px;min-height:44px;height:44px;padding:0}}
+#out{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;overflow:hidden;outline:none;user-select:none;-webkit-user-select:none;background:var(--bg);color:var(--ink);padding:max(var(--s8),var(--safe-t)) max(var(--s8),var(--safe-r)) max(var(--s8),var(--safe-b)) max(var(--s8),var(--safe-l))}
+#out.up{flex-direction:column}#out.up #out-note{justify-content:flex-start}#out.idle{cursor:none}#out.solo{touch-action:none}
+#out-svg{display:block;flex:none;max-width:none}
+#out-note{flex:none;margin:0;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;justify-content:safe center;padding:0 var(--s13);font-weight:500;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:-.005em}
+:root[data-out] body>:not(#out):not(svg){display:none!important}:root[data-out] body{overflow:hidden}
+#out-ctl{position:absolute;left:50%;bottom:calc(16px + var(--safe-b));transform:translateX(-50%);display:flex;align-items:center;gap:var(--s5);padding:var(--s5);background:var(--card);border:1px solid var(--rule);border-radius:var(--r2);box-shadow:var(--sh);opacity:0;pointer-events:none;visibility:hidden;transition:opacity var(--dur),visibility var(--dur)}
+#out:not(.solo) #out-ctl{display:none}#out.solo #out-ctl:is(.on,:focus-within){opacity:1;pointer-events:auto;visibility:visible}
+body:has(#out.solo) :is(#toast,.tgh){bottom:calc(88px + var(--safe-b))}
+#out-ctl .btn{min-height:44px;min-width:44px}#out-n{font-size:var(--t13);font-weight:600;font-variant-numeric:tabular-nums;padding:0 var(--s5);white-space:nowrap}
 </style>
 <!--APPHEAD-->
 </head>

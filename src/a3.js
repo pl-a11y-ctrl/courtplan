@@ -353,6 +353,7 @@ function handleMarkup(l,T,k=ctmPpu(svg)){
 }
 function drawLayer(pos,alpha){
  if(VX){vDraw(pos,alpha);return}
+ prSend(pos,alpha);
  const f=fr(),T=tokMap(f);
  let h=layerMarkup(f,{sel:selId,pos,alpha,badges:!playing,court:B.court,handle:!playing&&tool==='sel'});
  if(draft&&draft.pts.length>1){const pp=previewPts(draft);h+=lineMarkup({...draft,pts:pp,curved:pp.length>2},false,T)}
@@ -411,7 +412,7 @@ function stepNoteInput(v){
  const f=fr();if(!f)return;if(noteAt==null||noteAt!==undo[undo.length-1]){noteAt=snap();pushUndo(noteAt)}
  if(v.trim())f.note=v;else delete f.note;
  const b=$(`.fth[data-fi="${B.cur}"]`),on=!!stepNote(f);if(b){b.classList.toggle('nt',on);b.setAttribute('aria-label',`Schritt ${B.cur+1}${on?', mit Notiz':''}`)}
- saveDraft();
+ saveDraft();prSend();
 }
 function setGuides(f,g){if(g.length)f.guides=GUIDES.map(x=>x[0]).filter(id=>g.includes(id));else delete f.guides}
 // a copy of the shown step right behind it, with its lines and its note („+ Schritt“ goes on from where the actions end)

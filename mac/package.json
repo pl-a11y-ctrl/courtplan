@@ -1,7 +1,7 @@
 {
   "name": "courtplan",
   "productName": "Courtplan",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Courtplan für den Mac: Taktiktafel, Bibliothek, Training und Video im eigenen Fenster",
   "main": "main.js",
   "private": true,
