@@ -49,10 +49,10 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  await exp();await until(()=>/Teilen/.test(ui()));sh('input keyevent 4');await wait(900);ok(await p.evaluate(()=>!/nicht möglich/.test((document.querySelector('#toast')||{}).textContent||'')),'closing the question says nothing');
  await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  // the playing system: kept in the app, back closes the sheet for the bench, and it can be printed
- await p.evaluate(()=>{location.hash='system'});await wait(600);await p.evaluate(()=>document.querySelector('#sy-smp').click());await wait(600);shot('9-spielsystem');
+ await p.evaluate(()=>{location.hash='system'});ok(await until(()=>p.evaluate(()=>!!document.querySelector('#sy-smp'))),'the playing system opens empty');await p.evaluate(()=>document.querySelector('#sy-smp').click());await until(()=>p.evaluate(()=>!!document.querySelector('#sy-sheet')));await wait(600);shot('11-spielsystem');
  ok(await p.evaluate(()=>document.querySelectorAll('.sye[data-e]').length===5&&document.documentElement.scrollWidth<=innerWidth),'the playing system shows its example, nothing sticks out');
- await p.evaluate(()=>document.querySelector('#sy-sheet').click());await wait(600);shot('10-spielblatt');
- await p.evaluate(()=>document.querySelector('#sb-print').click());ok(await until(()=>/printspooler/i.test(top()),20000),'print opens the print window of Android');await wait(5000);shot('11-drucken');sh('input keyevent 4');await until(()=>top().includes(PKG));await wait(600);
+ await p.evaluate(()=>document.querySelector('#sy-sheet').click());await wait(600);shot('12-spielblatt');
+ await p.evaluate(()=>document.querySelector('#sb-print').click());ok(await until(()=>/printspooler/i.test(top()),20000),'print opens the print window of Android');await wait(5000);shot('13-drucken');sh('input keyevent 4');await until(()=>top().includes(PKG));await wait(600);
  if(await p.evaluate(()=>!document.querySelector('#sysheet').hidden))sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>document.querySelector('#sysheet').hidden&&location.hash==='#system')),'back closes the sheet');
  // the running training keeps the screen on
  const on=()=>sh('dumpsys window windows').split(/^ *Window #/m).filter(w=>w.split('\n')[0].includes(PKG+'/')).some(w=>/fl=.*KEEP_SCREEN_ON/.test(w));
