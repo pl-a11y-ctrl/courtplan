@@ -424,6 +424,49 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 @media(max-width:900px){.tr{grid-template-columns:minmax(0,1fr)}.plist{position:static}#p-list{display:flex;overflow-x:auto;padding-bottom:var(--s5)}#p-list li{flex:0 0 230px}.empty{grid-template-columns:minmax(0,1fr)}.empty .art svg{max-width:240px}}
 @media(max-width:640px){.blk{grid-template-columns:50px minmax(0,1fr);grid-template-areas:"t m" "c c";padding:var(--s8) var(--s2)}.bth{display:none}.bsub{grid-template-columns:minmax(0,1fr)}.bc{justify-content:space-between}.crow{grid-template-columns:minmax(0,8em) minmax(0,1fr) 4.4em}}
 
+/* ---------- playing system */
+.sylist,.sypane ul,.syprin,.sytl{list-style:none;margin:0;padding:0}
+.sylist{display:grid;gap:var(--s5)}
+.syed{display:grid;gap:var(--s21)}.syed>*,.sytop>*{margin:0}
+.sytop{display:flex;align-items:center;gap:var(--s13);justify-content:space-between}.sytop>:first-child{flex:1 1 auto}.sytop>.btn{flex:none}.sytop p{margin:var(--s5) 0 0}
+.syprin{display:flex;flex-wrap:wrap;gap:var(--s5) var(--s21);font-size:var(--t15)}.syprin:empty{display:none}
+.syprin li{display:flex;gap:var(--s8);align-items:baseline;overflow-wrap:anywhere}.syprin li::before{content:'';flex:none;width:6px;height:6px;border-radius:50%;background:var(--ink);transform:translateY(-2px)}
+.sytabs,.sybt{justify-self:start;max-width:100%}
+.sypane{border:1px solid var(--rule);border-radius:var(--r2);background:var(--glass);box-shadow:var(--rim);padding:var(--s13) var(--s21)}
+.sypane>header{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--s5);min-height:var(--ctl)}.sypane h2,.syfree h2{font-size:var(--t17)}.sypane header h2{margin-right:auto}
+.sye{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:var(--s13);align-items:start;border-top:1px solid var(--rule);padding:var(--s13) 0;overflow-wrap:anywhere}.sye.txt{grid-template-columns:minmax(0,1fr) auto}
+.sye:not(.drag){transition:transform .2s cubic-bezier(.16,1,.3,1)}.sye.drag{position:relative;z-index:3;background:var(--card);box-shadow:var(--sh);border-radius:var(--r2);border-color:transparent}
+.sye .thb{width:104px;border-radius:13px}.sye h3{font-size:var(--t17)}.sytx{display:grid;gap:var(--s8)}.sytx p{margin:0}.synote{white-space:pre-line;font-size:var(--t15);color:var(--mute)}
+.syh{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s5) var(--s13);min-height:30px}
+.sycall{font-weight:600;font-size:var(--t15);border:1px solid var(--rule2);border-radius:999px;padding:var(--s2) var(--s13);background:var(--fill)}
+.sysm{font-size:var(--t13);color:var(--mute);margin:0}
+.syax{display:flex;align-items:center;gap:var(--s5)}.syax .bgrip{border:0;background:none;padding:0;margin:0}
+.systat{position:relative;display:flex;flex-direction:row;align-items:center;gap:var(--s5);min-height:var(--ctl);padding:0 var(--s8);border-radius:var(--rc);font-size:var(--t13);font-weight:600;color:var(--ink);white-space:nowrap}.systat svg{width:16px;height:16px;flex:none}
+.systat select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}.systat:hover{background:var(--fill)}.systat:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.sywd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s3) var(--s8);font-size:var(--t15);line-height:1.4;overflow-wrap:anywhere}.sywd b{font-weight:600;color:var(--mute)}.sywd+.sywd{border-top:1px solid var(--rule);padding-top:var(--s8)}
+.sylk{border:0;background:none;padding:0;font-weight:600;text-align:left;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+@media (pointer:coarse){.sylk{min-height:44px;min-width:44px}.sywd:has(.sylk){align-items:center}}
+.syfree{display:grid;gap:var(--s8)}.syfree>div,.sysug>div{display:flex;flex-wrap:wrap;gap:var(--s8)}:is(.syfree,.sysug) .chip{display:inline-flex;align-items:center;gap:var(--s5)}.syfree .ic{width:18px;height:18px}
+.syform{display:grid;gap:var(--s13)}.syform>*,.syform .pf{margin:0}.sypane.syform{padding-block:var(--s21)}
+.syrole{display:grid;grid-template-columns:24px minmax(0,1fr) minmax(0,1fr);gap:var(--s8) var(--s13);align-items:end}.syrole>b{font:500 var(--t24)/var(--ctl) Figtree,sans-serif}
+.sytl{display:grid;gap:var(--s13)}.sytl:empty{display:none}.sytl li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:var(--s8);align-items:end}.sysug{display:grid;gap:var(--s5)}
+.sypk{margin-bottom:var(--s13)}.syn{display:none}
+#sysheet{display:grid;gap:var(--s21)}.sybt{display:none}.sybs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s34)}.sybs h2{font-size:var(--t20);padding-bottom:var(--s8)}
+.syb{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:var(--s13);border-top:1px solid var(--rule2);padding:var(--s13) 0;overflow-wrap:anywhere;break-inside:avoid}.syb.txt{grid-template-columns:minmax(0,1fr)}.syb>div{display:grid;gap:var(--s5);align-content:start}.syb .pth{align-self:start;border-radius:13px}
+.sybig{font:600 var(--t24)/1.15 Figtree,sans-serif}
+@media(max-width:900px){.sylist{display:flex;overflow-x:auto;padding-bottom:var(--s5)}.sylist li{flex:0 0 230px}}
+@media(max-width:700px){.sypane{padding:var(--s13)}.sytop{flex-wrap:wrap}.sytop>.row{flex:1 1 auto}.sytop:has(.ttl)>:first-child{flex:1 1 100%}
+ .sye{grid-template-columns:84px minmax(0,1fr)}.sye .thb{width:84px}.sye.txt{grid-template-columns:minmax(0,1fr)}.syax{grid-column:1/-1}.syax .systat{margin-right:auto;padding-left:0}
+ .sye.tr1{grid-template-columns:minmax(0,1fr) auto}.tr1 .syax{grid-column:auto}.syw{display:none}.syn{display:inline}#dlg .syform .pf label:last-child{grid-column:1/-1}
+ .sytabs button{padding:0 var(--s8)}.syrole{grid-template-columns:24px minmax(0,1fr)}.syrole label:last-child{grid-column:2}
+ .sytl li{grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--rule);padding-top:var(--s13)}.sytl label{grid-column:1/-1}.sytl label:last-of-type{grid-column:1}
+ .sybt{display:inline-flex}.sybs{grid-template-columns:minmax(0,1fr)}.sybs .sypo{display:none}}
+/* the sheet on paper: always light, both sides next to each other, nothing but the sheet */
+@media print{:root:has(#sysheet:not([hidden])){color-scheme:light!important;--mute:#333;font-size:11px;
+  &,& body{background:#fff!important}& *{animation:none!important;transition:none!important}& .syprin li::before{print-color-adjust:exact;-webkit-print-color-adjust:exact}& body::before,& body::after,& .top,& #toast,& .tgh,& .syno{display:none!important}
+  & .sybs{grid-template-columns:repeat(2,minmax(0,1fr))}& .sybs .sypo{display:block}& .syb{grid-template-columns:minmax(0,1fr) 84px}& .syb.txt{grid-template-columns:minmax(0,1fr)}& .wrap{padding:0;max-width:none}& main{padding:0}}
+ @page{margin:12mm}}
+
 /* ---------- dialog */
 dialog{border:1px solid var(--rule);padding:0;border-radius:12px;width:min(1000px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--card);color:var(--ink);box-shadow:0 24px 64px rgb(0 0 0/.3);overflow:auto}
 dialog::backdrop{background:rgb(10 12 14/.5)}
@@ -935,7 +978,8 @@ input[type=range],input[type=checkbox],input[type=radio]{padding:0}
 .nav a{min-height:var(--ctl);border-radius:var(--rc);padding:0 var(--s13);font-weight:500;border:1px solid transparent;box-shadow:none;transition:background-color .25s,color .25s,border-color .25s}
 .nav a:hover{background:var(--pan)}
 .nav a[aria-current=page]{background:transparent;box-shadow:none}
-@media(max-width:700px){.nav{border-top:0;padding-bottom:var(--s5)}.nav a{padding:0 var(--s5)}}
+@media(max-width:700px){.nav{border-top:0;padding-bottom:var(--s5);overflow-x:auto;scrollbar-width:none}.nav a{flex:1 0 auto;padding:0 var(--s5)}}
+@media(max-width:400px){.nav{gap:var(--s2)}.nav a{font-size:var(--t13)}}
 
 /* work spaces */
 .tools{border-radius:22px}.tools button{border-radius:15px}

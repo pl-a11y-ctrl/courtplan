@@ -1,7 +1,7 @@
 {
  "name": "Courtplan",
  "short_name": "Courtplan",
- "description": "Taktiktafel, Bibliothek, Trainingspläne und Video-Zeichnungen für Basketball",
+ "description": "Taktiktafel, Bibliothek, Trainingspläne, Spielsystem und Video-Zeichnungen für Basketball",
  "lang": "de",
  "dir": "ltr",
  "start_url": "./#tafel",

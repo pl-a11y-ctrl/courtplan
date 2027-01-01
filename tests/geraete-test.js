@@ -120,6 +120,12 @@ async function job(br,d,q,preset,video){
   if(await p.locator('#imp-file').count()){await p.setInputFiles('#imp-file',{name:'a.courtplan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'courtplan',format:1,exported:'2026-12-18T10:00:00Z',items:[{id:'g1',kind:'play',title:'Geräte-Prüfung',diagram:{court:'half',frames:[{tokens:[],lines:[]}]},updated:1}],plans:[],videos:[]}))});
    await p.waitForTimeout(400);await check('Import-Vorschau');await esc()}
   await go('training');await check('Training');
+  // the playing system: empty, then the example with its four parts, the windows and the sheet
+  await go('system');if(await tap('#sy-smp'))await p.waitForTimeout(150);
+  for(const t of ['d','t','g','o']){await tap(`#sy [data-tab=${t}]`);await check('Spielsystem '+t)}
+  if(await tap('#sy [data-edit]')){await check('Spielsystem Eintrag');await esc()}
+  if(await tap('#sy [data-add]')){await check('Spielsystem Auswahl');await esc()}
+  if(await tap('#sy-sheet')){await check('Spielblatt');await esc()}
   if(video&&theme==='light'){await go('video');await p.setInputFiles('#v-file',{name:'test.webm',mimeType:'video/webm',buffer:video});
    await p.waitForSelector('#vmain:not([hidden])',{timeout:8000}).catch(()=>{});await p.waitForTimeout(900);
    await check('Video',await p.evaluate(STAGE,o))}
