@@ -22,7 +22,7 @@ Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine
 
 ## Ladebildschirm
 
-Beim Öffnen steht zuerst das graue Logo da (nur CSS, ab dem ersten Bild). Sobald die App dahinter fertig ist, leuchten seine Teile nacheinander auf, und es fliegt an seinen Platz in der Kopfzeile (`src/s1.js`, zusammen rund 2,1 Sekunden). Ein Tipp oder eine Taste überspringt ihn. Er kommt einmal pro Öffnen, nicht nach dem Neuladen (`sessionStorage`), und verschwindet nach vier Sekunden auch dann, wenn das Programm nicht läuft. `src/early.js` läuft im Kopf der Seite vor dem ersten Bild: Es setzt das gewählte Hell oder Dunkel und schaltet den Ladebildschirm ein. Seine Prüfsumme steht wie die des Programms in der Content-Security-Policy.
+Beim Öffnen kommt zuerst der leere Hintergrund, bei längerem Laden mit einem zarten Umriss des Logos (nur CSS). Sobald die App dahinter fertig ist, zeichnen dünne Linien das Logo, es füllt sich grau, seine Teile leuchten nacheinander auf, und es fliegt an seinen Platz in der Kopfzeile (`src/s1.js`, zusammen rund 2,9 Sekunden). Ein Tipp oder eine Taste überspringt ihn. Er kommt einmal pro Öffnen, nicht nach dem Neuladen (`sessionStorage`), und verschwindet nach vier Sekunden auch dann, wenn das Programm nicht läuft. `src/early.js` läuft im Kopf der Seite vor dem ersten Bild: Es setzt das gewählte Hell oder Dunkel und schaltet den Ladebildschirm ein. Seine Prüfsumme steht wie die des Programms in der Content-Security-Policy.
 
 ## Videobibliothek
 
@@ -77,7 +77,7 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `glas-test.js`: die Glasflächen, das Lichtband, der Lichtbogen an aktiven Knöpfen und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
 - `videobibliothek-test.js`: die Videobibliothek – Videodatei oder Link anlegen, zuschneiden, ändern, löschen und zurückholen, Abspielen nach dem Neuladen, im Trainingsplan und im Timer, Export ohne Datei, Import mit Prüfung, kaputte Dateien, ohne Speicher, am Computer und am Handy
 - `vorschaubild-test.js`: das Vorschaubild eines Videos auf der Taktiktafel zeichnen – Link und noch nicht gespeicherte Datei, ändern, abbrechen, Zurück-Taste, entfernen, der eigene Tafel-Entwurf bleibt, hell und dunkel, Export und Import, am Computer und am Handy
-- `ladebildschirm-test.js`: der Ladebildschirm – graues Logo ab dem ersten Bild, leuchtet auf und fliegt in die Kopfzeile, einmal pro Öffnen, überspringbar, gewähltes Hell oder Dunkel, weniger Bewegung, verschwindet auch ohne laufendes Programm
+- `ladebildschirm-test.js`: der Ladebildschirm – Linien zeichnen das Logo, es wird grau, leuchtet auf und fliegt in die Kopfzeile, einmal pro Öffnen, überspringbar, gewähltes Hell oder Dunkel, weniger Bewegung, verschwindet auch ohne laufendes Programm
 - `mac/test.js`: die Mac-App (Fenster, Menü, Rechte, Download, offline, Einführung nur beim ersten Start); unter Linux mit `xvfb-run -a node test.js`
 
 Persönliche Daten liegen nie im Repository, nur auf den Geräten.

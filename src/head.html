@@ -1056,17 +1056,17 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 #vf-err{flex:1 1 240px;align-self:center}
 /* a message is as wide as its words, up to the edge of a phone, and its button keeps its size */
 :is(#toast,.tgh){width:max-content;max-width:min(480px,calc(100vw - 26px))}:is(#toast,.tgh) .tb{flex:none}
-/* ---------- loading screen (src/s1.js): grey logo until the app stands, above everything else */
+/* ---------- loading screen (src/s1.js): faint outline until the app stands, above everything else */
 .splash{display:none}
 :root[data-splash] .splash{--sz:min(168px,42vw,46vh);display:grid;place-items:center;position:fixed;inset:0;z-index:999;overflow:hidden;touch-action:none}
 :root[data-splash=wait] .splash{animation:sp-give-up .3s 4s both}@keyframes sp-give-up{to{opacity:0;visibility:hidden}}
 .spbg{position:absolute;inset:0;background:radial-gradient(circle 80vmax at 62% 118%,transparent 58%,var(--lit1) 82%,var(--lit2) 94%,var(--lit3) 96.5%,transparent 100%),var(--bg)}
 .splg{position:relative;width:var(--sz);height:var(--sz);overflow:visible;transform-origin:0 0}
-.spof{fill:var(--ink);opacity:.18}.spln{fill:var(--ink)}.sppc{fill:var(--acc);opacity:0}.spdr{stroke-dashoffset:1}
-:root[data-splash=wait] .splg{animation:sp-breathe 1.4s .5s ease-in-out infinite alternate}@keyframes sp-breathe{to{opacity:.5}}
+.spof{fill:var(--ink);opacity:0}.sphi,.spol{fill:none;stroke:var(--ink);stroke-width:.7;stroke-linejoin:round}.sphi{opacity:0;transition:opacity .4s}.spol path{stroke-dashoffset:1}.spln{fill:var(--ink)}.sppc{fill:var(--acc);opacity:0}.spdr{stroke-dashoffset:1}
+:root[data-splash=wait] .sphi{animation:sp-breathe 1s .25s ease-in-out infinite alternate}@keyframes sp-breathe{to{opacity:.3}}
 .spgl{position:absolute;width:calc(var(--sz)*1.9);height:calc(var(--sz)*1.9);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--acc) 42%,transparent),transparent);opacity:0}
 .spnm{position:absolute;top:calc(50% + var(--sz)*.5 + 21px);font:600 var(--t24)/1 Figtree,sans-serif;color:var(--ink);opacity:0}
-@media(prefers-reduced-motion:reduce){:root[data-splash] .splg{animation:none}.sppc,.spnm{opacity:1}.spdr{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){:root[data-splash] .sphi{animation:none}.sppc,.spnm{opacity:1}.spdr{stroke-dashoffset:0}}
 @media print{.splash{display:none!important}}
 </style>
 <!--APPHEAD-->
