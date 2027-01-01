@@ -11,3 +11,5 @@ Farben wie auf der Taktiktafel (Glasfeld, `GLAS` in `src/a8.js`), jede mit einer
 4:3, unten frei: Dort liegen in der App Play-Symbol und Videolänge.
 
 Neu zeichnen: `node entwuerfe/vorschaubilder/bauen.js` (braucht Playwright für die Übersicht).
+
+Zur Auswahl: `wurftechnik-varianten.png` (eingesetzt: C) und `dribbling-varianten.png` (eingesetzt: A).
