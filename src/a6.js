@@ -109,7 +109,7 @@ function lvRun(k,all){
  st.k=k;st.all=all;lvLabel();lvDraw(k,rm?st.pc[k-1].t1:st.pc[k-1].t0);
  const step=ts=>{
   if(t0==null)t0=ts;const q=st.pc[st.k-1],el=(ts-t0)*(HUDV.speed||1),len=rm?0:q.t1-q.t0;
-  if(!rm)lvDraw(st.k,q.t0+Math.min(el,len));
+  if(!rm)lvDraw(st.k,q.t0+Math.min(el,len+(st.all&&st.k<st.pc.length&&q.t1===q.tr.end?TURN:0)));
   if(el>=len&&(!st.all||st.k>=st.pc.length)){LV.stop=null;st.all=false;lvShow(st.k);return}
   if(el>=len+(rm?1100:450)){st.k++;t0=ts;lvLabel();const n=st.pc[st.k-1];lvDraw(st.k,rm?n.t1:n.t0)}
   raf=requestAnimationFrame(step);

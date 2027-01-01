@@ -443,19 +443,31 @@ function defRot(c,p){const K=BASKETS[c];if(!K)return 0;let k=K[0];for(const x of
 function faceOf(t,c,p){if(hasFace(t))return normA(t.a);
  if(!c||!BASKETS[c])return t.t==='d'?90:-90;
  const r=defRot(c,p)-90;return t.t==='d'?normA(r+180):normA(r)}
+// a defender who was not turned by hand looks along her run (Laufweg, dribble): on the still picture where the arrow sets
+// out, while playing along the path. dirAt: the direction of a path at s, over a short piece of it so that bends are soft
+const dirAt=(w,s)=>{const a=w.at(Math.max(0,Math.min(s-2,w.L-4))),b=w.at(Math.min(w.L,Math.max(s+2,4)));return Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI};
+function runFace(f,t){
+ if(!t||t.t!=='d'||hasFace(t))return null;let best=null;
+ for(const l of f&&Array.isArray(f.lines)?f.lines:[])if(RUNS.has(l.k)&&l.from===t.id&&(!best||ordOf(l)<ordOf(best))&&cleanPts(l).length>1)best=l;
+ if(!best)return null;const w=walker(rawPath(best));return w.L<.3?null:dirAt(w,0)}
+// from angle a to b the short way, u 0 to 1
+const turnA=(a,b,u)=>normA(a+normA(b-a)*u);
 // the layer of a figure or a line: 'b' (back) or 'f' (front). Without a choice, lines are in the back and figures in the
 // front: lines run under the figures. Drawn from bottom to top: figures in the back, lines in the back, figures in the
 // front, lines in the front (zRank 0 to 3). Only a choice that differs from the usual one is kept in the data (z).
 const layerOf=(o,line)=>o&&(o.z==='f'||o.z==='b')?o.z:line?'b':'f';
 const zRank=(o,line)=>(layerOf(o,line)==='f'?2:0)+(line?1:0);
-function tokMk(t,u,p,o){
+// p: where the figure is while playing: x, y, her angle on a run, and at the end of a step how far she has turned to the
+// angle of the next step (without one: the usual look)
+function tokMk(t,u,p,o,f){
  if(t.t!=='d'&&t.t!=='o')return tokenMarkup(u,o.sel===t.id);
- const fa=faceOf(t,o.court,[num(u.x),num(u.y)]);
+ const own=faceOf(t,o.court,[num(u.x),num(u.y)]),run=p?p[2]:runFace(f,t);let fa=run==null?own:run;
+ if(p&&p[3])fa=turnA(fa,p[4]==null?faceOf({t:t.t},o.court,[num(u.x),num(u.y)]):p[4],p[3]);
  return tokenMarkup(u,o.sel===t.id,t.t==='d'?normA(fa-90):0,{face:fa,wedge:t.t==='o'&&hasFace(t),handle:!!o.handle&&!p})}
 function layerMarkup(fr,o={}){
  const toks=Array.isArray(fr.tokens)?fr.tokens:[],T=new Map(toks.map(t=>[t.id,t])),al=o.alpha||{},g=[[],[],[],[]];
  for(const l of Array.isArray(fr.lines)?fr.lines:[])g[zRank(l,true)].push(lineMarkup(l,o.sel===l.id,T,al[l.id]));
- for(const t of [...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0))){const p=o.pos&&o.pos[t.id];const u=p?{...t,x:p[0],y:p[1]}:t;g[zRank(t,false)].push(tokMk(t,u,p,o))}
+ for(const t of [...toks].sort((a,b)=>(ORDER[a.t]??0)-(ORDER[b.t]??0))){const p=o.pos&&o.pos[t.id];const u=p?{...t,x:p[0],y:p[1]}:t;g[zRank(t,false)].push(tokMk(t,u,p,o,fr))}
  const [fb,lb,ff,lf]=g.map(a=>a.join(''));
  // the usual picture is two groups: the lines, then the figures; a group is added only where something was moved there
  return `${o.court?guideMarkup(o.court,fr,o.pos):''}${fb?`<g>${fb}</g>`:''}<g>${lb}</g><g>${ff}</g>${lf?`<g>${lf}</g>`:''}${o.badges?`<g class="obs">${badgeMarkup(fr,T,o.sel)}</g>`:''}`;
@@ -506,6 +518,11 @@ function simulate(f){
  const ballAt=(id,t)=>{let x=BT[id][0];for(const y of BT[id]){if(y.t0<=t)x=y;else break}
   if(x.fly){const u=Math.min(1,Math.max(0,(t-x.t0)/(x.t1-x.t0))),q=x.w.at(u*x.w.L);return [q[0]+x.o0[0]*(1-u)+x.o1[0]*u,q[1]+x.o0[1]*(1-u)+x.o1[1]*u]}
   if(x.h){const q=at(x.h,t);return [q[0]+x.off[0],q[1]+x.off[1]]}return x.p};
+ // where a defender looks at time t, if she runs in this step and was not turned by hand; a second run turns her softly
+ const faceAt=(x,t)=>{if(x.t!=='d'||hasFace(x))return null;let a=null;
+  for(const s of trk[x.id].segs){if(!RUNS.has(s.k)||!s.w)continue;if(a!=null&&t<s.t0)break;
+   const d=dirAt(s.w,s.w.L*ease(Math.min(1,Math.max(0,(t-s.t0)/(s.t1-s.t0)))));a=a==null?d:turnA(a,d,Math.min(1,(t-s.t0)/200))}
+  return a};
  const lastEnd=id=>{const s=trk[id].segs;return s.length?s[s.length-1].t1:0};
  const lines=(f.lines||[]).filter(l=>ACT.has(l.k)&&cleanPts(l).length>1);
  const orders=[...new Set(lines.map(ordOf))].sort((a,b)=>a-b),groups=[];let t=0;
@@ -584,20 +601,24 @@ function simulate(f){
   groups.push({o,t0,t1:end,ids:G.map(l=>l.id)});t=end>t0?end+PAUSE:t0;
  }
  const TT=groups.length?Math.max(...groups.map(g=>g.t1)):0;
- return {T:TT,groups,hold,at(tt){const m={};for(const x of toks)m[x.id]=x.t==='b'?ballAt(x.id,tt):at(x.id,tt);return m}};
+ return {T:TT,groups,hold,at(tt){const m={};for(const x of toks){const p=x.t==='b'?ballAt(x.id,tt):at(x.id,tt),a=faceAt(x,tt);m[x.id]=a==null?p:[p[0],p[1],a]}return m}};
 }
 function nextFrame(f){
  const sim=simulate(f),E=sim.at(sim.T),nf={tokens:clone(f.tokens),lines:[]},g=guidesOf(f);if(g.length)nf.guides=g;
  for(const t of nf.tokens){const e=E[t.id];if(e){t.x=R(e[0]);t.y=R(e[1])}if(t.t==='b')t.holder=sim.hold[t.id]??null}
  return nf;
 }
+const TURN=400; // ms
 // one step to the next: the actions in order, then anything moved by hand settles into place
 function transition(A,B){
  const sim=simulate(A),T=sim.T,E=sim.at(T),corr={};let need=false;
  for(const tb of (B&&B.tokens)||[]){const e=E[tb.id];if(!e)continue;const dx=num(tb.x)-e[0],dy=num(tb.y)-e[1];if(Math.hypot(dx,dy)>.3){corr[tb.id]=[dx,dy];need=true}}
  const sd=T?250:0,S=need?(T?700:900):0,end=T+(S?sd+S:0),free=(A.lines||[]).filter(l=>!ACT.has(l.k)).map(l=>l.id);
+ // after the last action every defender turns to how she stands in the next step, so that nothing jumps there
+ const nx=((B&&B.tokens)||[]).filter(t=>t.t==='d'&&E[t.id]).map(t=>[t.id,hasFace(t)?normA(t.a):runFace(B,t)]);
  return {T,S,end,groups:sim.groups,
-  at(t){const m=sim.at(Math.min(t,T));if(S&&t>T+sd){const u=ease(Math.min(1,(t-T-sd)/S));for(const id in corr)if(m[id])m[id]=[m[id][0]+corr[id][0]*u,m[id][1]+corr[id][1]*u]}return m},
+  at(t){const m=sim.at(Math.min(t,T));if(S&&t>T+sd){const u=ease(Math.min(1,(t-T-sd)/S));for(const id in corr)if(m[id])m[id]=[m[id][0]+corr[id][0]*u,m[id][1]+corr[id][1]*u,m[id][2]]}
+   if(t>end){const u=ease(Math.min(1,(t-end)/TURN));for(const [id,a] of nx)m[id]=[m[id][0],m[id][1],m[id][2],u,a]}return m},
   alpha(t){const a={};for(const g of sim.groups){const u=Math.min(1,Math.max(0,(t-g.t1)/300));if(u>0)for(const id of g.ids)a[id]=1-.75*u}
    const v=end?Math.min(1,t/end):1;for(const id of free)a[id]=1-.75*v;return a}};
 }

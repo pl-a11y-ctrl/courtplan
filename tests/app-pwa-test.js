@@ -34,6 +34,10 @@ async function manifest(br,url){
  ok(m&&/^#[0-9a-f]{6}$/i.test(m.theme_color||'')&&/^#[0-9a-f]{6}$/i.test(m.background_color||''),'manifest: theme and background colour');
  const ic=m&&m.icons||[],has=(s,pu)=>ic.find(i=>i.sizes===s&&(pu?String(i.purpose||'').includes(pu):!/maskable/.test(i.purpose||'')));
  ok(has('192x192')&&has('512x512')&&has('512x512','maskable'),'manifest: icons 192, 512 and maskable 512');
+ ok(has('32x32')&&has('48x48'),'manifest: small icons for the task bar');
+ // an installed app gets a new icon only under a new address, so each name carries the version of the logo
+ const real=await Promise.all(ic.map(async i=>{const r=await fetch(new URL(i.src,url));const b=Buffer.from(await r.arrayBuffer());return r.ok&&b.readUInt32BE(16)+'x'+b.readUInt32BE(20)===i.sizes&&/-v\d+\.png$/.test(i.src)}));
+ ok(real.every(Boolean),'manifest: every icon is there, in its size, with the version in its name');
  const sizes=await p.evaluate(async L=>{const out={};for(const [k,src] of L){out[k]=await new Promise(r=>{const i=new Image();i.onload=()=>r(i.naturalWidth+'x'+i.naturalHeight);i.onerror=()=>r('error');i.src=new URL(src,document.baseURI).href})}return out},
   ic.map(i=>[i.src+' '+(i.purpose||''),i.src]));
  ok(ic.length&&ic.every(i=>sizes[i.src+' '+(i.purpose||'')]===i.sizes),'manifest: every icon loads at its size '+JSON.stringify(sizes));
