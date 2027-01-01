@@ -66,6 +66,9 @@ jobs:
       matrix:
         include:
           - {api: 36, gpu: lavapipe}
+          - {api: 36, gpu: lavapipe, web: --disable-gpu-rasterization}
+          - {api: 36, gpu: swangle}
+          - {api: 35, gpu: swiftshader_indirect}
           - {api: 35, gpu: lavapipe}
           # its web view is too old: here only the page that says so
           - {api: 30, gpu: swiftshader_indirect}
@@ -94,9 +97,9 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
-          script: sh mobil/pruefen.sh "$GITHUB_WORKSPACE/apk/app-debug.apk"
+          script: WEB="${{ matrix.web }}" sh mobil/pruefen.sh "$GITHUB_WORKSPACE/apk/app-debug.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Bilder-Android-${{ matrix.api }}-${{ matrix.gpu }}
+          name: Bilder-Android-${{ matrix.api }}-${{ matrix.gpu }}${{ matrix.web }}
           path: mobil/bilder

@@ -57,8 +57,11 @@ public class Geraet extends Plugin {
 
     /** The ground colour of the page: as last shown, before the first start as the device is set. */
     static int ground(Context c) {
-        boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        return prefs(c).getBoolean("dunkel", night) ? DARK : LIGHT;
+        return prefs(c).getBoolean("dunkel", night(c)) ? DARK : LIGHT;
+    }
+
+    private static boolean night(Context c) {
+        return (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
     }
 
     private File folder() {
@@ -82,11 +85,13 @@ public class Geraet extends Plugin {
 
     @PluginMethod
     public void wach(PluginCall call) {
-        boolean on = Boolean.TRUE.equals(call.getBoolean("an", false));
+        // without „an“ it only answers how it is (mobil/test.js)
+        Boolean on = call.getBoolean("an");
         getActivity().runOnUiThread(() -> {
-            if (on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            else getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            call.resolve();
+            if (on != null && on) getActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            if (on != null && !on) getActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            int flags = getActivity().getWindow().getAttributes().flags;
+            call.resolve(new JSObject().put("an", (flags & WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) != 0));
         });
     }
 
@@ -97,8 +102,6 @@ public class Geraet extends Plugin {
         prefs(getContext()).edit().putBoolean("dunkel", dark).apply();
         getActivity().runOnUiThread(() -> {
             bridge.getWebView().setBackgroundColor(ground(getContext()));
-            // older web views stand between the bars: what lies behind the bars takes their mode
-            getActivity().getWindow().getDecorView().setBackgroundColor(bar ? DARK : LIGHT);
             barDark = bar;
             bars();
             call.resolve();
@@ -130,11 +133,15 @@ public class Geraet extends Plugin {
         );
         bars.setAppearanceLightStatusBars(!barDark);
         bars.setAppearanceLightNavigationBars(!barDark);
+        // older web views stand between the bars: what lies behind the bars takes their mode
+        getActivity().getWindow().getDecorView().setBackgroundColor(barDark ? DARK : LIGHT);
     }
 
     @Override
     protected void handleOnConfigurationChanged(Configuration config) {
         super.handleOnConfigurationChanged(config);
+        // an open web view does not notice when the device turns dark: the page is told
+        bridge.triggerWindowJSEvent("geraetDunkel", "{dunkel:" + night(getContext()) + "}");
         // after Capacitor has set the bars back to the device's own mode
         getActivity().getWindow().getDecorView().postDelayed(this::bars, 120);
     }

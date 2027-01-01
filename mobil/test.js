@@ -49,15 +49,15 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  await exp();await until(()=>/Teilen/.test(ui()));sh('input keyevent 4');await wait(900);ok(await p.evaluate(()=>!/nicht möglich/.test((document.querySelector('#toast')||{}).textContent||'')),'closing the question says nothing');
  await p.evaluate(()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close()));
  // the running training keeps the screen on
- const on=()=>sh('dumpsys window windows').split(/^ *Window #/m).filter(w=>w.split('\n')[0].includes(PKG+'/')).some(w=>/fl=.*KEEP_SCREEN_ON/.test(w));
- step((sh('dumpsys window windows').split('\n').filter(l=>/KEEP_SCREEN_ON|Window #/.test(l))||[]).map(l=>l.trim().slice(0,110)).join(' ; '));
- ok(!on(),'the screen may go dark while nothing runs');
+ // asked in the app itself: with a debugger attached (this check) Android keeps the screen on anyway
+ const on=()=>p.evaluate(()=>Capacitor.nativePromise('Geraet','wach',{}).then(r=>r.an));
+ ok(!await on(),'the screen may go dark while nothing runs');
  await p.evaluate(()=>{window.__w=null;navigator.wakeLock.request('screen').then(w=>{window.__w=w})});ok(await until(on),'the screen stays on');
- await p.evaluate(()=>__w.release());ok(await until(()=>!on()),'… and may go dark again afterwards');
+ await p.evaluate(()=>__w.release());ok(await until(async()=>!await on()),'… and may go dark again afterwards');
  // presenting in full screen, out with back
  await p.evaluate(()=>{location.hash='tafel'});await wait(600);const r=await p.$eval('#pr-open',e=>{const b=e.getBoundingClientRect();return b.width?[b.x+b.width/2,b.y+b.height/2,devicePixelRatio]:null});
  if(r){await p.tap('#pr-open').catch(()=>p.click('#pr-open'));ok(await until(()=>p.evaluate(()=>!document.querySelector('#out').hidden&&!!document.fullscreenElement)),'presenting fills the screen');ok(await until(on),'… and keeps the screen on');await wait(2500);shot('7-praesentation');
-  sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>!document.fullscreenElement&&document.querySelector('#out').hidden)),'back leaves the presentation');ok(await until(()=>!on()),'… and the screen may go dark again')}
+  sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>!document.fullscreenElement&&document.querySelector('#out').hidden)),'back leaves the presentation');ok(await until(async()=>!await on()),'… and the screen may go dark again')}
  // a video in full screen (the web view's own way): a small film of a moving clock
  await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d'),m=new MediaRecorder(c.captureStream(15)),b=[];m.ondataavailable=e=>b.push(e.data);const end=new Promise(r=>{m.onstop=r});m.start();
   for(let i=0;i<30;i++){x.fillStyle='#2f6b7d';x.fillRect(0,0,320,180);x.fillStyle='#f0874f';x.fillRect(i*9,70,40,40);await new Promise(r=>setTimeout(r,60))}m.stop();await end;
@@ -65,7 +65,7 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  await p.click('#probeb');ok(await until(()=>p.evaluate(()=>document.fullscreenElement&&document.fullscreenElement.id==='probe')),'a video goes to full screen');await wait(3000);shot('8-video');
  sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>!document.fullscreenElement)),'back leaves it');await p.evaluate(()=>document.querySelector('#probe').remove());await wait(1500);shot('9-danach');
  // dark
- sh('cmd uimode night yes');ok(await until(()=>p.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches)),'the app follows the dark mode of the device');await wait(5000);shot('10-dunkel');
+ sh('cmd uimode night yes');ok(await until(()=>p.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches&&getComputedStyle(document.documentElement).colorScheme==='dark')),'the app follows the dark mode of the device');await wait(5000);shot('10-dunkel');
  ok(!errs.length,'no errors '+errs.join(' | '));
  await dev.close().catch(()=>{});done=true;console.log(fails?fails+' ANDROID CHECKS FAILED':'ALL ANDROID CHECKS PASSED');process.exit(fails?1:0);
 })().catch(e=>{console.log('FAIL',e);try{shot('fehler');console.log(sh("logcat -d -t 200 | grep -iE 'courtplan|chromium|AndroidRuntime' | tail -40"))}catch(x){}process.exit(1)});

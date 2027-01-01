@@ -3,6 +3,7 @@
 cd "$(dirname "$0")" || exit 1
 mkdir -p bilder
 adb install -r "${1:-android/app/build/outputs/apk/debug/app-debug.apk}" || exit 1
+[ -n "$WEB" ] && adb shell "echo '_ $WEB' > /data/local/tmp/webview-command-line"
 timeout 420 node test.js bilder > bilder/test.log 2>&1; R=$?
 cat bilder/test.log
 adb logcat -d > bilder/logcat.txt 2>&1

@@ -12,13 +12,15 @@ const fake=()=>{const F={};window.__n=[];window.__say=true;window.__out=null;
   return {}}}};
 (async()=>{
  const srv=await serve(),br=introSeen(await chromium.launch()),U=srv.url+'dist/index.html';
- const open=async(native,o={})=>{const c=await br.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'light',...o}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>/Content Security/.test(m.text())&&errs.push(m.text()));
+ const open=async(native,o={})=>{const c=await br.newContext({userAgent:'Mozilla/5.0 (Linux; Android 16; Pixel 9 Build/X; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/141.0 Mobile Safari/537.36',viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'light',...o}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>/Content Security/.test(m.text())&&errs.push(m.text()));
   if(native)await c.addInitScript(fake);await c.addInitScript(()=>{const S=navigator.serviceWorker;window.__sw=0;if(S)S.register=()=>{window.__sw++;return Promise.reject()}});await p.goto(U+'#tafel');await p.waitForTimeout(600);return {c,p,errs}};
  const calls=(p,m)=>p.evaluate(m=>__n.filter(x=>x[1]===m).map(x=>x[2]),m);
  {const {c,p,errs}=await open(true);
   ok(await p.evaluate(()=>__sw===0),'no service worker');
   ok(JSON.stringify((await calls(p,'farbe')).pop())==='{"dunkel":false,"leiste":false}','light: dark signs in the status bar');
-  await p.emulateMedia({colorScheme:'dark'});await p.waitForTimeout(150);ok((await calls(p,'farbe')).pop().dunkel===true,'dark: light signs');await p.emulateMedia({colorScheme:'light'});
+  await p.emulateMedia({colorScheme:'dark'});await p.waitForTimeout(150);ok((await calls(p,'farbe')).pop().dunkel===true,'dark: light signs');await p.emulateMedia({colorScheme:'light'});await p.waitForTimeout(150);
+  const sys=d=>p.evaluate(d=>{dispatchEvent(Object.assign(new Event('geraetDunkel'),{dunkel:d}));return getComputedStyle(document.documentElement).colorScheme},d);
+  ok(await sys(true)==='dark','the app says the device turned dark: the page follows');await p.waitForTimeout(100);ok((await calls(p,'farbe')).pop().dunkel===true,'… and so do the bars');ok(await sys(false)==='light','… and back');await p.waitForTimeout(100);
   await p.evaluate(()=>{document.querySelector('#live').hidden=false});await p.waitForTimeout(100);ok(JSON.stringify((await calls(p,'farbe')).pop())==='{"dunkel":false,"leiste":true}','the running training: always light signs');await p.evaluate(()=>{document.querySelector('#live').hidden=true});
   const only=await p.evaluate(()=>[...document.querySelectorAll('#dsdlg [data-only]')].map(e=>[e.dataset.only,e.hidden]));ok(only.every(([k,h])=>h===(k!=='native'))&&only.some(x=>x[0]==='native'),'the privacy note is the one for the store app');
   const w=await p.evaluate(async()=>{const a=await navigator.wakeLock.request('screen'),b=await navigator.wakeLock.request('screen');await a.release();await a.release();const mid=__n.filter(x=>x[1]==='wach').length;await b.release();return [mid,__n.filter(x=>x[1]==='wach').map(x=>x[2].an)]});ok(w[0]===1&&w[1].join()==='true,false','the screen stays on until the last one lets go');
