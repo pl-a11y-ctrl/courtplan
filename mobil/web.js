@@ -4,4 +4,6 @@ const fs=require('fs'),path=require('path'),A=path.join(__dirname,'..','dist'),B
 if(!fs.existsSync(path.join(A,'index.html'))){console.error('dist/ fehlt: zuerst sh build.sh');process.exit(1)}
 fs.rmSync(B,{recursive:true,force:true});
 fs.cpSync(A,B,{recursive:true,filter:f=>path.basename(f)!=='sw.js'});
+// shown instead of the app where the web view is too old for its colours (light-dark(), version 123)
+fs.copyFileSync(path.join(__dirname,'veraltet.html'),path.join(B,'veraltet.html'));
 console.log('www/ steht');

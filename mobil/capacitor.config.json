@@ -3,5 +3,7 @@
   "appName": "Courtplan",
   "webDir": "www",
   "zoomEnabled": false,
+  "android": {"minWebViewVersion": 123},
+  "server": {"errorPath": "veraltet.html"},
   "plugins": {"SystemBars": {"initialViewportFitValueHint": "cover"}}
 }

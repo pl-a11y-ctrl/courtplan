@@ -92,9 +92,9 @@ public class Geraet extends Plugin {
         boolean bar = Boolean.TRUE.equals(call.getBoolean("leiste", dark));
         prefs(getContext()).edit().putBoolean("dunkel", dark).apply();
         getActivity().runOnUiThread(() -> {
-            int ground = ground(getContext());
-            bridge.getWebView().setBackgroundColor(ground);
-            getActivity().getWindow().getDecorView().setBackgroundColor(ground);
+            bridge.getWebView().setBackgroundColor(ground(getContext()));
+            // older web views stand between the bars: what lies behind the bars takes their mode
+            getActivity().getWindow().getDecorView().setBackgroundColor(bar ? 0xFF07080A : 0xFFD5DAE0);
             barDark = bar;
             bars();
             call.resolve();
