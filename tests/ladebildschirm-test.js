@@ -21,7 +21,7 @@ const gone=p=>p.waitForFunction(()=>!document.querySelector('.splash')&&!('splas
   ok(a.p.every(x=>x===0),n+': it starts grey');ok(Math.abs(a.x+a.w/2-r.iw/2)<1&&Math.abs(a.y+a.w/2-r.ih/2)<1,n+': in the middle');
   ok(F.some(f=>f.p[0]>.9&&f.p[4]<.5)&&F.some(f=>f.p.every(x=>x>.99)),n+': the parts light up one after the other');
   ok(r.b.v==='visible'&&r.b.w>0&&z.w<a.w*.6&&Math.hypot(z.x-r.b.x,z.y-r.b.y)<Math.hypot(a.x-r.b.x,a.y-r.b.y)*.4,n+': it flies to the logo in the header');
-  const go=F.find(f=>f.s==='go');ok(r.end-go.t<2200,n+': short, '+Math.round(r.end-go.t)+' ms');
+  const go=F.find(f=>f.s==='go');ok(r.end-go.t>1900&&r.end-go.t<3000,n+': calm but short, '+Math.round(r.end-go.t)+' ms');
   await p.evaluate(()=>{location.hash='bibliothek';__f.length=0});await p.waitForTimeout(300);ok(await p.evaluate(()=>!__f.length),n+': not when changing pages');
   await p.reload();await p.waitForTimeout(500);ok(await p.evaluate(()=>!__f.length&&!document.querySelector('.splash')),n+': not after a reload');
   ok(!errs.length,n+': no errors '+errs.join(' | '));await c.close()}),

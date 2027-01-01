@@ -22,7 +22,7 @@ Beim allerersten Start zeigt die App eine kurze Einführung in vier Karten (eine
 
 ## Ladebildschirm
 
-Beim Öffnen steht zuerst das graue Logo da (nur CSS, ab dem ersten Bild). Sobald die App dahinter fertig ist, leuchten seine Teile nacheinander auf, und es fliegt an seinen Platz in der Kopfzeile (`src/s1.js`, zusammen rund 1,4 Sekunden). Ein Tipp oder eine Taste überspringt ihn. Er kommt einmal pro Öffnen, nicht nach dem Neuladen (`sessionStorage`), und verschwindet nach vier Sekunden auch dann, wenn das Programm nicht läuft. `src/early.js` läuft im Kopf der Seite vor dem ersten Bild: Es setzt das gewählte Hell oder Dunkel und schaltet den Ladebildschirm ein. Seine Prüfsumme steht wie die des Programms in der Content-Security-Policy.
+Beim Öffnen steht zuerst das graue Logo da (nur CSS, ab dem ersten Bild). Sobald die App dahinter fertig ist, leuchten seine Teile nacheinander auf, und es fliegt an seinen Platz in der Kopfzeile (`src/s1.js`, zusammen rund 2,1 Sekunden). Ein Tipp oder eine Taste überspringt ihn. Er kommt einmal pro Öffnen, nicht nach dem Neuladen (`sessionStorage`), und verschwindet nach vier Sekunden auch dann, wenn das Programm nicht läuft. `src/early.js` läuft im Kopf der Seite vor dem ersten Bild: Es setzt das gewählte Hell oder Dunkel und schaltet den Ladebildschirm ein. Seine Prüfsumme steht wie die des Programms in der Content-Security-Policy.
 
 ## Videobibliothek
 

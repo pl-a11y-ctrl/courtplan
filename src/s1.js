@@ -16,19 +16,19 @@ function splashRun(){
  if($('dialog[open]')){splashOff();return Promise.resolve()}
  const done=new Promise(res=>{SP.end=res}),q=s=>$(s,o);
  const an=(el,kf,duration,delay=0,easing='ease-out')=>{const a=el.animate(kf,{duration,delay,easing,fill:'both'});SP.an.push(a);return a};
- document.documentElement.dataset.splash='go';setTimeout(()=>{if(SP.el===o)splashOff()},3000);
- if(rmo1()){an(o,[{opacity:1},{opacity:0}],200,450).onfinish=splashOff;return done}
+ document.documentElement.dataset.splash='go';setTimeout(()=>{if(SP.el===o)splashOff()},5000);
+ if(rmo1()){an(o,[{opacity:1},{opacity:0}],300,800).onfinish=splashOff;return done}
  const fly=()=>{
   const lg=q('.splg'),h=$('.brand svg'),r=h&&h.getBoundingClientRect(),m=lg.getBoundingClientRect(),to=r&&r.width>0;
-  an(q('.spnm'),[{opacity:1},{opacity:0}],120);an(q('.spbg'),[{opacity:1},{opacity:0}],360,70,'ease-in-out');
+  an(q('.spnm'),[{opacity:1},{opacity:0}],180);an(q('.spbg'),[{opacity:1},{opacity:0}],560,90,'ease-in-out');
   if(to)h.style.visibility='hidden';
   an(lg,to?[{transform:'none'},{transform:`translate(${r.left-m.left}px,${r.top-m.top}px) scale(${r.width/m.width})`}]
-   :[{transform:'none',opacity:1},{transform:'none',opacity:0}],430,0,'cubic-bezier(.55,0,.15,1)').onfinish=splashOff};
+   :[{transform:'none',opacity:1},{transform:'none',opacity:0}],680,0,'cubic-bezier(.55,0,.15,1)').onfinish=splashOff};
  // two frames, so that what the app has just drawn is through before anything moves
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(SP.el!==o)return;
-  an(q('.spdr'),[{strokeDashoffset:1},{strokeDashoffset:0}],340,0,'cubic-bezier(.4,0,.4,1)');
-  $$('.sppc',o).forEach((p,i)=>an(p,[{opacity:0},{opacity:1}],170,290+i*60));
-  an(q('.spnm'),[{opacity:0},{opacity:1}],240,280);
-  an(q('.spgl'),[{opacity:0},{opacity:.9,offset:.55},{opacity:0}],500,430,'ease-in-out').onfinish=fly}));
+  an(q('.spdr'),[{strokeDashoffset:1},{strokeDashoffset:0}],500,0,'cubic-bezier(.4,0,.4,1)');
+  $$('.sppc',o).forEach((p,i)=>an(p,[{opacity:0},{opacity:1}],260,430+i*90));
+  an(q('.spnm'),[{opacity:0},{opacity:1}],360,420);
+  an(q('.spgl'),[{opacity:0},{opacity:.9,offset:.55},{opacity:0}],800,640,'ease-in-out').onfinish=fly}));
  return done;
 }
