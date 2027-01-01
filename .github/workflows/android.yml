@@ -65,11 +65,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {api: 36, gpu: lavapipe}
+          # the emulator's graphics card tears pictures that the web view draws on it, so the web view draws without it
           - {api: 36, gpu: lavapipe, web: --disable-gpu-rasterization}
-          - {api: 36, gpu: swangle}
-          - {api: 35, gpu: swiftshader_indirect}
-          - {api: 35, gpu: lavapipe}
+          - {api: 35, gpu: lavapipe, web: --disable-gpu-rasterization}
           # its web view is too old: here only the page that says so
           - {api: 30, gpu: swiftshader_indirect}
     steps:
@@ -101,5 +99,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Bilder-Android-${{ matrix.api }}-${{ matrix.gpu }}${{ matrix.web }}
+          name: Bilder-Android-${{ matrix.api }}
           path: mobil/bilder
