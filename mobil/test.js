@@ -30,7 +30,7 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  await p.evaluate(()=>{location.hash='bibliothek'});await wait(700);shot('3-bibliothek');sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>location.hash==='#tafel'||!location.hash)),'back goes to the board');
  // kept after the app was stopped
  await p.evaluate(()=>{localStorage.setItem('courtplan.probe','da')});await p.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('probe',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{const t=r.result.transaction('a','readwrite');t.objectStore('a').put(new Blob(['abc']),'b');t.oncomplete=ok;t.onerror=no}}));
- await wait(1500);sh('input keyevent 3');await wait(1500);sh('am force-stop '+PKG);p=await open();
+ await wait(1500);sh('input keyevent 3');await wait(1500);sh('am force-stop '+PKG);await until(()=>!dev.webViews().some(w=>w.pkg()===PKG));p=await open();
  ok(await p.evaluate(async()=>localStorage.getItem('courtplan.probe')==='da'&&await new Promise(ok=>{const r=indexedDB.open('probe',1);r.onsuccess=()=>{const q=r.result.transaction('a').objectStore('a').get('b');q.onsuccess=()=>q.result?q.result.text().then(t=>ok(t==='abc')):ok(false)}})),'what was stored is there after a restart');
  ok(!await p.$eval('#intro',e=>e.open),'the introduction does not come again');
  // export through the app's own way
