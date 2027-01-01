@@ -57,6 +57,29 @@ jobs:
           name: Courtplan-Google-Play
           path: mobil/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: ignore
+  pruefen:
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {api: 36, gpu: swiftshader_indirect}
+          - {api: 36, gpu: lavapipe}
+          - {api: 35, gpu: swiftshader_indirect}
+          - {api: 34, gpu: swiftshader_indirect}
+          - {api: 30, gpu: swiftshader_indirect}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: cd mobil && npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          name: Courtplan-Test
+          path: apk
       - name: The emulator may use the processor directly
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -64,14 +87,16 @@ jobs:
       - name: Check on an Android phone (emulator)
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_6
-          working-directory: mobil
-          script: adb install -r android/app/build/outputs/apk/debug/app-debug.apk && node test.js bilder > test.log 2>&1; R=$?; cat test.log; node -e "for(const l of require('fs').readFileSync('test.log','utf8').split('\n').filter(l=>/^FAIL|CHECKS/.test(l)).slice(0,9))console.log('::'+(/^FAIL|FAILED/.test(l)?'error':'notice')+'::'+l)"; exit $R
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -no-snapshot -noaudio -no-boot-anim
+          script: sh mobil/pruefen.sh "$GITHUB_WORKSPACE/apk/app-debug.apk"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Bilder
+          name: Bilder-Android-${{ matrix.api }}-${{ matrix.gpu }}
           path: mobil/bilder

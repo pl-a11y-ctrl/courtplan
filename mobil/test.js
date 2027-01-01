@@ -2,7 +2,9 @@
 // draws and keeps, the back button, files to save and share, the screen stays on, full screen, no errors.
 // Ends with ALL ANDROID CHECKS PASSED, or exit 1.
 const {_android}=require('playwright-core'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
+const step=m=>console.log('     '+m);
 const PKG='app.courtplan.test',OUT=process.argv[2]||path.join(__dirname,'bilder');fs.mkdirSync(OUT,{recursive:true});
+let done=false;process.on('exit',c=>{if(!done&&!c){console.log('FAIL the check broke off: the device is gone');process.exitCode=1}});
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1<<26}),sh=s=>adb('shell',s),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const shot=n=>fs.writeFileSync(path.join(OUT,n+'.png'),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1<<26}));
@@ -15,8 +17,8 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
 (async()=>{
  const [dev]=await _android.devices();if(!dev)throw new Error('kein Gerät');
  const errs=[],hook=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())})};
- const open=async()=>{sh(`am start -W -n ${PKG}/app.courtplan.MainActivity`);const p=await(await dev.webView({pkg:PKG},{timeout:60000})).page();hook(p);await p.waitForFunction(()=>document.querySelector('#board *')&&!document.querySelector('.splash'),null,{timeout:60000});return p};
- sh('svc wifi disable; svc data disable');sh('pm clear '+PKG);
+ const open=async()=>{sh(`am start -W -n ${PKG}/app.courtplan.MainActivity`);step('started');const p=await(await dev.webView({pkg:PKG},{timeout:60000})).page();hook(p);await p.waitForFunction(()=>document.querySelector('#board *')&&!document.querySelector('.splash'),null,{timeout:60000});return p};
+ step('device found');sh('svc wifi disable; svc data disable');sh('pm clear '+PKG);
  let p=await open();
  ok(true,'starts without the network, on Android '+sh('getprop ro.build.version.release').trim()+', web view '+(/Chrome\/(\d+)/.exec(await p.evaluate(()=>navigator.userAgent))||[])[1]);
  ok(await until(()=>p.$eval('#intro',e=>e.open)),'the introduction comes at the first start');shot('1-einfuehrung');
@@ -60,5 +62,5 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  // dark
  sh('cmd uimode night yes');await wait(1800);shot('8-dunkel');
  ok(!errs.length,'no errors '+errs.join(' | '));
- await dev.close();console.log(fails?fails+' ANDROID CHECKS FAILED':'ALL ANDROID CHECKS PASSED');process.exit(fails?1:0);
+ await dev.close().catch(()=>{});done=true;console.log(fails?fails+' ANDROID CHECKS FAILED':'ALL ANDROID CHECKS PASSED');process.exit(fails?1:0);
 })().catch(e=>{console.log('FAIL',e);try{shot('fehler');console.log(sh("logcat -d -t 200 | grep -iE 'courtplan|chromium|AndroidRuntime' | tail -40"))}catch(x){}process.exit(1)});
