@@ -678,7 +678,7 @@ function onDown(e){
  const ga=e.target.closest('[data-a]'),rh=e.target.closest('[data-rot]');
  if(tool==='sel'&&rh){const t=f.tokens.find(x=>x.id===rh.closest('[data-tk]')?.dataset.tk);if(t&&(t.t==='o'||t.t==='d')){
   selId=t.id;if(dbl('r'+t.id,p)){if(hasFace(t))mutate(()=>{delete t.a});e.preventDefault();return}
-  drag={r:t,s:snap(),m:false,f0:faceOf(t,B.court,[t.x,t.y])};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();drawLayer();renderSel();return}}
+  drag={r:t,s:snap(),m:false};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();drawLayer();renderSel();return}}
  if(tool==='sel'&&ga){const l=f.lines.find(x=>x.id===selId);if(l){
   const i=+ga.dataset.a;
   if(dbl('a'+l.id+i,p)){insertPoint(l,p);e.preventDefault();return}

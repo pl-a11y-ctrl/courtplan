@@ -1,5 +1,6 @@
 // node src/app/icons.js – draws the app icons from the logo (on petrol) into src/app/icons/.
-// Run it again only when the logo changes; build.sh copies the pictures into dist/.
+// Run it again only when the logo changes, and then count VER up, here, in manifest.webmanifest and in head-app.html:
+// browsers keep the icon of an installed app for as long as its address stays the same. build.sh copies the pictures into dist/.
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const PETROL='#2f6b7d',ORANGE='#f0874f',OUT=path.join(__dirname,'icons');
 // the logo (left the three-point line with the paint, right half a basketball, together a circle; drawn on a 64 grid,
@@ -15,7 +16,9 @@ const ART={
  full:svg(`<rect width="512" height="512" fill="${PETROL}"/>${mark(5.8)}`),            // full bleed: maskable (logo inside the safe circle) and iOS
  fav:svg(`<rect width="512" height="512" rx="112" fill="${PETROL}"/>${mark(8.8,SMALL)}`)                                                    // the small logo, for browser tabs
 };
-const LIST=[['icon-192.png','any',192],['icon-512.png','any',512],['maskable-512.png','full',512],['apple-touch-180.png','full',180],['favicon.png','fav',64]];
+const VER='v3';
+// 32 and 48 px are for the task bar: the small logo, which fills its square
+const LIST=[['icon-32','fav',32],['icon-48','fav',48],['icon-192','any',192],['icon-512','any',512],['maskable-512','full',512],['apple-touch-180','full',180]].map(([n,...x])=>[`${n}-${VER}.png`,...x]).concat([['favicon.png','fav',64]]);
 (async()=>{
  fs.mkdirSync(OUT,{recursive:true});
  const br=await chromium.launch(),p=await br.newPage();

@@ -7,8 +7,8 @@ const fs=require('fs'),path=require('path'),{chromium}=require('playwright'),int
 let URL; // index.html on http://localhost, set at the start
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
-const A=new Function(rd('a1.js')+'\nreturn {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic,normDiagram};')();
-const {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,BOFF,ic,normDiagram}=A;
+const A=new Function(rd('a1.js')+'\nreturn {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,transition,BOFF,ic,normDiagram};')();
+const {tokenMarkup,layerMarkup,legendHTML,ballSpot,simulate,nextFrame,transition,BOFF,ic,normDiagram}=A;
 const near=(a,b,e=.15)=>Math.abs(a-b)<=e,d2=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
 const turn=(a,b)=>{const x=(((a-b)%360)+540)%360-180;return Math.abs(x)};   // difference of two angles in degrees
 
@@ -41,6 +41,27 @@ const turn=(a,b)=>{const x=(((a-b)%360)+540)%360-180;return Math.abs(x)};   // d
  ok(turn(rot('full',[250,75]),90)<1.5,'full court: by the right basket the back points right ('+rot('full',[250,75])+')');
  ok(turn(rot('full',[100,40]),247.4)<1.5,'full court: the nearer basket counts ('+rot('full',[100,40])+')');
  ok(rot(undefined,[140,16])===0,'no court given: back up ('+rot(undefined,[140,16])+')');
+}
+
+// a defender who was not turned by hand looks where her run goes
+{
+ const d1={id:'d1',t:'d',n:'X1',x:75,y:60},run=(pts,o=1,k='move',from='d1')=>({id:'l'+o+k,k,from,order:o,pts}),F=(t,...lines)=>({tokens:[t],lines});
+ const look=(f,pos)=>{const m=layerMarkup(f,{court:'half',pos}).match(/class="crw" transform="rotate\((-?[\d.]+)\)"/);return +m[1]+90},is=(a,b,m)=>ok(turn(a,b)<2,m+' ('+a+')');
+ const right=F(d1,run([[75,60],[115,60]]));
+ is(look(right),0,'run to the right: she looks right, not away from the basket');is(look(F(d1,run([[75,60],[75,30]]))),-90,'run to the basket: she looks at it');
+ is(look(F(d1,run([[75,60],[45,60]],1,'dribble'))),180,'dribble: the same');
+ is(look(F({...d1,a:45},run([[75,60],[115,60]]))),45,'turned by hand: that stays, with a run too');
+ is(look(F(d1,run([[75,60],[115,60]],1,'screen'))),90,'a screen is no run');is(look(F(d1,run([[75,60],[115,60]],1,'move','o9'))),90,"someone else's run turns her not");
+ is(look(F(d1,run([[75,60],[75,100]],2),run([[75,60],[115,60]],1))),0,'two runs: the first one counts on the still picture');
+ ok(!/class="fc"/.test(layerMarkup({tokens:[{id:'d1',t:'o',n:'1',x:75,y:60}],lines:right.lines},{court:'half'})),'attackers: as before, no wedge from a run');
+ // a bend: along the path while playing
+ const bend=F(d1,run([[75,60],[115,60]],1),run([[115,60],[115,100]],2)),s=simulate(bend);
+ is(look(bend,s.at(0)),0,'playing: first run');is(look(bend,s.at(s.T)),90,'playing: at the end the direction of the last run');
+ // into the next step: she turns to how she stands there, without a jump
+ for(const [n,nf] of [['the usual look',nextFrame(right)],['turned by hand',(()=>{const f=nextFrame(right);f.tokens[0].a=-45;return f})()],['a new run',(()=>{const f=nextFrame(right);f.lines.push(run([[115,60],[115,90]]));return f})()]]){
+  const tr=transition(right,nf);is(look(right,tr.at(tr.end)),0,'step change, '+n+': the run ends in its direction');
+  ok(turn(look(right,tr.at(tr.end+450)),look(nf))<2,'step change, '+n+': turned to the next step ('+look(nf)+')')}
+ ok(!('a' in nextFrame(right).tokens[0]),'a new step: nothing is stored, the automatic goes on');
 }
 
 // ---------- 2. the ball on its figure (engine)

@@ -34,7 +34,9 @@ const plan={id:'p1',title:'Test',date:'2026-12-22',start:'18:00',target:90,team:
   await p.click('#l-dprev');t(await pic()===start,'back to the beginning');
   t(await p.evaluate(()=>document.activeElement.id)==='l-dnext','the focus stays in the controls');
   await p.keyboard.press('ArrowRight');t(await n()==='Aktion 1 von 2'&&await p.textContent('#l-title')==='zickzack','arrow keys there step through the exercise');
-  await p.click('#l-dplay');t(/Stopp/.test(await p.textContent('#l-dplay')),'whole run: can be stopped');
+  // with less motion the last action takes only a moment: the page itself notes what the button said
+  await p.evaluate(()=>{const b=document.querySelector('#l-dplay');window.said=[];new MutationObserver(()=>window.said.push(b.textContent)).observe(b,{childList:true,subtree:true,characterData:true})});
+  await p.click('#l-dplay');t(await p.evaluate(()=>window.said.some(x=>/Stopp/.test(x))),'whole run: can be stopped');
   await p.waitForFunction(()=>/Ablauf/.test(document.querySelector('#l-dplay').textContent),null,{timeout:15000});t(await n()==='Aktion 2 von 2','whole run: to the end');
   await p.click('#l-dplay');await p.waitForTimeout(100);await p.click('#l-dplay');t(await n()==='Aktion 1 von 2'&&/Ablauf/.test(await p.textContent('#l-dplay')),'whole run: from the start again, stopped');
   // several steps

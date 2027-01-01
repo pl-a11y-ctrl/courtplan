@@ -27,7 +27,7 @@ early(){ sed -e '/<!--EARLY-->/{' -e 'r src/early.js' -e 's/.*/<script>/' -e 'a\
 page claude | early > index.html || exit 1
 rm -rf dist && mkdir -p dist/fonts dist/icons && page app | early > dist/index.html && cp src/app/fonts/* dist/fonts/ || exit 1
 # the app shell: manifest, icons, and the service worker with the build id (a short hash of every other file) and its file list
-cp src/app/manifest.webmanifest dist/ && cp src/app/icons/favicon.png dist/ && cp src/app/icons/icon-192.png src/app/icons/icon-512.png src/app/icons/maskable-512.png src/app/icons/apple-touch-180.png dist/icons/ || exit 1
+cp src/app/manifest.webmanifest dist/ && cp src/app/icons/favicon.png dist/ && cp src/app/icons/*-v*.png dist/icons/ || exit 1
 ID=$(cd dist && find . -type f | LC_ALL=C sort | xargs cat | sha256sum | cut -c1-10)
 FILES=$(cd dist && find . -type f | LC_ALL=C sort | sed 's#^\./\(.*\)#"./\1"#' | paste -sd, -)
 sed -e "s/__BUILD__/$ID/" -e "s#__FILES__#[$FILES]#" src/app/sw.js > dist/sw.js
