@@ -26,13 +26,36 @@ document.addEventListener('click',e=>{
  e.preventDefault();const h0=d.offsetHeight;d.open=!d.open;const h1=d.offsetHeight;
  if(h0!==h1)mo(d,[{height:h0+'px',overflow:'clip'},{height:h1+'px',overflow:'clip'}],Math.min(340,180+Math.abs(h1-h0)*.4));
 });
-// a choice of two or three: the marking slides to the new one
+// the marking of what is active (the arc of light) glides from the old place to the new one: the edge in front runs ahead, the
+// one behind follows, so it stretches on the way like a drop. Top bar, tools, switches, tabs and the choices in the settings.
+// It is the ::before of the active element. glide(box) remembers where it stands, also in the middle of a movement; the
+// function it gives back is called after the change, with the new box if the row was drawn again.
+function glide(box){
+ const on=b=>b&&$('[aria-pressed=true],[aria-current=page],[aria-selected=true],.more.on,input:checked+span',b);
+ const spot=(b,e)=>{const r=e.getBoundingClientRect(),q=b.getBoundingClientRect();if(!r.width)return null;
+  const c=getComputedStyle(e,'::before'),[l,t,x,y]=['left','top','right','bottom'].map(k=>parseFloat(c[k])||0),L=r.left-q.left+b.scrollLeft,T=r.top-q.top+b.scrollTop;
+  return {in:{left:l,top:t,right:x,bottom:y},left:L+l,top:T+t,right:L+r.width-x,bottom:T+r.height-y}};
+ const o=rmo1()?null:on(box),a=o&&spot(box,o);
+ return (b=box)=>{const e=a&&on(b);if(!e||e===o)return;
+  e.getAnimations({subtree:true}).forEach(x=>{if(x.effect.pseudoElement==='::before')x.cancel()});
+  const n=spot(b,e);if(!n)return;
+  for(const [s,z] of [['left','right'],['top','bottom']]){
+   const ds=a[s]-n[s],dz=a[z]-n[z],fwd=ds+dz<0;if(Math.abs(ds)<1&&Math.abs(dz)<1)continue;
+   for(const [k,d,lead] of [[s,ds,!fwd],[z,-dz,fwd]])
+    mo(e,[{[k]:n.in[k]+d+'px'},{[k]:n.in[k]+'px'}],lead?280:440,lead?'cubic-bezier(.2,.9,.3,1)':'cubic-bezier(.35,.1,.15,1)',{pseudoElement:'::before'})}};
+}
+// switches and tabs: a click changes them, and some are drawn again by it
 document.addEventListener('click',e=>{
- const b=e.target.closest&&e.target.closest('.seg button');if(!b||rmo1())return;
- const g=b.closest('.seg'),o=$('[aria-pressed=true]',g);if(!o||o===b)return;const a=o.getBoundingClientRect(),nm=g.getAttribute('aria-label');
- requestAnimationFrame(()=>{const q=g.isConnected?g:nm&&$(`.seg[aria-label="${CSS.escape(nm)}"]`),n=q&&$('[aria-pressed=true]',q);if(!n||n===o)return;
-  const r=n.getBoundingClientRect();if(!r.width||Math.abs(a.top-r.top)>4||Math.abs(a.left-r.left)<2)return;
-  mo(n,[{transform:`translateX(${a.left-r.left}px) scaleX(${a.width/r.width})`},{transform:'none'}],340,'cubic-bezier(.3,1.35,.5,1)',{pseudoElement:'::before'})});
+ const b=e.target.closest&&e.target.closest('.seg button,.htabs button');if(!b)return;
+ const g=b.parentNode,nm=g.getAttribute('aria-label'),go=glide(g);
+ requestAnimationFrame(()=>go(g.isConnected?g:nm&&$(`:is(.seg,.htabs)[aria-label="${CSS.escape(nm)}"]`)));
+},true);
+// the choices in the settings are radio buttons: at „change“ they have changed already, so the place is taken before
+let glR=null;
+for(const t of ['pointerdown','keydown'])document.addEventListener(t,e=>{const g=e.target.closest&&e.target.closest('.hseg');glR=g?glide(g):null},true);
+document.addEventListener('change',e=>{
+ const g=e.target.closest&&e.target.closest('.hseg'),go=glR,nm=e.target.name;if(!g||!go)return;glR=null;
+ requestAnimationFrame(()=>{const i=g.isConnected?null:$(`.hseg input[name="${CSS.escape(nm)}"]`);go(i?i.closest('.hseg'):g)});
 },true);
 // a figure on the board hangs a little behind the finger and swings into place when it is let go
 const SW={x:null,a:0,id:null};

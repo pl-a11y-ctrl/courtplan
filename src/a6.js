@@ -250,7 +250,7 @@ document.addEventListener('keydown',e=>{
 function route(){
  const h=location.hash.slice(1),prev=view;view=['tafel','bibliothek','training','video'].includes(h)?h:'tafel';
  $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+view));
- $$('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+ const go=glide($('.nav'));$$('.nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));go();
  if(view!=='tafel')stopAnim();
  if(CV&&view!=='tafel')cvEnd(true,true);
  if(view==='video')vEnter();else vLeave();

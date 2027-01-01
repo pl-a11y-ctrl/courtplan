@@ -379,10 +379,10 @@ let hintXY=null;document.addEventListener('pointermove',e=>{hintXY=e.pointerType
 function hintOver(el){if(!hintXY)return false;const r=el.getBoundingClientRect();return hintXY[0]>=r.left&&hintXY[0]<=r.right&&hintXY[1]>=r.top&&hintXY[1]<=r.bottom}
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#board,#vstage'))hintHide()},true);
 // quiet: chosen by the program (start, view change, after moving a line), not by the person: no hint
-function setTool(t,quiet){const T=TOOLS.find(x=>x[0]===t)||VTOOLS.find(x=>x[0]===t);if(!T)return;const was=tool;tool=t;$$('#board,#vboard,#vsvg').forEach(el=>el.dataset.tool=t);$$('.tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));const txt=`<b>${T[1]}:</b> ${(VX&&VHINT[t])||HINT[t]||''}`;$$('#hint,#vhint').forEach(h=>h.innerHTML=txt);
+function setTool(t,quiet){const T=TOOLS.find(x=>x[0]===t)||VTOOLS.find(x=>x[0]===t);if(!T)return;const was=tool,go=quiet||t===was?[]:$$('.tools').map(b=>glide(b));tool=t;$$('#board,#vboard,#vsvg').forEach(el=>el.dataset.tool=t);$$('.tools [data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===t));const txt=`<b>${T[1]}:</b> ${(VX&&VHINT[t])||HINT[t]||''}`;$$('#hint,#vhint').forEach(h=>h.innerHTML=txt);
  if(!quiet&&t!==was&&HUDREADY&&HUD.board.hint&&!hudFocusOn())hintFlash($(view==='video'?'#vhint':'#hint'));else if(t!==was)hintHide();
  if(t!==was&&(t==="sel"||was==="sel")&&typeof drawLayer==="function"&&!playing)drawLayer();
- hudTool(t)}
+ hudTool(t);go.forEach(f=>f())}
 
 function renderFrames(){
  if(VX){vFrames();return}
