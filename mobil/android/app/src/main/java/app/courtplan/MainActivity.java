@@ -8,9 +8,6 @@ import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
 import androidx.core.splashscreen.SplashScreen;
-import androidx.core.view.WindowCompat;
-import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
 import com.getcapacitor.WebViewListener;
@@ -54,9 +51,7 @@ public class MainActivity extends BridgeActivity {
                 fullCallback = callback;
                 view.setBackgroundColor(Color.BLACK);
                 ((ViewGroup) getWindow().getDecorView()).addView(view, new ViewGroup.LayoutParams(-1, -1));
-                WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), view);
-                bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                bars.hide(WindowInsetsCompat.Type.systemBars());
+                Geraet.fullScreen(MainActivity.this, true);
             }
 
             @Override
@@ -80,7 +75,7 @@ public class MainActivity extends BridgeActivity {
         if (full == null) return;
         ((ViewGroup) getWindow().getDecorView()).removeView(full);
         full = null;
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).show(WindowInsetsCompat.Type.systemBars());
+        Geraet.fullScreen(this, false);
         fullCallback.onCustomViewHidden();
         fullCallback = null;
     }

@@ -14,6 +14,7 @@ import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -45,6 +46,9 @@ public class Geraet extends Plugin {
         }
     }
 
+    private static final int DARK = 0xFF07080A;
+    private static final int LIGHT = 0xFFD5DAE0;
+
     private final Map<String, Datei> files = new ConcurrentHashMap<>();
 
     private Boolean barDark = null;
@@ -56,7 +60,7 @@ public class Geraet extends Plugin {
     /** The ground colour of the page: as last shown, before the first start as the device is set. */
     static int ground(Context c) {
         boolean night = (c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        return prefs(c).getBoolean("dunkel", night) ? 0xFF07080A : 0xFFD5DAE0;
+        return prefs(c).getBoolean("dunkel", night) ? DARK : LIGHT;
     }
 
     private File folder() {
@@ -96,11 +100,28 @@ public class Geraet extends Plugin {
         getActivity().runOnUiThread(() -> {
             bridge.getWebView().setBackgroundColor(ground(getContext()));
             // older web views stand between the bars: what lies behind the bars takes their mode
-            getActivity().getWindow().getDecorView().setBackgroundColor(bar ? 0xFF07080A : 0xFFD5DAE0);
+            getActivity().getWindow().getDecorView().setBackgroundColor(bar ? DARK : LIGHT);
             barDark = bar;
             bars();
             call.resolve();
         });
+    }
+
+    @PluginMethod
+    public void vollbild(PluginCall call) {
+        boolean on = Boolean.TRUE.equals(call.getBoolean("an", false));
+        getActivity().runOnUiThread(() -> {
+            fullScreen(getActivity(), on);
+            call.resolve();
+        });
+    }
+
+    /** Hides the bars of Android; a swipe from the edge shows them for a moment. */
+    static void fullScreen(Activity a, boolean on) {
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(a.getWindow(), a.getWindow().getDecorView());
+        bars.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (on) bars.hide(WindowInsetsCompat.Type.systemBars());
+        else bars.show(WindowInsetsCompat.Type.systemBars());
     }
 
     private void bars() {
@@ -160,7 +181,12 @@ public class Geraet extends Plugin {
             return;
         }
         getActivity().runOnUiThread(() ->
-            new AlertDialog.Builder(getActivity(), android.R.style.Theme_DeviceDefault_Dialog_Alert)
+            new AlertDialog.Builder(
+                getActivity(),
+                ground(getContext()) == DARK
+                    ? android.R.style.Theme_DeviceDefault_Dialog_Alert
+                    : android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+            )
                 .setTitle(d.file.getName())
                 .setItems(new String[] { "Auf dem Gerät speichern", "Teilen" }, (dialog, which) -> {
                     if (which == 0) save(call, d);

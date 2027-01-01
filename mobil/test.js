@@ -30,7 +30,7 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  ok(g.web+g.logo>=24,'the header stands clear of the status bar '+JSON.stringify(g));ok(!g.sw&&g.over<=0,'no service worker, nothing sticks out');
  ok(await p.evaluate(()=>[...document.querySelectorAll('#dsdlg [data-only=native]')].every(e=>!e.hidden)&&[...document.querySelectorAll('#dsdlg [data-only=app]')].every(e=>e.hidden)),'the privacy note is the one for this app');
  // back: the history of the page, then the home screen
- await p.evaluate(()=>{location.hash='bibliothek'});await wait(700);shot('3-bibliothek');sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>location.hash==='#tafel'||!location.hash)),'back goes to the board');
+ await p.evaluate(()=>{location.hash='bibliothek'});const lib=()=>p.evaluate(()=>document.querySelector('#lib-new').getBoundingClientRect().width>0);ok(await until(lib),'the library opens');await wait(2500);shot('3-bibliothek');sh('input keyevent 4');ok(await until(async()=>!await lib()),'back goes to the board');
  // kept after the app was stopped
  await p.evaluate(()=>{localStorage.setItem('courtplan.probe','da')});await p.evaluate(()=>new Promise((ok,no)=>{const r=indexedDB.open('probe',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{const t=r.result.transaction('a','readwrite');t.objectStore('a').put(new Blob(['abc']),'b');t.oncomplete=ok;t.onerror=no}}));
  await wait(1500);sh('input keyevent 3');await wait(1500);sh('am force-stop '+PKG);await until(()=>!dev.webViews().some(w=>w.pkg()===PKG));p=await open();
@@ -55,16 +55,23 @@ const top=()=>(/mCurrentFocus=.*|mFocusedApp=.*/.exec(sh('dumpsys window'))||[''
  await p.evaluate(()=>document.querySelector('#sb-print').click());ok(await until(()=>/printspooler/i.test(top()),20000),'print opens the print window of Android');await wait(5000);shot('11-drucken');sh('input keyevent 4');await until(()=>top().includes(PKG));await wait(600);
  if(await p.evaluate(()=>!document.querySelector('#sysheet').hidden))sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>document.querySelector('#sysheet').hidden&&location.hash==='#system')),'back closes the sheet');
  // the running training keeps the screen on
- const on=()=>sh('dumpsys window windows').split(/^ *Window #/m).filter(w=>w.split('\n')[0].includes(PKG+'/')).some(w=>/KEEP_SCREEN_ON/.test(w));
+ const on=()=>sh('dumpsys window windows').split(/^ *Window #/m).filter(w=>w.split('\n')[0].includes(PKG+'/')).some(w=>/fl=.*KEEP_SCREEN_ON/.test(w));
+ step((sh('dumpsys window windows').split('\n').filter(l=>/KEEP_SCREEN_ON|Window #/.test(l))||[]).map(l=>l.trim().slice(0,110)).join(' ; '));
  ok(!on(),'the screen may go dark while nothing runs');
  await p.evaluate(()=>{window.__w=null;navigator.wakeLock.request('screen').then(w=>{window.__w=w})});ok(await until(on),'the screen stays on');
  await p.evaluate(()=>__w.release());ok(await until(()=>!on()),'… and may go dark again afterwards');
  // presenting in full screen, out with back
  await p.evaluate(()=>{location.hash='tafel'});await wait(600);const r=await p.$eval('#pr-open',e=>{const b=e.getBoundingClientRect();return b.width?[b.x+b.width/2,b.y+b.height/2,devicePixelRatio]:null});
- if(r){await p.tap('#pr-open').catch(()=>p.click('#pr-open'));ok(await until(()=>p.evaluate(()=>!document.querySelector('#out').hidden&&!!document.fullscreenElement)),'presenting fills the screen');await wait(800);shot('7-praesentation');
-  sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>!document.fullscreenElement)),'back leaves full screen')}
+ if(r){await p.tap('#pr-open').catch(()=>p.click('#pr-open'));ok(await until(()=>p.evaluate(()=>!document.querySelector('#out').hidden&&!!document.fullscreenElement)),'presenting fills the screen');ok(await until(on),'… and keeps the screen on');await wait(2500);shot('7-praesentation');
+  sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>!document.fullscreenElement&&document.querySelector('#out').hidden)),'back leaves the presentation');ok(await until(()=>!on()),'… and the screen may go dark again')}
+ // a video in full screen (the web view's own way): a small film of a moving clock
+ await p.evaluate(async()=>{const c=document.createElement('canvas');c.width=320;c.height=180;const x=c.getContext('2d'),m=new MediaRecorder(c.captureStream(15)),b=[];m.ondataavailable=e=>b.push(e.data);const end=new Promise(r=>{m.onstop=r});m.start();
+  for(let i=0;i<30;i++){x.fillStyle='#2f6b7d';x.fillRect(0,0,320,180);x.fillStyle='#f0874f';x.fillRect(i*9,70,40,40);await new Promise(r=>setTimeout(r,60))}m.stop();await end;
+  const d=document.createElement('div');d.className='vpl';d.id='probe';d.innerHTML='<div class="vbox"><video muted playsinline loop></video></div><button id="probeb" style="position:fixed;z-index:99;left:20px;top:300px;width:200px;height:60px">Vollbild</button>';document.body.append(d);d.querySelector('video').src=URL.createObjectURL(new Blob(b,{type:m.mimeType}));d.querySelector('video').play();document.querySelector('#probeb').onclick=()=>d.requestFullscreen()});
+ await p.click('#probeb');ok(await until(()=>p.evaluate(()=>document.fullscreenElement&&document.fullscreenElement.id==='probe')),'a video goes to full screen');await wait(3000);shot('8-video');
+ sh('input keyevent 4');ok(await until(()=>p.evaluate(()=>!document.fullscreenElement)),'back leaves it');await p.evaluate(()=>document.querySelector('#probe').remove());await wait(1500);shot('9-danach');
  // dark
- sh('cmd uimode night yes');await wait(1800);shot('8-dunkel');
+ sh('cmd uimode night yes');ok(await until(()=>p.evaluate(()=>matchMedia('(prefers-color-scheme: dark)').matches)),'the app follows the dark mode of the device');await wait(5000);shot('10-dunkel');
  ok(!errs.length,'no errors '+errs.join(' | '));
  await dev.close().catch(()=>{});done=true;console.log(fails?fails+' ANDROID CHECKS FAILED':'ALL ANDROID CHECKS PASSED');process.exit(fails?1:0);
 })().catch(e=>{console.log('FAIL',e);try{shot('fehler');console.log(sh("logcat -d -t 200 | grep -iE 'courtplan|chromium|AndroidRuntime' | tail -40"))}catch(x){}process.exit(1)});
