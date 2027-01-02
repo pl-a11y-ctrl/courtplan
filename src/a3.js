@@ -35,7 +35,7 @@ const saveLocal=()=>ls.set(LSK,S);
 function saveFail(){toast('Speichern auf diesem Gerät fehlgeschlagen. Bitte exportieren',{label:'Exportieren',fn:expAll})}
 function devSave(col,id,obj,del){
  if(dev.state==='opening'){dev.q.push({col,id,obj,del});return}
- if(dev.state==='idb'){const pr=(del?idb.del(col,id):idb.put(col,obj)).then(ok=>{if(ok)devKeep();else saveFail()});dev.pend.add(pr);pr.finally(()=>dev.pend.delete(pr))}
+ if(dev.state==='idb'){const pr=(abAn()?abSave(col,id,obj,del):del?idb.del(col,id):idb.put(col,obj)).then(ok=>{if(ok)devKeep();else saveFail()});dev.pend.add(pr);pr.finally(()=>dev.pend.delete(pr))}
  else if(saveLocal())devKeep();else saveFail();
 }
 // every write that has started is finished (the app waits for this before it reloads itself)

@@ -21,3 +21,7 @@ mobil/test.log
 *.aab
 *.jks
 *.keystore
+# the app with an account, and the addresses of a real server
+dist-konto/
+server/echt.json
+server/.env

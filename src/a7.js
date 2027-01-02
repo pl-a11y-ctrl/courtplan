@@ -210,10 +210,12 @@ function hudSecs(applyClosed){
 let hudRef=null;
 function hudSave(){HUD.at=Date.now();ls.set(HUD_KEY,HUD);hudPush()}
 function hudPush(){if(!hudRef)return;clearTimeout(hudPush.t);hudPush.t=setTimeout(()=>{try{hudRef.set({hud:clone(HUD),at:HUD.at}).catch(()=>{})}catch(e){}},800)}
+// the newer view of another device
+function hudTake(d){HUD=hudValid(clone(d.hud||{}));HUD.at=num(d.at);ls.set(HUD_KEY,HUD);hudApply({redraw:true,closed:true});if(!$('#hud').hidden)hudPanel()}
 function hudConnect(col){
  try{const ref=col.doc('hud');hudRef=ref;
   ref.onSnapshot(s=>{const d=s.exists?s.data():null;
-   if(d&&num(d.at)>num(HUD.at)){HUD=hudValid(clone(d.hud||{}));HUD.at=num(d.at);ls.set(HUD_KEY,HUD);hudApply({redraw:true,closed:true});if(!$('#hud').hidden)hudPanel()}
+   if(d&&num(d.at)>num(HUD.at))hudTake(d)
    else if(!s.metadata.fromCache&&num(HUD.at)>num(d&&d.at))hudPush()},()=>{hudRef=null})}
  catch(e){hudRef=null}
 }

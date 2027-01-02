@@ -2,31 +2,36 @@
 
 Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 
-## Zu entscheiden
+## Entschieden
 
-- [ ] Was ist kostenlos, was gehört ins Abo? Preis und Laufzeit?
-- [ ] Was passiert nach dem Ende des Abos? Vorschlag: Inhalte bleiben lesbar und exportierbar.
-- [ ] Muss man sich sofort anmelden, oder darf man vorher ausprobieren?
-- [ ] Was wird aus der kostenlosen Web-App? Sie ist öffentlich, ihr Code auch. Bezahlte Funktionen muss deshalb der Server freigeben, nicht die App.
-- [ ] Serveranbieter. Vorschlag zum Prüfen: Supabase mit Speicherort Frankfurt. Die Firma sitzt in den USA.
+- Kostenlos: Tafel, mitgelieferte Übungen, bis zu 10 eigene Einträge. Im Abo: beliebig viele Einträge und Abgleich.
+- 119,99 € im Jahr mit 14 Tagen Probe, 11,99 € im Monat.
+- Ausprobieren ohne Konto. Anmelden mit E-Mail und Code, ohne Passwort.
+- Nach dem Abo bleibt alles lesbar und exportierbar.
+- Vorbereitet für Supabase, Speicherort Frankfurt.
 
-## Zu bauen
+## Noch zu entscheiden
 
-- [ ] Anmelden, E-Mail bestätigen, Passwort vergessen
-- [ ] Server, auf dem jedes Konto nur die eigenen Daten sieht
-- [ ] Abgleich: offline weiterarbeiten, Änderungen von zwei Geräten zusammenführen, Löschungen mitnehmen
-- [ ] Vorhandene Einträge beim ersten Anmelden ins Konto übernehmen
-- [ ] Abo über Google Play, vom Server geprüft
-- [ ] Konto löschen in der App **und** auf einer Webseite ohne App (Pflicht bei Google)
-- [ ] Datenschutzhinweise in der App und die Schutzregel (Content-Security-Policy) anpassen. Beide sagen heute: nichts verlässt das Gerät.
-- [ ] Datenschutz, Nutzungsbedingungen und Impressum in der App verlinken
-- [ ] Protokolle und Sicherungskopien nach festen Fristen löschen
+- [ ] Welches Design bekommen Einführung, Anmeldung, Abo-Seite und Konto?
+- [ ] Was wird aus der kostenlosen Web-App? Ihr Code ist öffentlich. Die Grenze von 10 Einträgen gilt nur in der App und lässt sich am Computer umgehen. Den Abgleich gibt dagegen der Server frei, der lässt sich nicht umgehen.
+
+## Fertig und geprüft (mit dem Übungsserver, noch nicht mit einem echten)
+
+- [x] Anmelden, Abgleich, Abo-Regeln, Konto löschen: `src/k1.js`, `src/k2.js`
+- [x] Datenbank, in der jedes Konto nur die eigenen Daten sieht: `server/`
+- [x] Löschseite ohne App, Datenschutz, Impressum, Nutzungsbedingungen: `recht/`
+- [x] Sperre: Solange in `recht/angaben.json` etwas fehlt, entsteht keine Fassung für Google Play
+
+## Noch zu bauen
+
+- [ ] Die Oberfläche dazu, sobald das Design freigegeben ist
+- [ ] Der Kauf in der Android-App (Google Play Billing) und die Fassung mit Konto in der Android-App
+- [ ] Datenschutzhinweis in der App anpassen. Er sagt heute: nichts verlässt das Gerät.
 
 ## Dokumente und Verträge
 
-- [ ] Datenschutzerklärung: Entwurf in `datenschutz.html`, eckige Klammern füllen
-- [ ] Impressum
-- [ ] Nutzungsbedingungen mit Abo, Laufzeit, Kündigung und Widerrufsbelehrung
+- [ ] `recht/angaben.json` ausfüllen: Name, Anschrift, E-Mail, Telefon, Umsatzsteuer, Widerruf, Haftung und so weiter
+- [ ] Texte in `recht/vorlagen/` prüfen lassen, danach „RECHTLICH GEPRÜFT AM“ eintragen
 - [ ] Vertrag zur Auftragsverarbeitung mit dem Serveranbieter und dem Mailanbieter
 - [ ] Vertrag zur Auftragsverarbeitung, den Vereine mit dir schließen können
 - [ ] Verzeichnis der Verarbeitungstätigkeiten (interne Liste)
@@ -43,4 +48,5 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 - [ ] Gelten Kündigungsbutton (§ 312k BGB) und Widerrufsbutton (§ 356a BGB, seit 19. Juni 2026) auch beim Abo über Google Play? Beim Verkauf auf einer eigenen Website ist davon auszugehen.
 - [ ] Barrierefreiheit (BFSG): Gilt die Ausnahme für Kleinstunternehmen?
 - [ ] Namen von Jugendlichen auf dem Server, Nutzung durch Vereine, Mindestalter 16
-- [ ] Die fertige Datenschutzerklärung und die Nutzungsbedingungen
+- [ ] Wie lange Kaufbelege aufbewahrt werden müssen
+- [ ] Alle Texte in `recht/vorlagen/`

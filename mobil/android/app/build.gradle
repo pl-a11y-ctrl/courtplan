@@ -54,3 +54,9 @@ dependencies {
 }
 
 apply from: 'capacitor.build.gradle'
+
+// nothing for Google Play while a legal page has a gap or nobody has checked it (recht/angaben.json)
+tasks.register('rechtPruefen', Exec) {
+    commandLine 'node', "$rootDir/../../recht/bauen.js", '--pruefen'
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn 'rechtPruefen' }

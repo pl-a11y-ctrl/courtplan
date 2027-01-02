@@ -1,6 +1,6 @@
 # Google Play: Texte und Antworten
 
-Entwurf für den Start mit Konto, Abo und Abgleich. Die jetzige Test-App kann das noch nicht, sie braucht kein Konto. Was vor dem Start noch fehlt: [vor-dem-start.md](vor-dem-start.md).
+Entwurf für den Start mit Konto, Abo und Abgleich. Die jetzige Test-App kann das noch nicht. Was vor dem Start noch fehlt: [vor-dem-start.md](vor-dem-start.md).
 
 Alles zum Hineinkopieren in die Play Console. Die Zahl in Klammern ist die Höchstlänge von Google.
 
@@ -30,13 +30,14 @@ PRÄSENTIEREN
 Zeig das Feld und die Notiz bildschirmfüllend.
 
 AUF ALLEN DEINEN GERÄTEN
-Mit deinem Konto hast du deine Spielzüge auf Handy und Tablet. In der Halle arbeitest du auch ohne Internet weiter, abgeglichen wird später. Videodateien bleiben auf deinem Gerät.
+Mit Konto und Abo hast du deine Spielzüge auf Handy und Tablet. In der Halle arbeitest du auch ohne Internet weiter, abgeglichen wird später. Videodateien bleiben auf deinem Gerät.
 
 OHNE WERBUNG
 Keine Werbung, kein Verkauf deiner Daten.
 
 ABO
-[WAS IST KOSTENLOS, WAS IM ABO] [PREIS UND LAUFZEIT]. Das Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
+Kostenlos: die Tafel, alle mitgelieferten Übungen und bis zu 10 eigene Einträge.
+Mit Abo: beliebig viele Einträge und der Abgleich zwischen deinen Geräten. 119,99 € im Jahr, die ersten 14 Tage kostenlos, oder 11,99 € im Monat. Das Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
 
 **Kategorie:** Sport · **Sprache:** Deutsch · **Preis:** kostenlos laden, Abo in der App
 
@@ -48,7 +49,7 @@ ABO
 |---|---|---|
 | Datenschutzerklärung | Adresse der Datenschutzseite | erst veröffentlichen, wenn der Kontakt darin steht |
 | Werbung | Nein | es gibt keine |
-| App-Zugriff | Anmeldung nötig, Zugang zum Prüfen angeben | Google braucht ein Testkonto mit freigeschaltetem Abo |
+| App-Zugriff | Teile nur mit Anmeldung, Zugang zum Prüfen angeben | Google braucht ein Testkonto mit Abo. Die Anmeldung läuft über einen Code per E-Mail, deshalb vorher klären, wie Google an den Code kommt |
 | Datensicherheit: Daten erhoben? | Ja: E-Mail-Adresse, Nutzer-ID, Kaufverlauf, andere von Nutzern erstellte Inhalte | Konto, Abo und Abgleich; Zweck ist jeweils „App-Funktionen“ und „Kontoverwaltung“ |
 | Fotos (Vorschaubilder von Videos) | Ja, wenn sie mit abgeglichen werden | sie liegen dann auf dem Server |
 | Daten geteilt? | Nein | der Serveranbieter arbeitet nur im Auftrag |
