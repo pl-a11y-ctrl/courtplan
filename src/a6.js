@@ -184,6 +184,9 @@ $('#f-level').innerHTML=LEVELS.map(c=>`<option>${c}</option>`).join('');
  sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=fr().lines.find(x=>x.id===selId);
   if(b.id==='s-back'||b.id==='s-front'){const o=l||fr().tokens.find(x=>x.id===selId);if(o)setLayer(o,b.id==='s-front'?'f':'b');return}
   if(b.id==='s-steal1'||b.id==='s-steal0'){if(l)setSteal(l,b.id==='s-steal1');return}
+  if(b.dataset.pc!=null||b.id==='s-coll-all'){const t=fr().tokens.find(x=>x.id===selId);if(!t)return;
+   if(b.id==='s-coll-all'){setCol(t,pCol(t),true);return}
+   if(pCol(t)!==b.dataset.pc)setCol(t,b.dataset.pc);const n=$(`[data-pc="${b.dataset.pc}"]`,sb);if(n)n.focus({preventScroll:true});return}
   if(b.dataset.sec){const t=fr().tokens.find(x=>x.id===selId),v=+b.dataset.sec;if(t&&t.n!==v){mutate(()=>{t.n=v});const n=$(`[data-sec="${v}"]`,sb);if(n)n.focus({preventScroll:true})}return}
   if(b.id==='s-face'){const t=fr().tokens.find(x=>x.id===selId);if(t)mutate(()=>{delete t.a});return}
   if(b.id==='s-del')removeSel();else if(!l)return;else if(b.id==='s-rev')reverseLine(l);else if(b.id==='s-straight')setCurve(l,false);else if(b.id==='s-curve')setCurve(l,true)});}

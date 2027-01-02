@@ -315,6 +315,18 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .tk .bl{fill:var(--ball)}.tk .sm{fill:none;stroke:#3a1a08;stroke-width:.25}
 .tk .cn{fill:var(--ball);stroke:var(--ball);stroke-width:.5;stroke-linejoin:round}.tk .cs{stroke:#fff;stroke-width:.7}
 .ring{fill:none;stroke:var(--ln);stroke-width:.55}
+/* a player's own colour: --pf the colour, --pt the number on it, --pe the outline, --pi number and edge on the floor.
+   Yellow, white and black are too close to one of the floors: they get the outline of the lines */
+.pc-r{--pf:light-dark(#c0262f,#ff7a70)}.pc-b{--pf:light-dark(#1557c0,#74acff)}.pc-g{--pf:light-dark(#1a7438,#63d184)}.pc-t{--pf:light-dark(#0b6e75,#4fd0d6)}.pc-v{--pf:light-dark(#7a35b8,#c594ff)}
+.pc-y{--pf:light-dark(#f7c600,#ffd43b)}.pc-w{--pf:#fff}.pc-s{--pf:#16161a}
+:is(.pc-r,.pc-b,.pc-g,.pc-t,.pc-v){--pt:light-dark(#fff,#16161a);--pe:var(--pf);--pi:var(--pf)}:is(.pc-y,.pc-w,.pc-s){--pt:#16161a;--pe:var(--ln);--pi:var(--ln)}.pc-s{--pt:#fff}
+.tk.o.pc .bd{fill:var(--pf);stroke:var(--pe);stroke-width:.5}.tk.o.pc text{fill:var(--pt)}.tk.o.pc .fc{fill:var(--pi)}
+.tk.d.pc .bd{stroke:var(--pi)}.tk.d.pc text{fill:var(--pi)}.tk.d.pc .gw{color:var(--pf)}.tk.d.pc .cr{fill:var(--pf);stroke:var(--pe)}
+.pcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:var(--s5)}
+.pcs button{min-height:44px;min-width:0;padding:0;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--pt);border-radius:var(--r1)}
+.pcs button::before{content:'';grid-area:1/1;width:30px;height:30px;border-radius:50%;background:var(--pf);box-shadow:0 0 0 1px var(--ln)}.pcs .ic{grid-area:1/1;position:relative}
+.pcs button[aria-pressed=true]::before{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.pcs .pc-0{--pf:var(--ln);--pt:var(--ln-t)}.pcs .pc-0.d{--pf:var(--def);--pt:var(--def-t)}
 /* the shot clock: a dark display in every look, red light like in the gym; at 0 its frame lights up */
 .tk.s .bd{fill:#14171b;stroke:var(--ln);stroke-width:.5}.tk.s .shd{fill:#000;opacity:.09}.tk.s .gw{color:#ff4b33;opacity:.7}
 .tk.s .sg{fill:#ff5a42;opacity:.13}.tk.s .sl{fill:#ff6a52}

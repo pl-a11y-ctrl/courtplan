@@ -455,6 +455,7 @@ function renderSel(){
    +(named?`<label>Beschriftung<input id="s-label" maxlength="3" value="${esc(t.n)}" autocomplete="off"></label><label class="chk"><input type="checkbox" id="s-ball"${has?' checked':''}> Hat den Ball</label>`:'')
    +(t.t==='b'?`<p class="info">${hb?`Bei ${esc(tokName(hb))}: Der Ball geht mit ihr mit.`:'Frei. Auf eine Figur ziehen, um den Ballbesitz zu setzen.'}</p>`:'')
    +(t.t==='s'?clockSel(t):'')
+   +((t.t==='o'||t.t==='d')&&!VX?colSel(t):'')
    +((t.t==='o'||t.t==='d')&&hasFace(t)?`<button class="btn" id="s-face">Blickrichtung automatisch</button>`:'')
    +layerSeg(t,false)
    +`<button class="btn ghost danger" id="s-del" data-ic="trash">Entfernen</button>`;
@@ -474,6 +475,20 @@ function renderSel(){
  if(VX)vSel(body,l,t);
  icons(body);
 }
+// a player's colour: the usual one of her team or one of eight; it goes with her through all steps
+const teamName=t=>t.t==='d'?'Verteidigung':'Angriff';
+function colSel(t){const c=pCol(t),all=B.frames.every(f=>f.tokens.every(x=>x.t!==t.t||pCol(x)===c));
+ return `<div class="lay"><span class="cap" id="s-coll">Farbe</span><div class="pcs" role="group" aria-labelledby="s-coll">`
+  +[['','Standard'],...Object.entries(PCOL)].map(([k,n])=>`<button data-pc="${k}" class="${k?'pc-'+k:'pc-0 '+t.t}" aria-pressed="${k===c}" aria-label="${n}" title="${n}">${k===c?ic('ok',18):k?'':ic('reset',16)}</button>`).join('')
+  +`</div><button class="btn" id="s-coll-all"${all?' disabled':''}>Für ${t.t==='d'?'die ganze Verteidigung':'den ganzen Angriff'}</button></div>`}
+function setCol(t,c,team){
+ mutate(()=>{for(const f of B.frames)for(const x of f.tokens)if(x.t===t.t&&(team||x.id===t.id)){if(c)x.col=c;else delete x.col}});
+ if(team)toast(`${teamName(t)}: ${c?PCOL[c]:'Standardfarbe'}`,{label:'Rückgängig',fn:doUndo});
+}
+// a new player wears the colour of her team when the whole team wears one; one who comes back keeps her own
+function dress(t,had){
+ const own=(had||[]).find(x=>x.id===t.id&&x.t===t.t),team=(had||fr().tokens).filter(x=>x.t===t.t&&x!==t),c=own?pCol(own):team.length&&team.every(x=>pCol(x)===pCol(team[0]))?pCol(team[0]):'';
+ if(c)t.col=c;return t}
 // the shot clock's seconds: typed, or one of the usual ones
 const CLOCKS=[24,14,8,4];
 function clockSel(t){const v=clockSec(t.n);return `<label>Sekunden<input id="s-sec" type="text" inputmode="numeric" maxlength="2" value="${v}" autocomplete="off"></label><div class="lay"><div class="seg" role="group" aria-label="Übliche Zeiten">${CLOCKS.map(c=>`<button data-sec="${c}" aria-pressed="${c===v}" aria-label="${c} Sekunden">${c}</button>`).join('')}</div></div><p class="info">Steht im nächsten Schritt weniger, läuft die Uhr beim Abspielen herunter.</p>`}
@@ -564,14 +579,16 @@ const DEF={'Mann-Mann':null,'2-3-Zone':[[58,74],[92,74],[32,38],[118,38],[75,26]
 const toCourt=p=>B.court==='full'?[280-p[1],p[0]]:p;
 // what the board shows on the very first start: five players and the ball, nothing drawn yet
 const boardStart=()=>{const b=blank();b.frames[0].tokens=[...OFF['5-Out'].map(([x,y],i)=>O(i+1,x,y)),BL(75,96,'o1')];return b};
-function applyOff(name){const Pp=OFF[name];if(!Pp)return;mutate(()=>{const f=fr();f.tokens=f.tokens.filter(t=>t.t!=='o'&&t.t!=='b');
+function applyOff(name){const Pp=OFF[name];if(!Pp)return;mutate(()=>{const f=fr(),had=f.tokens;f.tokens=f.tokens.filter(t=>t.t!=='o'&&t.t!=='b');
  Pp.forEach((p,i)=>{const q=toCourt(p);f.tokens.push({id:'o'+(i+1),t:'o',n:String(i+1),x:q[0],y:q[1]})});
- const box=name.startsWith('Box'),q=toCourt([Pp[0][0]+(box?-5.5:3.6),Pp[0][1]+(box?0:-3.6)]);f.tokens.push({id:'b',t:'b',n:'',x:R(q[0]),y:R(q[1]),holder:'o1'})})}
-function applyDef(name){if(!(name in DEF))return;mutate(()=>{const f=fr();f.tokens=f.tokens.filter(t=>t.t!=='d');
+ const box=name.startsWith('Box'),q=toCourt([Pp[0][0]+(box?-5.5:3.6),Pp[0][1]+(box?0:-3.6)]);f.tokens.push({id:'b',t:'b',n:'',x:R(q[0]),y:R(q[1]),holder:'o1'});
+ for(const t of f.tokens)if(t.t==='o')dress(t,had)})}
+function applyDef(name){if(!(name in DEF))return;mutate(()=>{const f=fr(),had=f.tokens;f.tokens=f.tokens.filter(t=>t.t!=='d');
  if(name==='Mann-Mann'){const ids=new Set();f.tokens.filter(t=>t.t==='o').forEach(o=>{const bk=B.court==='full'?(o.x>140?[264.25,75]:[15.75,75]):[75,15.75];
   const L=dist([o.x,o.y],bk)||1,k=Math.min(9,L*.5);let id='d'+o.n;if(ids.has(id))id='d'+uid();ids.add(id);
   f.tokens.push({id,t:'d',n:'X'+String(o.n).slice(0,2),x:R(o.x+(bk[0]-o.x)/L*k),y:R(o.y+(bk[1]-o.y)/L*k)})})}
- else DEF[name].forEach((p,i)=>{const q=toCourt(p);f.tokens.push({id:'d'+(i+1),t:'d',n:'X'+(i+1),x:q[0],y:q[1]})})})}
+ else DEF[name].forEach((p,i)=>{const q=toCourt(p);f.tokens.push({id:'d'+(i+1),t:'d',n:'X'+(i+1),x:q[0],y:q[1]})});
+ for(const t of f.tokens)if(t.t==='d')dress(t,had)})}
 function setCourt(c){if(c===B.court)return;mutate(()=>{
  const m=c==='full'?([x,y])=>[280-y,x]:([X,Y])=>[Y,Math.min(146,280-X)];
  for(const f of B.frames){f.tokens.forEach(t=>{const q=m([t.x,t.y]);t.x=R(q[0]);t.y=R(q[1])});f.lines.forEach(l=>{l.pts=l.pts.map(p=>m(p).map(R))})}
@@ -636,6 +653,7 @@ function addToken(t,p){
  if(f.tokens.some(x=>x.id===id))id=t+uid();
  const o={id,t,n,x:R(p[0]),y:R(p[1])};
  if(t==='b'){const pp=personAt(p,7);o.holder=pp?pp.id:null;if(pp){const q=ballSpot(pp,p);o.x=q[0];o.y=q[1]}}
+ if(t==='o'||t==='d')dress(o);
  f.tokens.push(o);return id;
 }
 // lines, balls and ends that travel with a figure while it is dragged

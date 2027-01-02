@@ -82,6 +82,7 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `steal-test.js`: Laufweg einer Verteidigerin durch einen Pass – im Auswahl-Fenster „Steal: Ja / Nein“; bei Ja bekommt sie den Ball dort, wo sie den Pass kreuzt, und er läuft mit ihr weiter
 - `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
 - `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
+- `spielerfarben-test.js`: eigene Farben für Angriff und Verteidigung – wählen, in allen Schritten, ganzes Team, Rückgängig, neue Figuren und Aufstellungen, kaputte Werte, Kontrast hell und dunkel
 - `shotclock-test.js`: die Shotclock auf der Tafel – setzen, Sekunden eingeben oder wählen, Grenzen, Rückgängig, herunterlaufen beim Abspielen, kaputte Werte, am Computer und am Handy
 - `spielsystem-test.js`: das Spielsystem – alte Datenbank ohne Verlust erweitern, Spielzüge verknüpfen, Regeln, Trigger, Stand, Reihenfolge, für eine Lage zeichnen, Spielblatt und Druck, Teilen, Import und Kopie, gelöschte Bibliothekseinträge, Claude-Version
 - `schadcode-import-test.js`: eine Import-Datei mit HTML und Skript in jedem Textfeld – in keiner Ansicht läuft etwas davon
