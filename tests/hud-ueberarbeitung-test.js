@@ -152,7 +152,7 @@ async function phone(br){
  ok(m.more,'phone: "Weitere" holds the tools that do not fit ('+m.n+' in the bar)');
  {const ids=await p.$$eval('#tools [data-tool]',b=>b.map(x=>x.dataset.tool));
   ok(['sel','move','pass','dribble'].every(k=>ids.includes(k)),'phone: the drawing tools stay in the bar ('+ids.join(',')+')');
-  const all=['sel','o','d','b','k','c','move','dribble','pass','screen','handoff','shot','free'];
+  const all=['sel','o','d','b','k','c','s','move','dribble','pass','screen','handoff','shot','free'];
   ok(ids.every((k,i)=>!i||all.indexOf(ids[i-1])<all.indexOf(k)),'phone: the bar keeps the usual order')}
  if(m.more){await p.tap('#tools .more');await p.waitForTimeout(200);
   ok(await p.locator('#tmore [data-tool=free]').count()===1,'phone: the menu lists Freihand');
@@ -172,7 +172,7 @@ async function phone(br){
  // wide screen: every tool in the bar
  const c2=await br.newContext({viewport:{width:1366,height:860}}),q=await c2.newPage();
  await fresh(q,'#tafel');
- ok(await q.locator('#tools [data-tool]').count()===13&&await q.locator('#tools .more').count()===0,'desktop: all 13 tools, no "Weitere"');
+ ok(await q.locator('#tools [data-tool]').count()===14&&await q.locator('#tools .more').count()===0,'desktop: all 14 tools, no "Weitere"');
  await c2.close();
 }
 

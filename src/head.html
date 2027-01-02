@@ -129,6 +129,7 @@ claude-people,claude-comment,claude-share{--claude-color:var(--ink);--claude-bac
 .tools button[aria-pressed=true]{background:var(--accs);color:var(--acc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
 .tools hr{border:0;border-top:1px solid var(--rule);margin:var(--s5) var(--s5);flex:none}
 .tools{overflow-x:hidden}
+:root[data-tools-snug] .tools button{height:min(44px,var(--tool))}
 :root[data-tools-two]{--tool-col:calc(2 * var(--tool) + 16px + var(--tool-sb,0px))}
 :root[data-tools-two] .tools{flex-flow:row wrap;align-content:flex-start}
 :root[data-tools-two] .tools hr{flex:0 0 calc(100% - 12px)}
@@ -314,6 +315,10 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .tk .bl{fill:var(--ball)}.tk .sm{fill:none;stroke:#3a1a08;stroke-width:.25}
 .tk .cn{fill:var(--ball);stroke:var(--ball);stroke-width:.5;stroke-linejoin:round}.tk .cs{stroke:#fff;stroke-width:.7}
 .ring{fill:none;stroke:var(--ln);stroke-width:.55}
+/* the shot clock: a dark display in every look, red light like in the gym; at 0 its frame lights up */
+.tk.s .bd{fill:#14171b;stroke:var(--ln);stroke-width:.5}.tk.s .shd{fill:#000;opacity:.09}.tk.s .gw{color:#ff4b33;opacity:.7}
+.tk.s .sg{fill:#ff5a42;opacity:.13}.tk.s .sl{fill:#ff6a52}
+.tk.s .zero .bd{stroke:#ff4b33;stroke-width:1}:root[data-contrast=high] .tk.s .sg{display:none}
 .dg{pointer-events:none}
 
 /* ---------- library */
