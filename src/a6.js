@@ -42,6 +42,7 @@ function renderLive(){
  const st0=toMin(p.start)+bl.slice(0,LV.i).reduce((a,x)=>a+num(x.minutes),0);
  $('#l-plan').textContent=`${p.title||'Training'} · Block ${LV.i+1} von ${bl.length} · geplant ab ${hm(st0)} Uhr`;
  $('#l-title').textContent=b.title||'Block';$('#l-note').innerHTML=b.itemId?esc(b.note||''):linesHTML(noteLines(b),false);
+ $('#l-rules').innerHTML=normRules(b.rules).map(r=>`<li>${rlIcon(r.cat,20)}<span><b>${esc(r.title)}</b>${r.text?`<small>${esc(r.text)}</small>`:''}</span></li>`).join('');$('#l-rules').hidden=!normRules(b.rules).length;
  $('#l-next').textContent=nx?`Danach: ${nx.title} · ${num(nx.minutes)} Min`:'Letzter Block';
  setPP($('#l-toggle'),LV.run,LV.run?'Pause':'Start');
  $('#l-prev').disabled=LV.i<1;$('#l-skip').textContent=nx?'Weiter':'Fertig';
@@ -198,9 +199,10 @@ $('#lf-q').addEventListener('input',e=>{LF.q=e.target.value;renderLib()});
 $('#lf-cat').addEventListener('change',e=>{LF.cat=e.target.value;renderLib()});
 $('#lf-level').addEventListener('change',e=>{LF.level=e.target.value;renderLib()});
 $('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;libKind(b.dataset.k);renderLib()});
-$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-vid')openVForm();else if(b.id==='lf-board'){location.hash='tafel'}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:''});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
+$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-vid')openVForm();else if(b.id==='lf-rule')openRuleForm(null);else if(b.id==='lf-board'){location.hash='tafel'}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:''});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
 $('#lib-new').addEventListener('click',()=>{location.hash='tafel';newBoard()});
 $('#lib-vid').addEventListener('click',()=>openVForm());
+$('#lib-rule').addEventListener('click',()=>openRuleForm(null));
 $('#lib-exp').addEventListener('click',expAll);$('#lib-imp').addEventListener('click',impPick);
 // training
 const PF={'p-title':'title','p-date':'date','p-start':'start','p-target':'target','p-team':'team','p-focus':'focus','p-notes':'notes'};
@@ -212,6 +214,8 @@ $('#tr').addEventListener('click',e=>{
  if(b.dataset.quick!=null){addBlock(QUICK[+b.dataset.quick]);return}
  if(b.dataset.view){openItem(b.dataset.view);return}
  const li=b.closest('.blk');if(li&&b.dataset.sact){const r=b.closest('[data-si]');subAct(li.dataset.b,b.dataset.sact,r?+r.dataset.si:-1);return}
+ if(li&&b.hasAttribute('data-radd')){openRulePick(li.dataset.b);return}
+ if(li&&b.dataset.rdel){rlDel(li.dataset.b,+b.dataset.rdel);return}
  if(li&&b.dataset.act)blockAct(li.dataset.b,b.dataset.act);
 });
 $('#tr').addEventListener('input',e=>{

@@ -66,7 +66,7 @@ function renderBlocks(){
  ol.innerHTML=bl.length?bl.map((b,i)=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null;
   return `<li class="blk" data-b="${esc(b.id)}"><div class="bts"><div class="bt"><b>${hm(s)}</b><span>bis ${hm(s+num(b.minutes))}</span></div>${bl.length>1?`<span class="bgrip" title="Ziehen zum Verschieben" aria-hidden="true">${ic('grip',18)}</span>`:''}</div>
   <div class="bth">${it?`<button class="thb" data-view="${esc(it.id)}" aria-label="${esc(it.title)} ansehen">${thumbHTML(it)}</button>`:`<span class="cat0">${esc(b.cat||'')}</span>`}</div>
-  <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS,...VCATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>${b.itemId?`<input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off">`:''}</div>${b.itemId?'':noteEditor(b)}<div class="sbs">${subsHTML(b)}</div></div>
+  <div class="bm"><input class="bti" data-f="title" value="${esc(b.title)}" aria-label="Titel des Blocks" autocomplete="off"><div class="bsub"><select data-f="cat" aria-label="Kategorie">${[...CATS,...ACATS,...VCATS].map(c=>`<option${c===b.cat?' selected':''}>${esc(c)}</option>`).join('')}</select>${b.itemId?`<input data-f="note" value="${esc(b.note)}" placeholder="Notiz: Gruppen, Material …" aria-label="Notiz" autocomplete="off">`:''}</div>${b.itemId?'':noteEditor(b)}<div class="bx"><div class="rls">${rulesHTML(b)}</div><div class="sbs">${subsHTML(b)}</div></div></div>
   <div class="bc"><div class="bn"><button class="btn icon" data-act="dec" aria-label="Eine Minute weniger">−</button><input type="number" data-f="minutes" value="${num(b.minutes)}" min="1" max="240" inputmode="numeric" aria-label="Minuten"><button class="btn icon" data-act="inc" aria-label="Eine Minute mehr">+</button></div>
   <div class="bo"><button class="btn icon ghost" data-act="up" aria-label="Nach oben"${i?'':' disabled'}>${ic('up',18)}</button><button class="btn icon ghost" data-act="down" aria-label="Nach unten"${i<bl.length-1?'':' disabled'}>${ic('down',18)}</button><button class="btn icon ghost danger" data-act="del" aria-label="Block entfernen">${ic('x',18)}</button></div></div></li>`}).join('')
   :'<li class="bempty">Noch keine Blöcke. Füge Übungen aus der Bibliothek oder eigene Blöcke hinzu.</li>';
@@ -132,11 +132,12 @@ function subInput(t,done){
  if(done&&t.dataset.sf!=='title'){$('[data-sf=m]',row).value=Math.floor(s.sec/60);$('[data-sf=s]',row).value=pad(s.sec%60);subFit(b)}
  subDone(p,b);
 }
+const ruleIndent=b=>normRules(b.rules).map(r=>`\n              Constraint: ${r.title}${r.text?' – '+r.text:''}`).join('');
 const subIndent=b=>subsOf(b).map((s,i)=>`\n              ${mmss(s.sec)}  ${s.title||'Teil '+(i+1)}`).join('');
 function planText(p){
  const st0=toMin(p.start);let acc=0;
  const rows=blocksOf(p).map(b=>{const s=st0+acc;acc+=num(b.minutes);const it=b.itemId?findItem(b.itemId):null,pts=it?ptsArr(it.points).slice(0,2):[];
-  return `${hm(s)}–${hm(s+num(b.minutes))}  ${b.title} (${num(b.minutes)} Min)${b.itemId&&b.note?' – '+b.note:''}${b.itemId?'':noteIndent(b)}${subIndent(b)}${pts.length?'\n              '+pts.join(' · '):''}${isVid(it)&&it.vid.src==='link'?'\n              Video: '+it.vid.url:''}`});
+  return `${hm(s)}–${hm(s+num(b.minutes))}  ${b.title} (${num(b.minutes)} Min)${b.itemId&&b.note?' – '+b.note:''}${b.itemId?'':noteIndent(b)}${ruleIndent(b)}${subIndent(b)}${pts.length?'\n              '+pts.join(' · '):''}${isVid(it)&&it.vid.src==='link'?'\n              Video: '+it.vid.url:''}`});
  const head=[p.title||'Training',[fmtDate(p.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),`${hm(st0)}–${hm(st0+acc)} Uhr`,p.team].filter(Boolean).join(' · ')];
  if(p.focus)head.push('Schwerpunkt: '+p.focus);
  const out=[...head,'',...rows,'',`Gesamt: ${acc} Min`];

@@ -1,9 +1,9 @@
 // ---------- library
 const LF={q:'',kind:'all',cat:'',level:''};
 // the category filter offers what goes with the type; a category of another type is dropped
-function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='video'?catsFor('video'):LF.kind==='all'?[...base,...ACATS,...(auAn()?[]:VCATS)]:base;
+function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='video'||LF.kind==='rule'?catsFor(LF.kind):LF.kind==='all'?[...base,...ACATS,...(auAn()?[]:[...VCATS,...RCATS])]:base;
  if(!L.includes(LF.cat))LF.cat='';el.innerHTML='<option value="">Alle Kategorien</option>'+L.map(c=>`<option>${esc(c)}</option>`).join('');el.value=LF.cat}
-const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${thumbHTML(it)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${num(it.minutes)} Min${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':it.von?'Von '+esc(it.von):'Eigene'}</span></span></button>`;
+const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${thumbHTML(it)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${isRule(it)?esc(it.desc):`${num(it.minutes)} Min`}${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':it.von?'Von '+esc(it.von):'Eigene'}</span></span></button>`;
 function libKind(k){LF.kind=k;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));fillLibCats()}
 function renderLib(){flip(()=>$('#lib-grid'),'.card','open',drawLib)}
 function drawLib(){
@@ -13,7 +13,7 @@ function drawLib(){
  const list=own.filter(it=>(LF.kind==='all'||it.kind===LF.kind)&&(!LF.cat||it.cat===LF.cat)&&(li<0||LEVELS.indexOf(it.level)<=li)
   &&(!q||[it.title,it.desc,it.cat,...ptsArr(it.points)].join(' ').toLowerCase().includes(q)));
  $('#lib-sub').textContent=own.length?`${list.length} von ${own.length} ${own.length===1?'Eintrag':'Einträgen'}`:'Hier sammelst du deine Übungen, Spielzüge und Videos.';
- $('#lib-grid').innerHTML=list.length?list.map(cardHTML).join(''):LF.kind==='video'&&!S.items.some(isVid)?`<div class="nores"><p>Noch keine Videos. Hier sammelst du, was sich nicht zeichnen lässt: Wurftechnik, Beinarbeit, Ballhandling …</p><button class="btn" id="lf-vid">${ic('plus')}Video hinzufügen</button></div>`:!own.length?`<div class="nores"><p>Noch nichts in der Bibliothek. Zeichne auf der Taktiktafel und speichere dort, oder füge ein Video hinzu.</p><div class="row"><button class="btn pri" id="lf-board">Zur Taktiktafel</button><button class="btn" id="lf-vid">${ic('plus')}Video hinzufügen</button></div></div>`
+ $('#lib-grid').innerHTML=list.length?list.map(cardHTML).join(''):LF.kind==='video'&&!S.items.some(isVid)?`<div class="nores"><p>Noch keine Videos. Hier sammelst du, was sich nicht zeichnen lässt: Wurftechnik, Beinarbeit, Ballhandling …</p><button class="btn" id="lf-vid">${ic('plus')}Video hinzufügen</button></div>`:LF.kind==='rule'&&!S.items.some(isRule)?`<div class="nores"><p>Noch keine eigenen Constraints. Das sind Regeln, die eine Übung verändern: höchstens zwei Dribblings, ein kleineres Feld, Überzahl … Im Training hängst du sie an einen Block, dort findest du auch fertige Vorschläge.</p><button class="btn" id="lf-rule">${ic('plus')}Constraint erstellen</button></div>`:!own.length?`<div class="nores"><p>Noch nichts in der Bibliothek. Zeichne auf der Taktiktafel und speichere dort, oder füge ein Video hinzu.</p><div class="row"><button class="btn pri" id="lf-board">Zur Taktiktafel</button><button class="btn" id="lf-vid">${ic('plus')}Video hinzufügen</button></div></div>`
   :'<div class="nores"><p>Keine Treffer für diese Filter.</p><button class="btn" id="lf-reset">Filter zurücksetzen</button></div>';
 }
 function dupItem(it){const cp={...clone(it),id:uid(),title:(it.title||'')+' (Kopie)',points:ptsArr(it.points),updated:Date.now()};delete cp.sample;put('items',cp);return cp}
@@ -39,7 +39,7 @@ dlg.addEventListener('close',()=>{stopM();vpOff(dlg);VF=null;dlg.oninput=null});
 // a tap beside the window closes it, except over a video form with something in it
 dlg.addEventListener('click',e=>{if(e.target===dlg&&!(VF&&(VF.dirty||VF.busy)))dlg.close()});
 function openItem(id){
- const it=findItem(id);if(!it)return;VF=null;dlg.oninput=null;vpOff(dlg);if(isVid(it)){openVideo(it);return}stopM();
+ const it=findItem(id);if(!it)return;VF=null;dlg.oninput=null;vpOff(dlg);if(isVid(it)){openVideo(it);return}if(isRule(it)){openRule(it);return}stopM();
  const own=!it.sample,dg=normDiagram(it.diagram);
  const n=dg.frames.length,c=dg.court;let fi=0;
  dlg.setAttribute('aria-label',it.title||'Details');
@@ -71,7 +71,7 @@ function openPicker(){
  const p=planById(curPlan);if(!p)return;stopM();
  dlg.setAttribute('aria-label','Übung hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(p.title||'Trainingsplan')}</p><h2>Übung hinzufügen</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><input type="search" id="pk-q" placeholder="Suchen: Titel oder Kategorie" aria-label="Übungen durchsuchen"><ul class="pick" id="pk-list"></ul></div>`;
- const all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0))];
+ const all=S.items.filter(i=>!isRule(i)).sort((a,b)=>(b.updated||0)-(a.updated||0));
  const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(it=>!q||(it.title+' '+it.cat+' '+(KIND[it.kind]||'')).toLowerCase().includes(q)).map(pickRow).join('')||`<li>${all.length?'Keine Treffer.':'Noch nichts in der Bibliothek. Zeichne auf der Taktiktafel und speichere dort.'}</li>`};
  list();$('#pk-q').addEventListener('input',list);
  dlg.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-close')){dlg.close();return}

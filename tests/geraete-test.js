@@ -35,16 +35,17 @@ const AUDIT=o=>{
  const scroller=(el,ax)=>{for(let p=el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){const cs=getComputedStyle(p),ov=ax==='x'?cs.overflowX:cs.overflowY;
   if((ov==='auto'||ov==='scroll')&&(ax==='x'?p.scrollWidth>p.clientWidth+1:p.scrollHeight>p.clientHeight+1))return p}return null};
  const fixedish=el=>{for(let p=el;p&&p!==document.documentElement;p=p.parentElement){const cs=getComputedStyle(p),ps=cs.position;
+  if(p.id==='live'&&p.scrollHeight>p.clientHeight+1)return false; // the timer fills the screen: taller than it, it scrolls like a page
   // sticky only counts when it sticks to the top or the bottom (a slider that only sticks sideways scrolls with the page)
   if(ps==='fixed'||(ps==='sticky'&&(cs.top!=='auto'||cs.bottom!=='auto')))return true;if(p.tagName==='DIALOG'&&p.open)return true}return false};
  const de=document.documentElement;if(de.scrollWidth>W+1)out.push(`hscroll ${de.scrollWidth}>${W}`);
- const dlgs=[...document.querySelectorAll('dialog[open]')],scope=dlgs.length?dlgs[dlgs.length-1]:document;
+ const dlgs=[...document.querySelectorAll('dialog[open]')],scope=dlgs.length?dlgs[dlgs.length-1]:document.querySelector('#live:not([hidden])')||document;
  const LAYER='#tmore,#tip,#toast,.hint,[data-sheet=open],dialog[open],#hud:not([hidden])';
  // scrolled away inside a scrolling box (a strip of steps, a list): not on screen, so neither covered nor under an inset
  const away=el=>{const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;for(let p=el.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){const cs=getComputedStyle(p);
   if(/auto|scroll|hidden/.test(cs.overflowX+cs.overflowY)&&(p.scrollWidth>p.clientWidth+1||p.scrollHeight>p.clientHeight+1)){const q=p.getBoundingClientRect();if(cx<q.left||cx>q.right||cy<q.top||cy>q.bottom)return true}}return false};
  const SEL='button,a[href],input:not([type=hidden]),select,textarea,[role=button],[tabindex]:not([tabindex="-1"])';
- for(const el of scope.querySelectorAll(SEL)){
+ for(const el of scope.querySelectorAll(SEL)){   // .nlt: the lines of a note lie under each other like text
   if(!vis(el)||el.closest('[inert],[hidden]'))continue;
   const r=el.getBoundingClientRect(),lab=el.closest('label'),m=lab?lab.getBoundingClientRect():r;
   if(!scroller(el,'x')&&(r.left<-.5||r.right>W+.5))out.push(`outside-x ${desc(el)} ${Math.round(r.left)}..${Math.round(r.right)}/${W}`);
@@ -58,7 +59,7 @@ const AUDIT=o=>{
    // content of a scrolling page that sits behind a fixed bar can be scrolled out from under it: not covered
    const under=hit&&!fx&&fixedish(hit)&&document.documentElement.scrollHeight-innerHeight-scrollY>=H-cy;
    if(hit&&hit!==el&&!el.contains(hit)&&!(lab&&lab.contains(hit))&&!(hit.closest(LAYER)&&!el.closest(LAYER))&&!under)out.push(`covered ${desc(el)} by ${desc(hit)}`)}
-  if(o.touch&&!el.disabled&&(m.width<43.5||m.height<43.5))out.push(`small ${desc(el)} ${Math.round(m.width)}x${Math.round(m.height)}`);
+  if(o.touch&&!el.disabled&&!el.matches('.nlt')&&(m.width<43.5||m.height<43.5))out.push(`small ${desc(el)} ${Math.round(m.width)}x${Math.round(m.height)}`);
  }
  for(const el of scope.querySelectorAll('button,label,h1,h2,h3,p,a,dt,dd,li,th,td,summary,span,small')){
   if(!vis(el)||el.clientWidth<=0||![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
@@ -124,6 +125,10 @@ async function job(br,d,q,preset,video){
   if(await p.locator('#imp-file').count()){await p.setInputFiles('#imp-file',{name:'a.courtplan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'courtplan',format:1,exported:'2026-12-18T10:00:00Z',items:[{id:'g1',kind:'play',title:'Geräte-Prüfung',diagram:{court:'half',frames:[{tokens:[],lines:[]}]},updated:1}],plans:[],videos:[]}))});
    await p.waitForTimeout(400);await check('Import-Vorschau');await esc()}
   await go('training');await check('Training');
+  // constraints: on a block, the choice, a new one, the timer
+  if(await p.locator('#p-tpl2').count())await tap('#p-tpl2');
+  if(await tap('.blk [data-radd]')){for(const n of [0,13])if(await p.locator(`[data-rt="${n}"]`).getAttribute('aria-pressed')==='false')await tap(`[data-rt="${n}"]`);await check('Constraints wählen');await tap('#rl-new');await check('Neuer Constraint');await tap('#dlg [data-close]');await check('Training mit Constraints');
+   if(await tap('#p-live')){await check('Timer mit Constraints');await tap('#l-close')}}
   // the playing system: empty, then the example with its four parts, the windows and the sheet
   await go('system');if(await tap('#sy-smp'))await p.waitForTimeout(150);
   for(const t of ['d','t','g','o']){await tap(`#sy [data-tab=${t}]`);await check('Spielsystem '+t)}

@@ -428,7 +428,16 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .sbt{display:flex;align-items:center;gap:var(--s3)}.sbt input{width:52px;text-align:center;padding:var(--s5) var(--s2);font-variant-numeric:tabular-nums}
 .sbf{display:flex;flex-wrap:wrap;gap:var(--s5) var(--s8);align-items:center}
 .sbi{font-size:var(--t13);color:var(--mute);font-variant-numeric:tabular-nums}.sbi em{font-style:normal;font-weight:600;color:var(--bad)}
-@media (pointer:coarse){.sbs .nb{min-height:44px}}
+@media (pointer:coarse){:is(.sbs,.rls) .nb{min-height:44px}}
+/* constraints: on a block, in the choice and under the title of the timer */
+.bx{display:flex;flex-wrap:wrap;gap:var(--s8)}.bx>:has(ul,ol){flex:1 1 100%;min-width:0}
+.rll,.lrules{list-style:none;margin:0 0 var(--s5);padding:0;display:grid;gap:var(--s5)}
+.rll li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:var(--s8);align-items:center;padding-left:var(--s8);border:1px solid var(--rule);border-radius:13px}
+:is(.rll,.lrules) :is(b,small){display:block;overflow-wrap:anywhere}.rll b{font-weight:600;font-size:var(--t15)}.rll small{color:var(--mute);font-size:var(--t13)}
+.pick.rlp li{grid-template-columns:auto minmax(0,1fr) auto}.rli{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--pan)}.rlp .pi{overflow-wrap:anywhere}#rl-list h3{margin:var(--s21) 0 0}#rl-list .pick{margin-top:var(--s8)}
+.rlf{margin-top:var(--s8);max-width:100%;height:auto}.rlf span{overflow-wrap:anywhere;text-align:left}
+.rlth{background:var(--pan);color:var(--ink)}.card .meta{overflow-wrap:anywhere}
+#l-close{flex:none}.lrules{margin:var(--s13) 0 0}.lrules li{display:flex;gap:var(--s8);align-items:flex-start;color:#fff;font-size:var(--t17)}.lrules li>svg{flex:none;margin-top:var(--s2)}.lrules small{color:#c9ccd0;font-size:var(--t15)}.lrules[hidden]{display:none}@media(min-width:641px){.lrules{display:flex;flex-wrap:wrap;gap:var(--s5) var(--s21)}.lrules li{max-width:100%}}
 .padd{display:flex;flex-wrap:wrap;gap:var(--s8);align-items:center;margin-bottom:var(--s21)}
 .chip{min-height:var(--ctl);padding:0 var(--s13);border-radius:999px;border:1px solid var(--rule2);background:var(--card);cursor:pointer;font-weight:500;font-size:var(--t15)}
 .chip:hover{background:var(--pan)}
@@ -552,7 +561,7 @@ dialog::backdrop{background:rgb(10 12 14/.5)}
 @media(max-width:420px){.fctl{gap:var(--s5)}.fc{min-width:4em}#f-play{padding:0 var(--s8)}}
 
 /* ---------- live timer (always dark: gym screens) */
-.live{position:fixed;inset:0;z-index:60;color-scheme:dark;background:#101214;color:#eceae6;overflow:auto;display:flex;flex-direction:column;gap:var(--s21);padding:var(--s13) max(var(--s13),3vw)}
+.live{position:fixed;inset:0;z-index:60;color-scheme:dark;background:#101214;color:#eceae6;overflow:auto;display:flex;flex-direction:column;gap:var(--s21);padding:max(var(--s13),var(--safe-t,0px)) max(var(--s13),3vw,var(--safe-r,0px)) max(var(--s13),var(--safe-b,0px)) max(var(--s13),3vw,var(--safe-l,0px))}
 .live[hidden]{display:none}
 .lh{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s13)}
 .lh p{margin:0;color:#a2a6ab}.lh h2{margin-top:var(--s5);font:500 clamp(1.9rem,4.4vw,3.25rem)/1.1 Figtree,sans-serif}
@@ -1112,8 +1121,10 @@ h1{font-weight:500;letter-spacing:-.02em}h2,h3,.card .h{font-weight:500}.mh h2,.
 .vfr [data-c^=l]::before{left:-2px;border-left-width:5px}.vfr [data-c^=r]::before{right:-2px;border-right-width:5px}.vfr [data-c$=t]::before{top:-2px;border-top-width:5px}.vfr [data-c$=b]::before{bottom:-2px;border-bottom-width:5px}
 .vmsg{display:grid;justify-items:center;align-content:center;gap:var(--s13);min-height:220px;padding:var(--s21);text-align:center;color:#c9ccd0}.vmsg p{margin:0}.vmsg>svg.ic{width:34px;height:34px}.vmsg .btn svg{width:22px;height:22px}.vmsg a{text-decoration:none}
 /* five types fit side by side on a phone, no word is cut in two */
-@media(max-width:640px){#lf-kind{display:flex;width:100%}#lf-kind button{flex:1 1 auto;min-width:44px;padding-inline:var(--s2);white-space:nowrap;hyphens:none}}
-@media(max-width:370px){#lf-kind button{font-size:var(--t13)}}
+@media(max-width:640px){#lf-kind{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}#lf-kind button{padding-inline:var(--s2);white-space:nowrap;hyphens:none}}
+/* between phone and desktop the title of a block needs the room: minutes and buttons go under it */
+@media(min-width:641px) and (max-width:1100px){.blk{grid-template-columns:56px 88px minmax(0,1fr);grid-template-areas:"t h m" "c c c"}}
+@media (pointer:coarse){.ttl{min-height:44px}}
 .mctl[hidden],.vf [hidden]{display:none}.vf .sv{align-content:start;min-width:0}.vf .info{margin:0}
 #vf-err{flex:1 1 240px;align-self:center}
 /* a message is as wide as its words, up to the edge of a phone, and its button keeps its size */

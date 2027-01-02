@@ -35,13 +35,16 @@ function toast(msg,act){
 // ---------- constants
 const CATS=['Aufwärmen','Dribbling','Passen','Korbleger','Wurf','Verteidigung','Rebound','Schnellangriff','Angriff Mann-Mann','Angriff Zone','Einwurf','Spielform','Pause'];
 const LEVELS=['U10','U12','U14','U16','U18','Senioren'];
-const KIND={drill:'Übung',play:'Spielzug',action:'Action',video:'Video'};
+const KIND={drill:'Übung',play:'Spielzug',action:'Action',video:'Video',rule:'Constraint'};
+const isRule=it=>!!it&&it.kind==='rule';
 // actions (the building blocks of plays) have categories of their own
 const ACATS=['Pick & Roll','Blöcke ohne Ball','Übergaben','Schnitte','Post'];
 // what cannot be drawn on the board: the video library's own categories, before the usual ones
 const VCATS=['Wurftechnik','Beinarbeit','Ballhandling','Athletik','Beweglichkeit'];
+// constraints: rules that change an exercise (src/r1.js)
+const RCATS=['Regeln','Wertung','Feld & Raum','Zeit','Spielerzahl','Material'];
 const normKind=k=>KIND[k]?k:'play';
-const catsFor=kind=>kind==='action'?ACATS:kind==='video'?[...VCATS,...CATS.filter(c=>c!=='Pause')]:CATS;
+const catsFor=kind=>kind==='action'?ACATS:kind==='rule'?RCATS:kind==='video'?[...VCATS,...CATS.filter(c=>c!=='Pause')]:CATS;
 const COURT={half:{w:150,h:140},full:{w:280,h:150}};
 const vb=c=>`-8 -8 ${COURT[c].w+16} ${COURT[c].h+16}`;
 const I={
@@ -676,6 +679,8 @@ function animate(dg,start,draw,done){
 // A line: {k: t text | h heading | s subheading | ul bullets | ol numbers | cl checklist, x: text, i: indent 0-2 (lists), d: ticked (checklist)}
 const NLK=['t','h','s','ul','ol','cl'],NL_LIST=new Set(['ul','ol','cl']);
 // sub-timers of a training block: [{title,sec}], at most 30, each up to 4 hours
+const RULES_MAX=20,RULE_TEXT=500;
+function normRules(a){const s=(v,n)=>typeof v==='string'?v.replace(/\s+/g,' ').trim().slice(0,n):'';return (Array.isArray(a)?a:[]).filter(r=>r&&typeof r==='object'&&s(r.title,200)).slice(0,RULES_MAX).map(r=>({title:s(r.title,200),cat:RCATS.includes(r.cat)?r.cat:RCATS[0],text:s(r.text,RULE_TEXT)}))}
 function normSubs(a){return (Array.isArray(a)?a:[]).filter(s=>s&&typeof s==='object').slice(0,30).map(s=>({title:typeof s.title==='string'?s.title.slice(0,100):'',sec:Math.max(0,Math.min(14400,Math.round(num(s.sec))))}))}
 const subsOf=b=>normSubs(b&&b.subs);
 const subsSum=L=>L.reduce((a,s)=>a+s.sec,0);
