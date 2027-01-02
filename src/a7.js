@@ -22,11 +22,11 @@ function hudDefault(){return {v:1,preset:'standard',base:'standard',theme:'syste
 const PRESETS={
  standard:['Standard','Alltag: alles sichtbar',h=>h],
  minimal:['Minimal','Kernwerkzeuge, kompakt, Abschnitte zu',h=>{h.density='compact';h.tools.size=40;h.board.hint=false;
-  h.tools.tafel.hidden=['b','k','c','handoff','free'];h.tools.video.hidden=['c','handoff','free','grp'];
+  h.tools.tafel.hidden=['b','k','c','s','handoff','free'];h.tools.video.hidden=['c','handoff','free','grp'];
   h.side.tafel.closed=['legend','aufstellung'];h.side.video.closed=['darstellung','spielzug','export','video'];return h}],
  praesentation:['Präsentation','Kabine, Beamer: groß, freie Sicht',h=>{h.font=115;h.side.pos='hidden';h.tools.size=40;h.board.numbers='always';h.board.tokenScale=1.2;h.board.hint=false;h.video.bars=false;return h}],
  rand:['Spielfeldrand','Tablet in der Halle: große Knöpfe',h=>{h.density='large';h.font=115;h.contrast=true;h.tools.size=56;h.tools.pos='bottom';h.board.tokenScale=1.2;h.board.hint=false;
-  h.tools.tafel.hidden=['k','c','handoff','free'];h.tools.video.hidden=['c','handoff','free','zone','grp'];return h}]};
+  h.tools.tafel.hidden=['k','c','s','handoff','free'];h.tools.video.hidden=['c','handoff','free','zone','grp'];return h}]};
 const PSK={standard:'<rect class="p" x="1" y="1" width="62" height="5" rx="1"/><rect class="p" x="1" y="8" width="6" height="31" rx="1"/><rect class="f" x="9" y="8" width="36" height="31" rx="1"/><rect class="p" x="47" y="8" width="16" height="31" rx="1"/><rect class="a" x="2" y="10" width="4" height="4" rx="1"/>',
  minimal:'<rect class="p" x="1" y="1" width="62" height="5" rx="1"/><rect class="p" x="1" y="8" width="5" height="18" rx="1"/><rect class="f" x="8" y="8" width="42" height="31" rx="1"/><rect class="p" x="52" y="8" width="11" height="10" rx="1"/><rect class="p" x="52" y="20" width="11" height="4" rx="1"/><rect class="a" x="2" y="10" width="3" height="3" rx="1"/>',
  praesentation:'<rect class="p" x="1" y="1" width="62" height="5" rx="1"/><rect class="p" x="1" y="8" width="5" height="15" rx="1"/><rect class="f" x="8" y="8" width="55" height="31" rx="1"/><rect class="a" x="2" y="10" width="3" height="3" rx="1"/>',
@@ -165,7 +165,7 @@ addEventListener('hashchange',()=>requestAnimationFrame(boardFit));
 // the rest goes to „⋯ Weitere“. The view settings stay as they are.
 // Which tools stay: the ones needed to draw first (HPRIO), shown in the person's order.
 const HOVF={tafel:[],video:[]},hudOff=(a,id)=>HUD.tools[a].hidden.includes(id)||HOVF[a].includes(id);
-const HPRIO=['sel','move','pass','dribble','o','d','screen','b','shot','handoff','zone','grp','c','k','free'];
+const HPRIO=['sel','move','pass','dribble','o','d','screen','b','shot','handoff','zone','grp','c','k','s','free'];
 function hudOverflow(a){
  const el=$(HAREA[a].bar);if(!el)return;
  if(HOVF[a].length){HOVF[a]=[];hudBar(a)}

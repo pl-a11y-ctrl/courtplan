@@ -48,7 +48,7 @@ async function editor(){
  const br=require('./intro-seen')(await chromium.launch()),ctx=await br.newContext({viewport:{width:1366,height:860}}),p=await ctx.newPage(),errs=[];
  p.on('pageerror',e=>errs.push(e.message));
  // one of every figure and every line, well apart; the lines cross the row of figures nowhere
- const TK=[['o1','o','1',20,125],['d1','d','X1',50,125],['b','b','',80,125],['k1','k','',110,125],['c','c','T',135,125]];
+ const TK=[['o1','o','1',20,125],['d1','d','X1',50,125],['b','b','',80,125],['k1','k','',110,125],['c','c','T',135,125],['s','s',24,20,20]];
  const LN=[['move',104],['dribble',96],['pass',88],['screen',80],['handoff',72],['shot',64],['free',56]];
  const board={court:'half',cur:0,frames:[{tokens:TK.map(([id,t,n,x,y])=>({id,t,n,x,y,...(t==='b'?{holder:null}:{})})),
   lines:LN.map(([k,y])=>({id:'l-'+k,k,c:k==='free'?'f':'o',pts:[[30,y],[100,y]],order:1}))}]};

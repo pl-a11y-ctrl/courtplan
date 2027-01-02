@@ -277,10 +277,10 @@ const findItem=id=>S.items.find(i=>i.id===id)||SAMPLES.find(i=>i.id===id);
 const ptsArr=p=>(Array.isArray(p)?p:String(p||'').split('\n')).map(s=>String(s).trim()).filter(Boolean);
 
 // ---------- board
-const TOOLS=[['sel','Auswählen','v'],['o','Angreifer:in','a'],['d','Verteidiger:in','d'],['b','Ball','b'],['k','Hütchen','h'],['c','Trainer:in','t'],'|',['move','Laufweg','l'],['dribble','Dribbling','r'],['pass','Pass','p'],['screen','Block','s'],['handoff','Übergabe','u'],['shot','Wurf','w'],['free','Freihand','f']];
-const HINT={sel:'Figuren ziehen, Linien antippen. Am + in der Mitte ziehen biegt die Linie, Doppeltipp auf einen Punkt nimmt ihn wieder weg.',o:'Aufs Feld tippen: Angreifer:innen 1 bis 5 setzen.',d:'Aufs Feld tippen: Verteidiger:innen X1 bis X5 setzen.',b:'Aufs Feld oder an eine Figur tippen, um einen Ball zu setzen.',k:'Aufs Feld tippen, um ein Hütchen zu setzen.',c:'Aufs Feld tippen, um die Trainerin zu setzen.',
+const TOOLS=[['sel','Auswählen','v'],['o','Angreifer:in','a'],['d','Verteidiger:in','d'],['b','Ball','b'],['k','Hütchen','h'],['c','Trainer:in','t'],['s','Shotclock','c'],'|',['move','Laufweg','l'],['dribble','Dribbling','r'],['pass','Pass','p'],['screen','Block','s'],['handoff','Übergabe','u'],['shot','Wurf','w'],['free','Freihand','f']];
+const HINT={sel:'Figuren ziehen, Linien antippen. Am + in der Mitte ziehen biegt die Linie, Doppeltipp auf einen Punkt nimmt ihn wieder weg.',o:'Aufs Feld tippen: Angreifer:innen 1 bis 5 setzen.',d:'Aufs Feld tippen: Verteidiger:innen X1 bis X5 setzen.',b:'Aufs Feld oder an eine Figur tippen, um einen Ball zu setzen.',k:'Aufs Feld tippen, um ein Hütchen zu setzen.',c:'Aufs Feld tippen, um die Trainerin zu setzen.',s:'Aufs Feld tippen, um die Shotclock zu setzen. Die Sekunden stellst du danach bei der Auswahl ein.',
  move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab. Auf ihrem Laufweg rastet die Übergabe ein, dort bekommt sie den Ball im Vorbeilaufen.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen. Am Ende kurz still halten: Der Strich wird gerade.'};
-const TOKEN_T=new Set(['o','d','b','k','c']);
+const TOKEN_T=new Set(['o','d','b','k','c','s']);
 const META0=()=>({title:'',kind:'play',cat:'Angriff Mann-Mann',level:'U14',players:'5',minutes:10,desc:'',points:''});
 const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,sampleOf:null,link:null,meta:META0()});
 function boardFromItem(it,own){
@@ -452,6 +452,7 @@ function renderSel(){
   body.innerHTML=`<p class="selt">${esc(TNAME[t.t]||'Figur')}</p>`
    +(named?`<label>Beschriftung<input id="s-label" maxlength="3" value="${esc(t.n)}" autocomplete="off"></label><label class="chk"><input type="checkbox" id="s-ball"${has?' checked':''}> Hat den Ball</label>`:'')
    +(t.t==='b'?`<p class="info">${hb?`Bei ${esc(tokName(hb))}: Der Ball geht mit ihr mit.`:'Frei. Auf eine Figur ziehen, um den Ballbesitz zu setzen.'}</p>`:'')
+   +(t.t==='s'?clockSel(t):'')
    +((t.t==='o'||t.t==='d')&&hasFace(t)?`<button class="btn" id="s-face">Blickrichtung automatisch</button>`:'')
    +layerSeg(t,false)
    +`<button class="btn ghost danger" id="s-del" data-ic="trash">Entfernen</button>`;
@@ -471,6 +472,9 @@ function renderSel(){
  if(VX)vSel(body,l,t);
  icons(body);
 }
+// the shot clock's seconds: typed, or one of the usual ones
+const CLOCKS=[24,14,8,4];
+function clockSel(t){const v=clockSec(t.n);return `<label>Sekunden<input id="s-sec" type="text" inputmode="numeric" maxlength="2" value="${v}" autocomplete="off"></label><div class="lay"><div class="seg" role="group" aria-label="Übliche Zeiten">${CLOCKS.map(c=>`<button data-sec="${c}" aria-pressed="${c===v}" aria-label="${c} Sekunden">${c}</button>`).join('')}</div></div><p class="info">Steht im nächsten Schritt weniger, läuft die Uhr beim Abspielen herunter.</p>`}
 // the choice "Steal" for a defender's run through a pass: yes, the ball goes to her there and moves with her
 function stealSeg(f,l){const m=stealPass(f,l);if(!m)return '';const on=l.steal===true;
  return `<div class="lay"><span class="cap" id="s-stl">Steal</span><div class="seg" role="group" aria-labelledby="s-stl" aria-label="Steal"><button id="s-steal1" aria-pressed="${on}" title="Der Laufweg fängt den Pass ab: Ab dort geht der Ball mit der Verteidigung mit">Ja</button><button id="s-steal0" aria-pressed="${!on}" title="Der Pass kommt an">Nein</button></div>`
@@ -622,7 +626,7 @@ function setEnd(l,p){
 function addToken(t,p){
  const f=fr();let n='',id=t;
  if(t==='o'||t==='d'){const used=new Set(f.tokens.filter(x=>x.t===t).map(x=>String(x.n).replace(/^X/,'')));let i=1;while(used.has(String(i)))i++;n=t==='o'?String(i):'X'+i;id=t+i}
- else if(t==='c')n='T';
+ else if(t==='c')n='T';else if(t==='s')n=24;
  if(f.tokens.some(x=>x.id===id))id=t+uid();
  const o={id,t,n,x:R(p[0]),y:R(p[1])};
  if(t==='b'){const pp=personAt(p,7);o.holder=pp?pp.id:null;if(pp){const q=ballSpot(pp,p);o.x=q[0];o.y=q[1]}}

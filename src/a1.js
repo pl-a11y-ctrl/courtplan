@@ -50,6 +50,7 @@ const I={
  d:'<path d="M3 12Q12 -1 21 12Q12 6 3 12Z" fill="currentColor"/><circle cx="12" cy="16.5" r="4"/>',
  b:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5v17M6.5 5.8c3 3.3 3 9.1 0 12.4M17.5 5.8c-3 3.3-3 9.1 0 12.4" stroke-width="1.5"/>',
  k:'<path d="M12 4l5.5 13h-11z"/><path d="M4 19.5h16"/>',
+ s:'<rect x="2.5" y="5" width="19" height="14" rx="3.2"/><path d="M6.3 9h4v3.1h-4v3.1h4M13.9 9v3.1h4M17.9 9v6.2" stroke-width="1.5"/>',
  c:'<circle cx="12" cy="12" r="8.5"/><text x="12" y="16.3" class="it">T</text>',
  move:'<path d="M4 20C6 12 10 7.5 18 6"/><path d="M14.5 3.2L18.6 6l-3.3 3.8"/>',
  dribble:'<path d="M4 20l.6-3.6 3.2.7.6-3.6 3.2.7.6-3.6 3.2.7.8-3.3"/><path d="M14.6 5.6L18.6 4l-.4 4.3"/>',
@@ -170,7 +171,7 @@ const unease=v=>v<.5?Math.sqrt(v/2):1-Math.sqrt(2*(1-v))/2;
 
 // ---------- symbols: one set of rules for drawing, editing, steps and animation
 const PEOPLE=t=>!!t&&(t.t==='o'||t.t==='d'||t.t==='c');
-const TRAD=t=>t.t==='b'?2.2:t.t==='k'?3.2:4.3;
+const TRAD=t=>t.t==='b'?2.2:t.t==='k'?3.2:t.t==='s'?5.2:4.3;
 const tokPos=t=>[num(t.x),num(t.y)];
 const atTok=(p,t)=>!!t&&!!p&&dist(p,tokPos(t))<.6;
 const GAP=.8,BOFF=[3.6,-3.6],BESIDE=9.2,PAUSE=300,CATCH=6;
@@ -256,7 +257,7 @@ const NOTE_MAX=1000,stepNote=f=>f&&typeof f.note==='string'&&f.note.trim()?f.not
 function normFrame(f){
  f=f&&typeof f==='object'?f:{};
  const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null)
-  .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)})).map(t=>{if(typeof t.a==='number'&&isFinite(t.a))t.a=Math.round(t.a*10)/10;else delete t.a;return t});
+  .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkcs'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)})).map(t=>{if(t.t==='s')t.n=clockSec(t.n);if(typeof t.a==='number'&&isFinite(t.a))t.a=Math.round(t.a*10)/10;else delete t.a;return t});
  for(const t of toks)if(t.z!=='f'&&t.z!=='b')delete t.z;
  const T=new Map(toks.map(t=>[t.id,t]));
  const nearP=(p,r,ex)=>{let best=null,bd=r;for(const t of toks)if(PEOPLE(t)&&t.id!==ex){const dd=dist(tokPos(t),p);if(dd<=bd){bd=dd;best=t}}return best};
@@ -419,17 +420,31 @@ const hasFace=t=>typeof t.a==='number'&&isFinite(t.a);
 // the arrow the user turns a figure with: sits outside the rim, points where the figure looks
 const rotHandle=a=>`<g class="rh" data-rot="1" transform="rotate(${R(a)})"><path d="M6 0H11" class="rhh"/><path d="M6.6 0H11" class="rhs"/><path d="M10.6-2.6L15 0L10.6 2.6Z" class="rha"/></g>`;
 const faceWedge=a=>`<path class="fc" d="M4.9 0L6.7-1.8V1.8Z" transform="rotate(${R(a)})"/>`;
-const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in'};
+const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in',s:'Shotclock'};
 // a defender: a crescent whose back looks at the basket, with a small disc for the number in its hollow.
 // rot: degrees; 0 is the back up, as in the half court below the basket.
 const CRES='M-7.6 2.7Q0 -11.6 7.6 2.7Q0 -6.9 -7.6 2.7Z';
 // the round body of a figure: a soft shadow, the disc and the light on it (gradients tk-* in body.html)
 const disc=r=>`<circle r="${F2(r+1.3)}" cy=".8" class="shd"/><circle r="${r}" class="bd"/><circle r="${r}" class="gw"/>`;
+// digits as on the scoreboard, seven bars in a box of 60 by 100: the timer of the training (a6) and the shot clock
+const SEG7=(()=>{const H=y=>`M6.8 ${y}l5.5-5.5h35.4l5.5 5.5-5.5 5.5H12.3z`,V=(x,y)=>`M${x} ${y+1.3}l5.5 5.5v30.9l-5.5 5.5-5.5-5.5V${y+6.8}z`;
+ return [H(5.5),V(54.5,5.5),V(54.5,50),H(94.5),V(5.5,50),V(5.5,5.5),H(50)]})(); // a top, b, c, d bottom, e, f, g middle
+const SEG7ON=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
+// the shot clock: whole seconds from 0 to 24. Each digit is a faint 8 with the lit bars on top; drawn as paths, so it needs
+// no font and looks the same in every picture.
+const clockSec=n=>{const v=parseInt(n,10);return isFinite(v)?Math.max(0,Math.min(24,v)):24};
+function clockMarkup(n){
+ const s=String(clockSec(n)).padStart(2,' ');
+ const dig=(c,x)=>`<g transform="translate(${x} -3.5) scale(.07) skewX(-6) translate(5)"><path class="sg" d="${SEG7.join('')}"/>${c===' '?'':`<path class="sl" d="${[...SEG7ON[+c]].map(i=>SEG7['abcdefg'.indexOf(i)]).join('')}"/>`}</g>`;
+ const box='x="-6.6" y="-4.9" width="13.2" height="9.8" rx="2.2"';
+ return `${[.4,.8,1.2].map(d=>`<rect x="${F2(-6.6-d)}" y="${F2(-4.1-d)}" width="${F2(13.2+2*d)}" height="${F2(9.8+2*d)}" rx="${F2(2.2+d)}" class="shd"/>`).join('')}<rect ${box} class="bd"/><rect ${box} class="gw"/>${dig(s[0],-4.75)}${dig(s[1],.3)}`;
+}
 function tokenMarkup(t,sel,rot=0,o={}){
- const ty=typeof t.t==='string'&&t.t.length===1&&'odbkc'.includes(t.t)?t.t:'o';
+ const ty=typeof t.t==='string'&&t.t.length===1&&'odbkcs'.includes(t.t)?t.t:'o';
  const a=`class="tk ${ty}${sel?' on':''}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
  if(ty==='b')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.2" class="ring"/>':''}<circle r="2.2" class="bl"/><circle r="2.2" class="lt"/><path d="M-2.2 0H2.2M0-2.2V2.2M-1.5-1.6Q-.4 0-1.5 1.6M1.5-1.6Q.4 0 1.5 1.6" class="sm"/></g></g>`;
  if(ty==='k')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.6" class="ring"/>':''}<path d="M0-3.2L2.7 2.4H-2.7Z" class="cn"/><path d="M-1.2-.4H1.2" class="cs"/><rect x="-3.4" y="2.2" width="6.8" height="1" rx=".3" class="cn"/></g></g>`;
+ if(ty==='s')return `<g ${a}><g class="tki${clockSec(t.n)?'':' zero'}"><rect x="-7.4" y="-6" width="14.8" height="12" class="hc"/>${sel?'<rect x="-8.1" y="-6.4" width="16.2" height="12.8" rx="3.6" class="ring"/>':''}${clockMarkup(t.n)}</g></g>`;
  const lab=String(t.n??'').slice(0,3);
  if(ty==='d'){const fs=lab.length>2?2.7:lab.length>1?3.4:4;
   return `<g ${a}><g class="tki"><circle r="6.5" class="hc"/>${sel?'<circle r="9" class="ring"/>':''}<g class="crw" transform="rotate(${R(rot)})"><path class="ce" d="${CRES}"/><path class="cr" d="${CRES}"/></g>${disc(3.2)}<text y="${F2(fs*.36)}" font-size="${fs}">${esc(lab)}</text></g>${o.handle?rotHandle(o.face):''}</g>`}
@@ -443,7 +458,7 @@ function badgeMarkup(fr,T,sel){
   s+=`<g class="ob" transform="translate(${R(x-uy*2.9)} ${R(y+ux*2.9)})"><circle r="2.1"/><text y="1.1">${ordOf(l)}</text></g>`}
  return s;
 }
-const ORDER={k:0,c:1,d:2,o:3,b:4};
+const ORDER={s:0,k:0,c:1,d:2,o:3,b:4};
 // the back of a defender's crescent looks at the nearest basket (without a court it points up)
 function defRot(c,p){const K=BASKETS[c];if(!K)return 0;let k=K[0];for(const x of K)if(dist(x,p)<dist(k,p))k=x;
  const a=Math.atan2(k[1]-p[1],k[0]-p[0])*180/Math.PI+90;return a>180?a-360:a}
@@ -468,6 +483,7 @@ const zRank=(o,line)=>(layerOf(o,line)==='f'?2:0)+(line?1:0);
 // p: where the figure is while playing: x, y, her angle on a run, and at the end of a step how far she has turned to the
 // angle of the next step (without one: the usual look)
 function tokMk(t,u,p,o,f){
+ if(t.t==='s'&&p&&p[5]!=null)u={...u,n:p[5]};
  if(t.t!=='d'&&t.t!=='o')return tokenMarkup(u,o.sel===t.id);
  const own=faceOf(t,o.court,[num(u.x),num(u.y)]),run=p?p[2]:runFace(f,t);let fa=run==null?own:run;
  if(p&&p[3])fa=turnA(fa,p[4]==null?faceOf({t:t.t},o.court,[num(u.x),num(u.y)]):p[4],p[3]);
@@ -495,7 +511,7 @@ function toolIcon(id,size){
 }
 function legendHTML(){
  const lines=LK.map(([k,n])=>`<li><svg viewBox="0 0 34 14" class="dg" aria-hidden="true">${lineMarkup({id:'lg-'+k,k,c:k==='free'?'f':'o',pts:LEX[k],order:1},false,null)}</svg>${n.replace('ungs','ungs\u00ad')}</li>`).join('');
- const toks=[['o','1','Angriff'],['d','X1','Verteidigung'],['c','T','Trainer:in'],['b','','Ball'],['k','','Hütchen']].map(([t,n,name])=>`<li><svg viewBox="-8 -8 16 16" class="dg tok" aria-hidden="true">${tokenMarkup({id:'lg-'+t,t,n,x:0,y:0})}</svg>${name}</li>`).join('');
+ const toks=[['o','1','Angriff'],['d','X1','Verteidigung'],['c','T','Trainer:in'],['b','','Ball'],['k','','Hütchen'],['s','24','Shotclock']].map(([t,n,name])=>`<li><svg viewBox="-8 -8 16 16" class="dg tok" aria-hidden="true">${tokenMarkup({id:'lg-'+t,t,n,x:0,y:0})}</svg>${name}</li>`).join('');
  return `<ul class="leg">${lines}</ul><ul class="leg">${toks}</ul><p class="info">Liegt der Ball an einer Figur, hat sie den Ball. Zahlen an den Linien zeigen die Reihenfolge im Ablauf, gleiche Zahlen laufen gleichzeitig.</p>`;
 }
 
@@ -624,9 +640,12 @@ function transition(A,B){
  const sd=T?250:0,S=need?(T?700:900):0,end=T+(S?sd+S:0),free=(A.lines||[]).filter(l=>!ACT.has(l.k)).map(l=>l.id);
  // after the last action every defender turns to how she stands in the next step, so that nothing jumps there
  const nx=((B&&B.tokens)||[]).filter(t=>t.t==='d'&&E[t.id]).map(t=>[t.id,hasFace(t)?normA(t.a):runFace(B,t)]);
+ // a shot clock that shows less in the next step counts down to it
+ const ck=((B&&B.tokens)||[]).filter(t=>t.t==='s'&&E[t.id]).map(t=>[t.id,clockSec((A.tokens.find(x=>x.id===t.id)||{}).n),clockSec(t.n)]).filter(([,a,b])=>b<a);
  return {T,S,end,groups:sim.groups,
   at(t){const m=sim.at(Math.min(t,T));if(S&&t>T+sd){const u=ease(Math.min(1,(t-T-sd)/S));for(const id in corr)if(m[id])m[id]=[m[id][0]+corr[id][0]*u,m[id][1]+corr[id][1]*u,m[id][2]]}
-   if(t>end){const u=ease(Math.min(1,(t-end)/TURN));for(const [id,a] of nx)m[id]=[m[id][0],m[id][1],m[id][2],u,a]}return m},
+   if(t>end){const u=ease(Math.min(1,(t-end)/TURN));for(const [id,a] of nx)m[id]=[m[id][0],m[id][1],m[id][2],u,a]}
+   for(const [id,a,b] of ck){const p=m[id];m[id]=[p[0],p[1],p[2],p[3],p[4],Math.ceil(a-(a-b)*(end?Math.min(1,t/end):1)-1e-9)]}return m},
   alpha(t){const a={};for(const g of sim.groups){const u=Math.min(1,Math.max(0,(t-g.t1)/300));if(u>0)for(const id of g.ids)a[id]=1-.75*u}
    const v=end?Math.min(1,t/end):1;for(const id of free)a[id]=1-.75*v;return a}};
 }

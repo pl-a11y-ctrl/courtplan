@@ -3,9 +3,6 @@ const LV={p:null,i:0,run:false,t0:0,acc:0,beeped:false,iv:0,seg:-1,ac:null,stop:
 // the clock is drawn like the one in the hall: seven segments per digit, those that are off shimmer through. Every place
 // stays in the page (from the right: seconds, colon, minutes, the plus of the overtime), so a change only switches lamps.
 // The time as text is there too, for screen readers.
-const SEG7=(()=>{const H=y=>`M6.8 ${y}l5.5-5.5h35.4l5.5 5.5-5.5 5.5H12.3z`,V=(x,y)=>`M${x} ${y+1.3}l5.5 5.5v30.9l-5.5 5.5-5.5-5.5V${y+6.8}z`;
- return [H(5.5),V(54.5,5.5),V(54.5,50),H(94.5),V(5.5,50),V(5.5,5.5),H(50)]})(); // a top, b, c, d bottom, e, f, g middle
-const SEG7ON=['abcdef','bc','abged','abgcd','fgbc','afgcd','afgedc','abc','abcdefg','abcdfg'];
 function clockShow(t){
  const e=$('#l-time');if(e.dataset.t===t)return;e.dataset.t=t;
  if(!e.firstChild){const svg=(c,w,d)=>`<svg class="${c}" viewBox="0 0 ${w} 100" preserveAspectRatio="xMaxYMid slice"><g transform="skewX(-6) translate(5)">${d.map(x=>`<path d="${x}"/>`).join('')}</g></svg>`,n=svg('n',60,SEG7);
@@ -173,11 +170,13 @@ $('#g-all').addEventListener('click',()=>{const g=guidesOf(fr());stopAnim();muta
 fillCats();
 $('#f-level').innerHTML=LEVELS.map(c=>`<option>${c}</option>`).join('');
 {const sb=$('#selbody');let before=null;
- sb.addEventListener('focusin',e=>{if(e.target.id==='s-label')before=snap()});
- sb.addEventListener('input',e=>{if(e.target.id==='s-label'){const t=fr().tokens.find(x=>x.id===selId);if(t){t.n=e.target.value.slice(0,3);drawLayer()}}});
+ sb.addEventListener('focusin',e=>{if(e.target.id==='s-label'||e.target.id==='s-sec')before=snap()});
+ sb.addEventListener('input',e=>{if(e.target.id==='s-label'){const t=fr().tokens.find(x=>x.id===selId);if(t){t.n=e.target.value.slice(0,3);drawLayer()}}
+  if(e.target.id==='s-sec'){const t=fr().tokens.find(x=>x.id===selId),d=e.target.value.replace(/\D/g,'');if(t&&t.t==='s'&&d){t.n=clockSec(d);drawLayer();$$('[data-sec]',sb).forEach(b=>b.setAttribute('aria-pressed',+b.dataset.sec===t.n))}}});
  sb.addEventListener('change',e=>{
   if(e.target.id==='s-label'){if(before)pushUndo(before);before=snap();renderFrames();saveDraft()}
   const l=fr().lines.find(x=>x.id===selId),t=fr().tokens.find(x=>x.id===selId),v=e.target.value;
+  if(e.target.id==='s-sec'&&t){e.target.value=clockSec(t.n);if(before&&before!==snap())pushUndo(before);before=snap();renderFrames();saveDraft()}
   if(e.target.id==='s-kind'&&l&&LKN[v])setKind(l,v);
   if(e.target.id==='s-order'&&l)mutate(()=>{l.order=Math.max(1,Math.round(num(v,1)))});
   if(e.target.id==='s-col'&&l)mutate(()=>{l.c=v});
@@ -185,6 +184,7 @@ $('#f-level').innerHTML=LEVELS.map(c=>`<option>${c}</option>`).join('');
  sb.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const l=fr().lines.find(x=>x.id===selId);
   if(b.id==='s-back'||b.id==='s-front'){const o=l||fr().tokens.find(x=>x.id===selId);if(o)setLayer(o,b.id==='s-front'?'f':'b');return}
   if(b.id==='s-steal1'||b.id==='s-steal0'){if(l)setSteal(l,b.id==='s-steal1');return}
+  if(b.dataset.sec){const t=fr().tokens.find(x=>x.id===selId),v=+b.dataset.sec;if(t&&t.n!==v){mutate(()=>{t.n=v});const n=$(`[data-sec="${v}"]`,sb);if(n)n.focus({preventScroll:true})}return}
   if(b.id==='s-face'){const t=fr().tokens.find(x=>x.id===selId);if(t)mutate(()=>{delete t.a});return}
   if(b.id==='s-del')removeSel();else if(!l)return;else if(b.id==='s-rev')reverseLine(l);else if(b.id==='s-straight')setCurve(l,false);else if(b.id==='s-curve')setCurve(l,true)});}
 $('#legbody').innerHTML=legendHTML();

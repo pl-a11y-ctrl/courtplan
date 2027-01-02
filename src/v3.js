@@ -2,7 +2,7 @@
 // While the area is open, the editor's board B holds the video's scenes: each scene is a board frame (markers =
 // figures, arrows = lines) with a time span t0…t1 in the video. Everything is stored in board units; the
 // calibration maps the floor into the picture, so the same objects show on the mini board and in the video.
-const VTOOLS=[...TOOLS.filter(t=>t==='|'||!['b','k'].includes(t[0])),'|',['zone','Zone','z'],['grp','Szene verschieben','m']];
+const VTOOLS=[...TOOLS.filter(t=>t==='|'||!['b','k','s'].includes(t[0])),'|',['zone','Zone','z'],['grp','Szene verschieben','m']];
 const VHINT={sel:'Marker und Pfeile antippen und ziehen. Am + in der Mitte biegen, Doppeltipp nimmt einen Punkt weg. Was du zeichnest, gehört zur Szene am Abspielkopf.',
  o:'Auf die Füße einer Angreiferin tippen: Ein Ring mit Nummer erscheint auf dem Boden.',d:'Auf die Füße einer Verteidigerin tippen: Ring mit X-Nummer.',c:'Auf die Füße der Trainerin tippen.',
  zone:'Eine Fläche auf den Boden malen, zum Beispiel einen Raum, der attackiert werden soll.',grp:'Ziehen verschiebt alle Zeichnungen der Szene auf dem Boden. Drehen geht rechts unter „Szene“.'};
@@ -120,7 +120,7 @@ function vGeom(t,k,o={}){
     const [x,y,ux,uy]=walker(g.d).at(g.L*.45),off=s*.5+3.2,q=VM.toImage(C,[x-uy*off,y+ux*off]);
     if(q){const P_=[q[0]*VS.vw,q[1]*VS.vh];out.push({kind:'lab',lab:{...vLabel(P_,String(ordOf(l)),'#111',vScale(C,[x,y])*k*.75,k),ord:true}})}}
   }
-  for(const x of f.tokens){
+  for(const x of f.tokens){if(x.t==='s')continue;   // the shot clock belongs to the board, it does not lie on the floor
    const c=[num(x.x),num(x.y)],q=VM.toImage(C,c);if(!q)continue;const P_=[q[0]*VS.vw,q[1]*VS.vh];
    if(x.t==='b'||x.t==='k'){out.push({kind:'tok',z:zRank(x,false),id:edit?x.id:null,col:'#ff7a1a',polys:vProj(C,circ(c,x.t==='b'?1.6:1.3,20),true),c:P_,sel:edit&&x.id===selId});continue}
    const col=VCOL[x.t==='d'?'r':x.t==='c'?'w':'y'],rw=clampN(s*.8,1.2,3),outer=vProj(C,circ(c,6),true),inner=vProj(C,circ(c,6-rw).reverse(),true);
