@@ -129,6 +129,7 @@ claude-people,claude-comment,claude-share{--claude-color:var(--ink);--claude-bac
 .tools button[aria-pressed=true]{background:var(--accs);color:var(--acc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
 .tools hr{border:0;border-top:1px solid var(--rule);margin:var(--s5) var(--s5);flex:none}
 .tools{overflow-x:hidden}
+:root[data-tools-snug] .tools button{height:min(44px,var(--tool))}
 :root[data-tools-two]{--tool-col:calc(2 * var(--tool) + 16px + var(--tool-sb,0px))}
 :root[data-tools-two] .tools{flex-flow:row wrap;align-content:flex-start}
 :root[data-tools-two] .tools hr{flex:0 0 calc(100% - 12px)}

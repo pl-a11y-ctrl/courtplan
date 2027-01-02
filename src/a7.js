@@ -142,10 +142,12 @@ function hudFit(){
  // a computer with little room: the side panel gets narrower so that the court keeps its size
  R.style.setProperty('--side-w',(lay==='pc'&&W<1300?Math.min(280,HUD.side.width):HUD.side.width)+'px');
  const el=$(HAREA[view==='video'?'video':'tafel'].bar),sb=v=>R.style.setProperty('--tool-sb',v+'px');
- delete ds.toolsTwo;sb(0);hudOverflow(view==='video'?'video':'tafel');boardFit();
+ delete ds.toolsTwo;delete ds.toolsSnug;sb(0);hudOverflow(view==='video'?'video':'tafel');boardFit();
  if(!el||!el.getClientRects().length||'tbar' in ds||lay==='phone-l'||HUD.tools.pos==='bottom')return;
  const over=()=>el.scrollHeight>el.clientHeight+1;
  if(!over())return;
+ // a little too long: the buttons move together to 44 px first; a second column would take room from the court
+ ds.toolsSnug='';if(!over())return;delete ds.toolsSnug;
  if(!HUD.tools.labels){R.dataset.toolsTwo='';
   // a scrollbar left from the one-column layout would leave room for one button a row: let the browser decide afresh
   el.style.overflowY='hidden';void el.offsetHeight;el.style.overflowY=''}
