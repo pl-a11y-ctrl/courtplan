@@ -4,7 +4,7 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 
 ## Entschieden
 
-- Kostenlos: Tafel, Trainingsplan, bis zu 10 eigene Einträge. Im Abo: beliebig viele Einträge, Spielsysteme und Abgleich.
+- Kostenlos: Tafel, Trainingsplan, bis zu 10 eigene Einträge. Mit Konto auch: Übungen aus dem Austausch übernehmen. Im Abo: beliebig viele Einträge, Spielsysteme, Abgleich und eigene Übungen teilen.
 - 119,99 € im Jahr mit 14 Tagen Probe, 11,99 € im Monat.
 - Ausprobieren ohne Konto. Anmelden mit E-Mail und Code, ohne Passwort.
 - Nach dem Abo bleibt alles lesbar und exportierbar.
@@ -12,7 +12,6 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 
 ## Noch zu entscheiden
 
-- [ ] Welches Design bekommen Einführung, Anmeldung, Abo-Seite und Konto?
 - [ ] Was wird aus der kostenlosen Web-App? Ihr Code ist öffentlich. Die Grenze von 10 Einträgen gilt nur in der App und lässt sich am Computer umgehen. Den Abgleich gibt dagegen der Server frei, der lässt sich nicht umgehen.
 
 ## Fertig und geprüft (mit dem Übungsserver, noch nicht mit einem echten)
@@ -24,9 +23,14 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 
 ## Noch zu bauen
 
-- [ ] Die Oberfläche dazu, sobald das Design freigegeben ist
-- [ ] Der Kauf in der Android-App (Google Play Billing) und die Fassung mit Konto in der Android-App
-- [ ] Datenschutzhinweis in der App anpassen. Er sagt heute: nichts verlässt das Gerät.
+- [ ] Abo „Nur auf diesem Gerät“, sobald Design und Preis freigegeben sind
+
+## Austausch
+
+- [x] Teilen, Übernehmen, Melden, Ausblenden und Sperren: `src/k4.js`, `server/`
+- [ ] Jemand sieht regelmäßig nach, was wartet und was gemeldet wurde (`server/README.md`, „Der Austausch“). Ohne das bleibt jede erste Übung unsichtbar.
+- [ ] In der Play Console angeben, dass die App Inhalte von Nutzern zeigt (Altersfreigabe, Datensicherheit)
+- [ ] Regeln für den Austausch prüfen lassen, auch die Pflichten aus dem Digital Services Act: Kontaktstelle, Meldeweg, Begründung bei einer Sperre
 
 ## Dokumente und Verträge
 

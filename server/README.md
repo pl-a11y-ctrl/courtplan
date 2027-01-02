@@ -62,13 +62,41 @@ npx supabase secrets set --env-file .env
 
 | Datei | Aufgabe |
 |---|---|
-| `supabase/migrations/` | Tabellen und Regeln. Die App erreicht sie nur über drei Funktionen, jede kennt nur das eigene Konto |
+| `supabase/migrations/` | Tabellen und Regeln. Die App erreicht sie nur über Funktionen: drei für das eigene Konto, sieben für den Austausch (`austausch_…`) |
 | `supabase/functions/` | Kauf prüfen, Meldungen von Google, Konto löschen |
 | `supabase/templates/` | die E-Mail mit dem Code |
 | `uebung.js`, `kern.js` | der Übungsserver |
 | `../src/k1.js` | Konto und Abo in der App. Wer den Anbieter wechselt, ändert nur die Adressen und Antworten hier und die beiden `sync_…`-Aufrufe in `k2.js` |
 | `../src/k2.js` | der Abgleich |
+| `../src/k4.js` | der Austausch in der App |
 | `../recht/` | Datenschutz, Impressum, Bedingungen, Löschseite |
+
+## Der Austausch
+
+Trainer können gezeichnete Übungen teilen und fremde übernehmen. Lesen geht mit Konto, Hochladen nur mit laufendem Abo. Videos, Bilder und E-Mail-Adressen gehen nie mit.
+
+- Die erste Übung eines Trainers ist erst sichtbar, wenn du sie freigegeben hast. Danach sind seine neuen sofort sichtbar.
+- Nach drei Meldungen verschwindet eine Übung, bis du sie angesehen hast.
+
+Was wartet, zeigt im SQL-Editor von Supabase:
+
+```sql
+select * from public.austausch_wartet();
+```
+
+Freigeben (`true`) oder sperren (`false`), mit der Kennung aus der Liste:
+
+```sql
+select public.austausch_entscheiden('KENNUNG', true);
+```
+
+Übung sperren und den Trainer vom Austausch ausschließen:
+
+```sql
+select public.austausch_entscheiden('KENNUNG', false, true);
+```
+
+Die Regeln für geteilte Inhalte stehen in `recht/vorlagen/nutzungsbedingungen.html`. Lass sie vor dem Start prüfen.
 
 ## Prüfen
 
@@ -82,6 +110,14 @@ node server/test/google-test.mjs
 
 ```bash
 node tests/konto-test.js
+```
+
+```bash
+node tests/austausch-test.js
+```
+
+```bash
+node tests/austausch-seiten-test.js
 ```
 
 ```bash

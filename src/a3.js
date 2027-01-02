@@ -155,7 +155,7 @@ function ioItem(o){
  let dg;if(!film)try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
  const cov={};if(film&&ioObj(o.cover))try{cov.cover=vCover(normDiagram(clone(o.cover)))}catch(e){}
  const it={id:o.id,kind:normKind(o.kind),title:ioStr(o.title,200),cat:ioStr(o.cat,80),level:ioStr(o.level,40),players:ioStr(o.players,40),minutes:Math.max(1,num(o.minutes,10)),desc:ioStr(o.desc,20000),
-  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),...cov,vid}:{diagram:dg}),updated:ioNum(o.updated,0)};
+  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),...cov,vid}:{diagram:dg}),...(ioStr(o.von,40)?{von:ioStr(o.von,40),...(ioId(o.vonId)?{vonId:o.vonId}:{})}:{}),updated:ioNum(o.updated,0)};
  return JSON.stringify(it).length>240000?null:it;
 }
 function ioPlan(o){
@@ -540,6 +540,7 @@ function saveItem(copy){
  if((copy||!B.editId)&&aboSperre('items',1,()=>{if(saveItem(copy))closeSave(true)}))return false;
  const id=B.editId&&!copy?B.editId:uid();
  const it={id,kind:normKind(m.kind),title:copy?title+' (Kopie)':title,cat:m.cat,level:m.level,players:m.players,minutes:Math.max(1,num(m.minutes,10)),desc:m.desc,points:ptsArr(m.points),diagram:{court:B.court,frames:clone(B.frames)},updated:Date.now()};
+ {const o=B.editId&&findItem(B.editId);if(o&&o.von){it.von=o.von;if(o.vonId)it.vonId=o.vonId}}   // from another coach: the name stays, also when changed
  if(JSON.stringify(it).length>240000){toast('Das Diagramm ist zu groß. Bitte Freihand-Linien reduzieren');return false}
  put('items',it);B.editId=id;
  if(copy){B.meta.title=it.title;fillForm()}

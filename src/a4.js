@@ -1,12 +1,13 @@
 // ---------- library
 const LF={q:'',kind:'all',cat:'',level:''};
 // the category filter offers what goes with the type; a category of another type is dropped
-function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='video'?catsFor('video'):LF.kind==='all'?[...base,...ACATS,...VCATS]:base;
+function fillLibCats(){const el=$('#lf-cat'),base=CATS.filter(c=>c!=='Pause'),L=LF.kind==='action'?ACATS:LF.kind==='video'?catsFor('video'):LF.kind==='all'?[...base,...ACATS,...(auAn()?[]:VCATS)]:base;
  if(!L.includes(LF.cat))LF.cat='';el.innerHTML='<option value="">Alle Kategorien</option>'+L.map(c=>`<option>${esc(c)}</option>`).join('');el.value=LF.cat}
-const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${thumbHTML(it)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${num(it.minutes)} Min${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':'Eigene'}</span></span></button>`;
+const cardHTML=it=>`<button class="card" data-open="${esc(it.id)}"><span class="th">${thumbHTML(it)}</span><span class="cb"><span class="k">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</span><span class="h">${esc(it.title||'Ohne Titel')}</span><span class="meta">${num(it.minutes)} Min${it.players?' · '+esc(it.players):''}${it.level?' · ab '+esc(it.level):''}</span><span class="tag${it.sample?'':' own'}">${it.sample?'Beispiel':it.von?'Von '+esc(it.von):'Eigene'}</span></span></button>`;
 function libKind(k){LF.kind=k;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));fillLibCats()}
 function renderLib(){flip(()=>$('#lib-grid'),'.card','open',drawLib)}
 function drawLib(){
+ if(auAn())return auDraw();
  const q=LF.q.trim().toLowerCase(),li=LEVELS.indexOf(LF.level);
  const own=[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0));
  const list=own.filter(it=>(LF.kind==='all'||it.kind===LF.kind)&&(!LF.cat||it.cat===LF.cat)&&(li<0||LEVELS.indexOf(it.level)<=li)
@@ -42,12 +43,12 @@ function openItem(id){
  const own=!it.sample,dg=normDiagram(it.diagram);
  const n=dg.frames.length,c=dg.court;let fi=0;
  dlg.setAttribute('aria-label',it.title||'Details');
- dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}</p><h2>${esc(it.title||'Ohne Titel')}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div>
+ dlg.innerHTML=`<div class="mh"><div><p class="kick">${esc(KIND[it.kind]||'Übung')} · ${esc(it.cat)}${it.von?' · von '+esc(it.von):''}</p><h2>${esc(it.title||'Ohne Titel')}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div>
  <div class="mb"><div class="mg"><div><div class="mstage"><svg id="m-svg" class="dg" viewBox="${vb(c)}"></svg></div>
   <div class="mctl"><button class="btn icon" id="m-prev" aria-label="Vorheriger Schritt">${ic('prev')}</button><span id="m-fi"></span><button class="btn icon" id="m-next" aria-label="Nächster Schritt">${ic('next')}</button><button class="btn pri" id="m-play"${n<2?' disabled':''}>${ic('play')}Abspielen</button></div>${dg.frames.some(stepNote)?'<p class="snote" id="m-note"></p>':''}</div>
  <div class="minfo">${itemInfo(it)}</div></div></div>
  <div class="mf">${planAdd()}
-  <div class="row">${own?`<button class="btn" id="m-share">${ic('share')}Als Datei teilen</button>`:''}<button class="btn" id="m-dup">Duplizieren</button>${own?'<button class="btn ghost danger" id="m-del">Löschen</button>':''}<button class="btn pri" id="m-board">${own?'Auf der Tafel bearbeiten':'Auf der Tafel öffnen'}</button></div></div>`;
+  <div class="row">${own?`<button class="btn" id="m-share">${ic('share')}Als Datei teilen</button>${KONTO&&!it.von?`<button class="btn" id="m-au">${ic('upload')}Im Austausch teilen</button>`:''}`:''}<button class="btn" id="m-dup">Duplizieren</button>${own?'<button class="btn ghost danger" id="m-del">Löschen</button>':''}<button class="btn pri" id="m-board">${own?'Auf der Tafel bearbeiten':'Auf der Tafel öffnen'}</button></div></div>`;
  icons(dlg);
  const sv=$('#m-svg'),court=courtMarkup(c);
  const draw=(i,pos,alpha)=>{fi=i;sv.innerHTML=court+layerMarkup(dg.frames[i]||{tokens:[],lines:[]},{pos,alpha,court:c});$('#m-fi').textContent=`Schritt ${i+1} von ${n}`;const nt=$('#m-note'),tx=stepNote(dg.frames[i]);if(nt&&nt.textContent!==tx)nt.textContent=tx;$('#m-prev').disabled=i<1;$('#m-next').disabled=i>=n-1};
@@ -59,6 +60,7 @@ function openItem(id){
   else if(b.id==='m-play'){if(mStop){stopM();return}setPP(b,true,'Stopp');mStop=animate(dg,fi,draw,()=>{mStop=null;setPP(b,false,'Abspielen')})}
   else if(b.id==='m-board'){dlg.close();loadToBoard(it)}
   else if(b.id==='m-dup'){if(aboSperre('items',1,()=>b.click()))return;const cp=dupItem(it);if(view==='bibliothek')renderLib();openItem(cp.id);toast('Kopie angelegt, jetzt bearbeitbar')}
+  else if(b.id==='m-au'){dlg.close();auStart(it)}
   else if(b.id==='m-del'){dlg.close();delItem(it)}
   else if(b.id==='m-share')expSave(expData({items:[it.id]}),it.title||'Eintrag');
  };

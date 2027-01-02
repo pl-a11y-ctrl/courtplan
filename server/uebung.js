@@ -24,6 +24,7 @@ function uebung({port=0,code=null,log=()=>{}}={}){
    if(p==='/rest/v1/rpc/sync_pull')o=K.pull(me.id,d.seit,d.anzahl);
    else if(p==='/rest/v1/rpc/sync_push'){o=K.push(me.id,d.aenderungen);if(X.verlieren>0){X.verlieren--;return q.socket.destroy()}}
    else if(p==='/rest/v1/rpc/konto_stand')o=K.stand(me.id);
+   else if(/^\/rest\/v1\/rpc\/austausch_(liste|holen|teilen|meine|weg|melden|ausblenden)$/.test(p))o=K[p.slice(13)](me.id,d.p||{});
    else if(p==='/functions/v1/abo-pruefen'){const m=/^uebung-(monat|jahr|probe)-/.exec(d.token||'');if(!m)return send(404,{fehler:'kein_kauf'});
     const plan=m[1]==='monat'?'monat':'jahr',bis=Date.now()+864e5*(m[1]==='probe'?14:plan==='monat'?30:365),x=K.abo(me.id,plan,'aktiv',bis,m[1]==='probe',d.token);if(x!=='ok')return send(409,{fehler:x});o={ok:true,plan,bis,status:'aktiv'}}
    else if(p==='/functions/v1/konto-loeschen'){if(d.sicher!==true)return send(400,{fehler:'ungueltig'});K.weg(me.id);users.delete(me.email);for(const [t,i] of ref)if(i===me.id)ref.delete(t);o={ok:true}}
