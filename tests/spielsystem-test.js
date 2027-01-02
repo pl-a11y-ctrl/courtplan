@@ -16,9 +16,9 @@ async function main(br,url){
  // a database as the version before left it: three lists, no „systems“
  const c=await br.newContext({viewport:{width:1280,height:900},acceptDownloads:true}),p=await c.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
  await p.goto(url.replace('index.html','fonts/fonts.css'));
- await p.evaluate(([i,l])=>new Promise(r=>{const q=indexedDB.open('courtplan',1);q.onupgradeneeded=()=>{const d=q.result;for(const c of ['items','plans','videos'])d.createObjectStore(c,{keyPath:'id'});d.createObjectStore('meta').put(true,'migrated');const t=q.transaction;t.objectStore('items').put(i);t.objectStore('plans').put(l)};q.onsuccess=()=>{q.result.close();r()}}),[play,plan]);
+ await p.evaluate(([i,l])=>new Promise(r=>{const q=indexedDB.open('courtplan',1);q.onupgradeneeded=()=>{const d=q.result;for(const c of ['items','plans','videos'])d.createObjectStore(c,{keyPath:'id'});d.createObjectStore('meta').put(true,'migrated');const t=q.transaction;for(const o of i)t.objectStore('items').put(o);t.objectStore('plans').put(l)};q.onsuccess=()=>{q.result.close();r()}}),[[play,...require('./uebungen')()],plan]);
  await p.goto(url+'#system');await p.waitForTimeout(700);
- let d=await stored(p);ok(d.v===2&&d.items.length===1&&d.plans.length===1&&d.systems.length===0,'older database: the new list is there, entries and plans are kept');
+ let d=await stored(p);ok(d.v===2&&d.items.length===4&&d.plans.length===1&&d.systems.length===0,'older database: the new list is there, entries and plans are kept');
  ok(/Noch kein Spielsystem/.test(await T(p,'#sy')),'empty: says what the area is for');
  // a new system starts with its name
  await p.click('#sy-new2');ok(await p.evaluate(()=>document.activeElement.id)==='sy-title','new: the name can be typed at once');
@@ -28,13 +28,13 @@ async function main(br,url){
  await p.click('[data-tab=o]');await p.click('.syfree [data-add=zone]');
  const first=await T(p,'#pk-list li:first-child b');ok(first==='Mein Spielzug','picker: the category that fits comes first ('+first+')');
  ok(!/Übung ·/.test(await T(p,'#pk-list')),'picker: no exercises');
- await p.click('#pk-list [data-add=own1]');await p.fill('#pk-q','horns');await p.click('#pk-list [data-add=s-horns]');await p.click('#dlg [data-close]');await dlg0(p);await p.waitForTimeout(100);
+ await p.click('#pk-list [data-add=own1]');await p.fill('#pk-q','horns');await p.click('#pk-list [data-add=t-horns]');await p.click('#dlg [data-close]');await dlg0(p);await p.waitForTimeout(100);
  ok(await p.locator('.sye[data-e]').count()===2&&/Zuletzt eingeplant: 03\.02\./.test(await T(p,'#sy')),'linked: two rows, and when it was last in a plan');
  // call and triggers
  await p.click('.sye:first-child [data-edit]');await p.fill('[data-ef=call]','Zone');await p.click('[data-sug="Ballgewinn"]');
  ok(await p.evaluate(()=>document.activeElement.dataset.tf)==='t','suggestion: fills „Wenn“, then „Dann“ is next');
- await p.keyboard.type('schnell nach vorn');await p.click('#sy-tadd');await p.selectOption('#sy-tl li:nth-child(2) [data-tf=ref]','i:a-slip');
- ok(/Slip/.test(await p.inputValue('#sy-tl li:nth-child(2) [data-tf=t]')),'link: brings its title along');
+ await p.keyboard.type('schnell nach vorn');await p.click('#sy-tadd');await p.selectOption('#sy-tl li:nth-child(2) [data-tf=ref]','i:t-horns');
+ ok(/Horns Test/.test(await p.inputValue('#sy-tl li:nth-child(2) [data-tf=t]')),'link: brings its title along');
  await p.fill('#sy-tl li:nth-child(2) [data-tf=w]','sie wechseln');await p.click('#sy-tadd');await p.click('#dlg .pri[data-close]');await dlg0(p);await p.waitForTimeout(100);
  ok(await p.locator('.sye:first-child .sywd').count()===2,'triggers: the empty one is gone, two show in the row');
  ok(await p.evaluate(()=>document.activeElement.dataset.k||'').then(k=>k[0]==='m'),'the focus is back on the button of the entry');
@@ -69,10 +69,10 @@ async function main(br,url){
  await p.click('#sy-sheet');await p.goBack();await p.waitForTimeout(200);ok(await p.locator('#sysheet').isHidden()&&p.url().endsWith('#system'),'sheet: Zurück closes it');
  // shared: takes the own plays along; comes back as a copy with its own links
  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('#sy-share')]),txt=fs.readFileSync(await dl.path(),'utf8'),f=JSON.parse(txt);
- ok(f.systems.length===1&&f.items.map(i=>i.title).sort().join()==='Mein Spielzug,Pressbrecher'&&!f.plans.length,'share: the system with its own plays, no samples, no plans');
+ ok(f.systems.length===1&&f.items.map(i=>i.title).sort().join()==='Horns Test,Mein Spielzug,Pressbrecher'&&!f.plans.length,'share: the system with its plays, no plans');
  const imp=async(btn,t=txt)=>{await p.setInputFiles('#imp-file',{name:'a.courtplan.json',mimeType:'application/json',buffer:Buffer.from(t)});await p.waitForTimeout(300);const s=await T(p,'#iodlg');if(btn)await p.click(btn);await p.waitForTimeout(300);return s};
  ok(/1 Spielsystem/.test(await imp('#io-copy')),'import: the preview names the system');d=await stored(p);const cp=d.systems.find(s=>s.id!==y.id),ids=cp.entries.map(e=>e.itemId);
- ok(cp.title==='U14 Test (Kopie)'&&!ids.includes('own1')&&ids.includes('s-horns')&&ids.filter(Boolean).every(i=>i.startsWith('s-')||d.items.some(x=>x.id===i)),'copy: links go to the copied plays');
+ ok(cp.title==='U14 Test (Kopie)'&&!ids.includes('own1')&&!ids.includes('t-horns')&&ids.filter(Boolean).every(i=>d.items.some(x=>x.id===i)),'copy: links go to the copied plays');
  ok(/Aktuell\s+U14 Test\s/.test(await T(p,'.sylist')),'copy: does not take the place of the current system');
  await imp('#io-ok',JSON.stringify({app:'courtplan',format:1,items:[],plans:[],videos:[],systems:[{id:'bad',title:5,entries:[{id:'x',side:'__proto__',grp:'a'},{id:'e1',side:'d',grp:'post',title:'Vorne',stat:9,trig:'no'},null],trig:7,roles:'x',active:9e15}]}));
  d=await stored(p);const b=d.systems.find(s=>s.id==='bad');ok(b&&b.entries.length===1&&b.entries[0].stat===0&&b.roles.length===5&&b.active===0,'import: broken parts are left out');

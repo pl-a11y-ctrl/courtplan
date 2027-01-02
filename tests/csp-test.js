@@ -52,7 +52,7 @@ async function makeVideo(br){
 
 (async()=>{
  staticChecks();
- const {s,url}=await serve(DIST),br=introSeen(await chromium.launch()),video=await makeVideo(br);
+ const {s,url}=await serve(DIST),br=require('./uebungen').brett(introSeen(await chromium.launch())),video=await makeVideo(br);
  const ctx=await br.newContext({viewport:{width:1366,height:860},acceptDownloads:true});
  // every refusal of the policy, as the page reports it
  await ctx.addInitScript(()=>{window.__csp=[];document.addEventListener('securitypolicyviolation',e=>window.__csp.push(e.effectiveDirective+' '+String(e.blockedURI||'').slice(0,60)),true)});
@@ -69,7 +69,7 @@ async function makeVideo(br){
   ok(sw,'the service worker starts under the policy');
   await p.click('#f-play');await p.waitForTimeout(1500);
   await p.click('#hud-open');await p.waitForTimeout(300);await p.keyboard.press('Escape');
-  await go('bibliothek');await p.click('#lib-grid .card');await p.waitForTimeout(500);await p.click('#m-board');await p.waitForTimeout(500);
+  await p.evaluate(L=>L.forEach(o=>put('items',o)),require('./uebungen')());await go('bibliothek');await p.click('#lib-grid .card');await p.waitForTimeout(500);await p.click('#m-board');await p.waitForTimeout(500);
   await go('training');await p.evaluate(()=>fromTemplate());await p.waitForTimeout(400);
   await p.evaluate(()=>startLive());await p.waitForTimeout(300);await p.click('#l-toggle');await p.waitForTimeout(800);await p.click('#l-close');await p.waitForTimeout(400);
   await p.click('#status');await p.waitForTimeout(300);

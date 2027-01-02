@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),introSeen=require('./intro-seen'),serve=r
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 // the page as built, with the state of the board readable from the test
 const open=(p,url)=>p.route('**/index.html',async r=>{const a=await r.fetch(),b=await a.text(),k='const fr=()=>B.frames[B.cur];';if(b.split(k).length!==2)throw new Error('board state not found');
- await r.fulfill({response:a,body:b.replace(k,()=>k+"window.fr=fr;for(const [n,g] of Object.entries({B:()=>B,S:()=>S,curPlan:()=>curPlan,libSamples:()=>libSamples,isVid:()=>isVid}))Object.defineProperty(window,n,{get:g});")})}).then(()=>p.goto(url));
+ await r.fulfill({response:a,body:b.replace(k,()=>k+"window.fr=fr;for(const [n,g] of Object.entries({B:()=>B,S:()=>S,curPlan:()=>curPlan,isVid:()=>isVid}))Object.defineProperty(window,n,{get:g});")})}).then(()=>p.goto(url));
 (async()=>{
  const srv=await serve(),br=introSeen(await chromium.launch());
  await Promise.all([['computer',{viewport:{width:1366,height:860}}],['phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true}],['calm',{viewport:{width:1366,height:860},reducedMotion:'reduce'}]].map(async([name,opts])=>{

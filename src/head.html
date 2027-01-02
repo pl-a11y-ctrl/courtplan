@@ -41,7 +41,7 @@
 --safe-t:env(safe-area-inset-top,0px);--safe-r:env(safe-area-inset-right,0px);--safe-b:env(safe-area-inset-bottom,0px);--safe-l:env(safe-area-inset-left,0px);
 --bar-h:calc(max(44px,var(--tool)) + 13px + var(--safe-b));
 --ta:"tools stage side";--tc:var(--tool-col) minmax(0,1fr) var(--side-w);--ta2:"tools stage" ". side";--tc2:var(--tool-col) minmax(0,1fr)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-sys=light]{color-scheme:light}:root[data-sys=dark]{color-scheme:dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-density=compact]{--ctl-f:32px;--ctl-c:44px}
 :root[data-density=large]{--ctl-f:44px;--ctl-c:56px}
 :root[data-labels]{--tool-col:calc(var(--tool) + 128px + var(--tool-sb,0px))}
@@ -334,7 +334,7 @@ details.sb>summary:focus-visible{outline-offset:-2px}
 .card .meta{font-size:var(--t13);color:var(--mute);font-variant-numeric:tabular-nums}
 .tag{justify-self:start;margin-top:var(--s5);font-size:var(--t12);font-weight:600;padding:1px var(--s8);border-radius:4px;background:var(--pan);color:var(--mute)}
 .tag.own{background:var(--accs);color:var(--acc)}
-.nores{grid-column:1/-1;padding:var(--s34);text-align:center;background:var(--card);border:1px dashed var(--rule2);border-radius:var(--r2);color:var(--mute)}
+.nores .row{justify-content:center;margin-top:var(--s13)}.nores{grid-column:1/-1;padding:var(--s34);text-align:center;background:var(--card);border:1px dashed var(--rule2);border-radius:var(--r2);color:var(--mute)}
 
 /* ---------- training */
 .tr{display:grid;grid-template-columns:280px minmax(0,1fr);gap:var(--s34);align-items:start}

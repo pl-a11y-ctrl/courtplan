@@ -20,7 +20,11 @@ if(NATIVE){
  R.requestFullscreen=()=>full(true);document.exitFullscreen=()=>voll?full(false):exit();
  Object.defineProperty(document,'fullscreenElement',{configurable:true,get:()=>voll?R:fse.call(document)});
  // clock and battery at the top of the screen: light on dark, dark on light; the running training is always dark
- const mq=matchMedia('(prefers-color-scheme: dark)');let was=null;
+ // an open web view does not notice when the device turns dark or light: the app says so, and the question for it is answered here
+ const mm=window.matchMedia.bind(window),Q='(prefers-color-scheme: dark)',mq=new EventTarget();mq.media=Q;mq.matches=mm(Q).matches;let was=null;
+ const dark=d=>{if(mq.matches===d)return;mq.matches=d;R.dataset.sys=d?'dark':'light';mq.dispatchEvent(Object.assign(new Event('change'),{matches:d}))};
+ mm(Q).addEventListener('change',e=>dark(e.matches));addEventListener('geraetDunkel',e=>dark(!!e.dunkel));
+ window.matchMedia=q=>q===Q?mq:mm(q);
  const bars=()=>{const t=document.documentElement.dataset.theme,d=t?t==='dark':mq.matches,k=d+' '+!$('#live').hidden;if(k===was)return;was=k;
   nat('farbe',{dunkel:d,leiste:d||!$('#live').hidden}).catch(()=>{})};
  mq.addEventListener('change',bars);new MutationObserver(bars).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});

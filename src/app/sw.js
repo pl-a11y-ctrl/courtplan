@@ -11,7 +11,8 @@ self.addEventListener('fetch',e=>{
  const u=new URL(r.url);if(u.origin!==location.origin)return;
  e.respondWith((async()=>{
   const hit=await caches.match(r,{ignoreSearch:true});if(hit)return hit;
-  if(r.mode==='navigate'){const i=await caches.match('./index.html');if(i)return i}
+  // the legal pages are pages of their own
+  if(r.mode==='navigate'&&!u.pathname.includes('/recht/')){const i=await caches.match('./index.html');if(i)return i}
   return fetch(r);
  })());
 });

@@ -1,0 +1,31 @@
+# Settings for the Supabase command line (supabase link, supabase db push, supabase functions deploy). No keys in here.
+project_id = "courtplan"
+
+[auth]
+site_url = "https://localhost"
+enable_signup = true
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+
+[auth.email]
+enable_signup = true
+otp_length = 6
+otp_expiry = 600
+max_frequency = "60s"
+
+# both mails carry the code, not a link: a link would open the browser instead of the app
+[auth.email.template.magic_link]
+subject = "Dein Code für Courtplan: {{ .Token }}"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.confirmation]
+subject = "Dein Code für Courtplan: {{ .Token }}"
+content_path = "./supabase/templates/code.html"
+
+[functions.abo-pruefen]
+verify_jwt = true
+[functions.konto-loeschen]
+verify_jwt = true
+# called by Google, which signs its messages itself (checked in the function)
+[functions.abo-google]
+verify_jwt = false

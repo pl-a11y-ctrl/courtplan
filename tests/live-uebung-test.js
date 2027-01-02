@@ -7,14 +7,14 @@ let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 const blk=(id,itemId)=>({id,itemId,title:id,cat:'Passen',minutes:5,note:''});
 const empty={id:'leer',kind:'drill',title:'Leer',cat:'Passen',level:'U10',players:'',minutes:5,desc:'',points:['Punkt'],updated:1,diagram:{court:'half',frames:[{tokens:[],lines:[]}]}};
 const plan={id:'p1',title:'Test',date:'2026-12-22',start:'18:00',target:90,team:'',focus:'',notes:'',updated:1,
- blocks:[blk('zickzack','s-zigzag'),blk('weave','s-weave'),blk('frei',null),blk('leer','leer')]};
+ blocks:[blk('zickzack','t-zickzack'),blk('weave','t-weave'),blk('frei',null),blk('leer','leer')]};
 (async()=>{
  const br=introSeen(await chromium.launch());
  try{for(const [name,opt] of [['desktop',{viewport:{width:1366,height:860}}],['phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true}],['less motion',{viewport:{width:1366,height:860},reducedMotion:'reduce'}]]){
   const ctx=await br.newContext(opt),p=await ctx.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
   const t=(c,m)=>ok(c,name+': '+m);
   // the data is there before the page starts (a reload on file:// can lose what was just written)
-  await p.addInitScript(d=>{localStorage.setItem('courtplan.data.v1',JSON.stringify(d));localStorage.setItem('courtplan.curPlan','"p1"')},{items:[empty],plans:[plan]});
+  await p.addInitScript(d=>{localStorage.setItem('courtplan.data.v1',JSON.stringify(d));localStorage.setItem('courtplan.curPlan','"p1"')},{items:[empty,...require('./uebungen')()],plans:[plan]});
   await p.goto(URL+'#training');await p.waitForTimeout(600);
   await p.click('#p-live');await p.waitForTimeout(200);
   const n=()=>p.textContent('#l-dn'),what=()=>p.textContent('#l-dwhat'),pic=()=>p.$eval('#l-svg',e=>e.innerHTML);

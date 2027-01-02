@@ -50,7 +50,18 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation "com.android.billingclient:billing:$rootProject.ext.billingVersion"
     implementation project(':capacitor-android')
 }
 
 apply from: 'capacitor.build.gradle'
+
+// nothing for Google Play while a legal page has a gap or nobody has checked it (recht/angaben.json)
+tasks.register('rechtPruefen', Exec) {
+    commandLine 'node', "$rootDir/../../recht/bauen.js", '--pruefen'
+}
+// nor with a page that has no account, or only the practice server (mobil/web.js)
+tasks.register('kontoPruefen', Exec) {
+    commandLine 'node', "$rootDir/../web.js", '--pruefen'
+}
+tasks.matching { it.name in ['packageRelease', 'packageReleaseBundle'] }.configureEach { dependsOn 'rechtPruefen', 'kontoPruefen' }
