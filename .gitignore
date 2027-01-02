@@ -23,5 +23,6 @@ mobil/test.log
 *.keystore
 # the app with an account, and the addresses of a real server
 dist-konto/
+dist-vorschau/
 server/echt.json
 server/.env

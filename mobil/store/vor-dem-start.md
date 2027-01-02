@@ -4,7 +4,7 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 
 ## Entschieden
 
-- Kostenlos: Tafel, mitgelieferte Übungen, bis zu 10 eigene Einträge. Im Abo: beliebig viele Einträge und Abgleich.
+- Kostenlos: Tafel, Trainingsplan, bis zu 10 eigene Einträge. Im Abo: beliebig viele Einträge, Spielsysteme und Abgleich.
 - 119,99 € im Jahr mit 14 Tagen Probe, 11,99 € im Monat.
 - Ausprobieren ohne Konto. Anmelden mit E-Mail und Code, ohne Passwort.
 - Nach dem Abo bleibt alles lesbar und exportierbar.

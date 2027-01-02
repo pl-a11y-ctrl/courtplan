@@ -134,6 +134,7 @@ function openVideo(it){
 // ---------- add or change a video
 let VF=null;
 function openVForm(it,file){
+ if(!it&&aboSperre('items',1,()=>openVForm(it,file)))return;
  stopM();vpOff(dlg);
  const v=it&&it.vid||{},m=it||{title:'',cat:VCATS[0],level:'U10',players:'',minutes:10,desc:'',points:[]};
  const F=VF={it,src:v.src||'file',file:null,thumb:it&&it.thumb||'',cover:it&&it.cover||null,dur:v.dur||0,cut:vCut(v),shot:null,ok:false,busy:false,dirty:false};

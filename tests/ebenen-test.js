@@ -5,7 +5,7 @@
 // Ends with ALL LAYER CHECKS PASSED, or exit 1.
 const fs=require('fs'),path=require('path'),serve=require('./serve');
 const rd=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8');
-const E=new Function(rd('a1.js')+rd('a2.js')+rd('a9.js')+'\nreturn {layerMarkup,normFrame,layerOf,zRank,SAMPLES,ACTIONS,diagramSVG};')();
+const E=new Function(rd('a1.js')+rd('a2.js')+'\nreturn {layerMarkup,normFrame,layerOf,zRank,diagramSVG};')();
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 
 // ---------- the rules
@@ -36,10 +36,6 @@ const base=()=>({tokens:[{id:'o1',t:'o',n:'1',x:40,y:40},{id:'o2',t:'o',n:'2',x:
  ok(Math.max(at(s,'o1'),at(s,'o2'),at(s,'k1'),at(s,'b'))<Math.min(at(s,'m1'),at(s,'f1')),'everything turned round: figures under, lines over');}
 {const f=base();f.tokens[0].z='b';f.tokens[1].z='nope';f.lines[0].z={};f.lines[1].z='f';const n=E.normFrame(JSON.parse(JSON.stringify(f)));
  ok(n.tokens[0].z==='b'&&!('z' in n.tokens[1])&&!('z' in n.lines[0])&&n.lines[1].z==='f','old and foreign data: only "f" and "b" are kept');}
-// the built-in plays and actions have no layer: not one of them changes
-{let n=0,bad=0;for(const it of [...E.SAMPLES,...E.ACTIONS])for(const f of it.diagram.frames||[]){n++;const g=JSON.parse(JSON.stringify(f));
-  if(/"z":/.test(JSON.stringify(g)))bad++}
- ok(n>100&&!bad,`built-in diagrams: no layer set anywhere (${n} steps)`);}
 
 // ---------- the editor
 async function editor(){

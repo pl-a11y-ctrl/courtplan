@@ -60,7 +60,7 @@ async function offline(br,url){
  await p.goto(url+'#tafel');await swReady(p);await p.waitForTimeout(500);
  await ctx.setOffline(true);await p.reload();await p.waitForTimeout(900);
  ok(await p.isVisible('#board')&&await p.evaluate(()=>document.querySelectorAll('#board [data-tk]').length>0),'offline: the board starts');
- await go(p,'bibliothek');ok(await p.evaluate(()=>document.querySelectorAll('#lib-grid .card').length>10),'offline: the library works');
+ await go(p,'bibliothek');ok(await p.evaluate(()=>/Noch nichts in der Bibliothek/.test(document.querySelector('#lib-grid').textContent)),'offline: the library works');
  await go(p,'training');ok(await p.evaluate(()=>!!document.querySelector('#tr .plist')),'offline: training works');
  const f=await p.evaluate(async()=>{await Promise.all(['400 16px Figtree','600 16px Figtree','700 16px "Barlow Condensed"'].map(x=>document.fonts.load(x).catch(()=>null)));
   return [...document.fonts].filter(x=>x.status==='loaded').map(x=>x.family+' '+x.weight)});
@@ -161,7 +161,7 @@ async function back(br,url){
  ok(await p.evaluate(()=>document.querySelector('#savedlg').open),'back: the save window is open');
  await p.goBack();await p.waitForTimeout(400);
  ok(await p.evaluate(()=>!document.querySelector('#savedlg').open&&location.hash==='#tafel'),'back: Zurück closes it and stays on the board');
- await go(p,'bibliothek');await p.click('#lib-grid .card');await p.waitForTimeout(300);
+ await p.evaluate(()=>put('items',{id:'own1',kind:'drill',title:'Eigene',cat:'Passen',level:'U10',minutes:5,points:[],diagram:{court:'half',frames:[{tokens:[],lines:[]}]},updated:1}));await go(p,'bibliothek');await p.click('#lib-grid .card');await p.waitForTimeout(300);
  ok(await p.evaluate(()=>document.querySelector('#dlg').open),'back: an entry is open');
  await p.keyboard.press('Escape');await p.waitForTimeout(400);
  await p.goBack();await p.waitForTimeout(500);

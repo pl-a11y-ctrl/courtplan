@@ -632,7 +632,7 @@ function vSaveNow(){
  VS.big=0;put('videos',clone(it));
 }
 function vRefresh(){const v=$('#vempty');if(v&&!v.hidden&&view==='video')vSavedList()}
-function vBoardOf(it){return {court:it.court==='full'?'full':'half',frames:(Array.isArray(it.scenes)?it.scenes:[]).map(f=>({...normFrame(clone(f)),id:f.id||'s'+uid(),t0:num(f.t0),t1:num(f.t1,num(f.t0)+4),freeze:num(f.freeze),reveal:num(f.reveal,600)})),cur:0,editId:null,sampleOf:null,meta:META0()}}
+function vBoardOf(it){return {court:it.court==='full'?'full':'half',frames:(Array.isArray(it.scenes)?it.scenes:[]).map(f=>({...normFrame(clone(f)),id:f.id||'s'+uid(),t0:num(f.t0),t1:num(f.t1,num(f.t0)+4),freeze:num(f.freeze),reveal:num(f.reveal,600)})),cur:0,editId:null,meta:META0()}}
 async function vFinger(file){
  const MB=1<<20,a=await file.slice(0,MB).arrayBuffer(),b=file.size>MB?await file.slice(Math.max(MB,file.size-MB)).arrayBuffer():new ArrayBuffer(0),
   u=new Uint8Array(a.byteLength+b.byteLength+16);u.set(new Uint8Array(a),0);u.set(new Uint8Array(b),a.byteLength);new DataView(u.buffer).setFloat64(u.length-8,file.size);
@@ -658,7 +658,7 @@ async function vOpenFile(file){
  if(want&&it&&it.media&&it.media.fp!==fp){
   VS.pend={file,url,fp,meta,it};
   vErr(`Diese Datei passt nicht zu „${esc(it.title||'Video')}“ (anderer Inhalt oder andere Länge). Die Zeichnungen liegen dann womöglich falsch.<div class="row"><button class="btn" id="v-anyway">Trotzdem verwenden</button><button class="btn ghost" id="v-asnew">Als neues Video</button></div>`);return}
- if(!it)it=vNewItem(file,fp,meta);
+ if(!it){if(aboSperre('videos',1)){URL.revokeObjectURL(url);return}it=vNewItem(file,fp,meta)}
  vUse(it,file,url,fp,meta);
 }
 function vNewItem(file,fp,meta){return {id:'v'+uid(),kind:'video',title:file.name.replace(/\.[^.]+$/,'').slice(0,80)||'Video',createdAt:Date.now(),updatedAt:Date.now(),court:'half',standard:'fiba',side:'rechts',
@@ -676,7 +676,7 @@ function vUse(it,file,url,fp,meta){
 }
 function vClose(){
  vSaveNow();vPause();vCalCancel(true);VS.tok++;if(VS.url)URL.revokeObjectURL(VS.url);
- VS.it=null;VS.url=null;vv.removeAttribute('src');vv.load();B={court:'half',frames:[],cur:0,editId:null,sampleOf:null,meta:META0()};undo=[];redo=[];selId=null;
+ VS.it=null;VS.url=null;vv.removeAttribute('src');vv.load();B={court:'half',frames:[],cur:0,editId:null,meta:META0()};undo=[];redo=[];selId=null;
  $('#vthumbs').innerHTML='';vShowEmpty();
 }
 
@@ -684,7 +684,7 @@ function vClose(){
 function vEnter(){
  if(VX)return;
  VX={saved:{B,undo,redo,selId,tool}};
- B=VS.it?vBoardOf(VS.it):{court:'half',frames:[],cur:0,editId:null,sampleOf:null,meta:META0()};undo=VS.undo;redo=VS.redo;selId=null;vCourtNow='';
+ B=VS.it?vBoardOf(VS.it):{court:'half',frames:[],cur:0,editId:null,meta:META0()};undo=VS.undo;redo=VS.redo;selId=null;vCourtNow='';
  const sb=$('#selbox');$('#vmain .side').prepend(sb);
  setTool(VTOOLS.some(t=>t[0]===tool)?tool:'sel',true);
  dlGet();
@@ -832,10 +832,10 @@ function vOtherSide(){
 }
 
 // ---------- library: put a play into the video, and the video's scenes onto the board
-function vLibItems(){return [...S.items,...libSamples().filter(s=>!S.items.some(i=>i.id===s.id))].filter(i=>i&&i.diagram)}
+function vLibItems(){return S.items.filter(i=>i&&i.diagram)}
 function vFillLib(){
  const sel=$('#vl-item'),cur=sel.value,L=vLibItems();
- sel.innerHTML='<option value="">Spielzug wählen…</option>'+L.map(i=>`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.title||'Ohne Titel')}${i.sample?' (Beispiel)':''}</option>`).join('');vFillSteps();
+ sel.innerHTML='<option value="">Spielzug wählen…</option>'+L.map(i=>`<option value="${esc(i.id)}"${i.id===cur?' selected':''}>${esc(i.title||'Ohne Titel')}</option>`).join('');vFillSteps();
 }
 function vFillSteps(){const it=findItem($('#vl-item').value),n=it?normDiagram(it.diagram).frames.length:0;$('#vl-step').innerHTML=n?Array.from({length:n},(_,i)=>`<option value="${i}">Schritt ${i+1}</option>`).join(''):'<option value="">–</option>';$('#vl-ins').disabled=!n}
 function vInsertPlay(){
@@ -959,7 +959,7 @@ $('#vempty').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(b.dataset.vshare){const it=S.videos.find(v=>v.id===b.dataset.vshare);if(it)expSave(expData({videos:[it.id]}),it.title||'Video')}
  else if(b.dataset.vdel){const it=S.videos.find(v=>v.id===b.dataset.vdel);if(!it)return;drop('videos',it.id);vSavedList();toast(`„${it.title||'Video'}“ gelöscht`,{label:'Rückgängig',fn:()=>{put('videos',it);vSavedList()}})}
  else if(b.id==='v-anyway'&&VS.pend){const p=VS.pend;VS.pend=null;vUse(p.it,p.file,p.url,p.fp,p.meta)}
- else if(b.id==='v-asnew'&&VS.pend){const p=VS.pend;VS.pend=null;vUse(vNewItem(p.file,p.fp,p.meta),p.file,p.url,p.fp,p.meta)}});
+ else if(b.id==='v-asnew'&&VS.pend){if(aboSperre('videos',1))return;const p=VS.pend;VS.pend=null;vUse(vNewItem(p.file,p.fp,p.meta),p.file,p.url,p.fp,p.meta)}});
 vv.addEventListener('error',()=>{if(VS.it&&vv.getAttribute('src'))toast('Dieses Format kann der Browser nicht abspielen. Bitte als MP4 speichern.')});
 $('#vp-play').addEventListener('click',vPlay);
 $('#vp-back').addEventListener('click',()=>{vPause();vSeek(vT()-1/(VS.fps||30))});$('#vp-fwd').addEventListener('click',()=>{vPause();vSeek(vT()+1/(VS.fps||30))});

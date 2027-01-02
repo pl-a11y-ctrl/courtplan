@@ -18,7 +18,7 @@ TAKTIKTAFEL
 Zeichne Laufwege, Dribblings, Pässe und Blöcke auf das halbe oder ganze Feld. Leg mehrere Schritte an, tippe auf „Abspielen“, und alle laufen los.
 
 BIBLIOTHEK
-51 Übungen, Spielzüge und Actions sind schon dabei. Deine eigenen kommen dazu, auch als Video, das du auf die richtige Stelle zuschneidest.
+Sammle deine Übungen, Spielzüge und Actions an einem Ort, auch als Video, das du auf die richtige Stelle zuschneidest.
 
 TRAINING
 Stell dein Training aus Übungen zusammen und sieh sofort, ob die Zeit passt. In der Halle läuft die große Uhr mit und zeigt die Übung Schritt für Schritt.
@@ -36,8 +36,8 @@ OHNE WERBUNG
 Keine Werbung, kein Verkauf deiner Daten.
 
 ABO
-Kostenlos: die Tafel, alle mitgelieferten Übungen und bis zu 10 eigene Einträge.
-Mit Abo: beliebig viele Einträge und der Abgleich zwischen deinen Geräten. 119,99 € im Jahr, die ersten 14 Tage kostenlos, oder 11,99 € im Monat. Das Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
+Kostenlos: die Tafel, der Trainingsplan und bis zu 10 eigene Einträge.
+Mit Abo: beliebig viele Einträge, eigene Spielsysteme und der Abgleich zwischen deinen Geräten. 119,99 € im Jahr, die ersten 14 Tage kostenlos, oder 11,99 € im Monat. Das Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
 
 **Kategorie:** Sport · **Sprache:** Deutsch · **Preis:** kostenlos laden, Abo in der App
 

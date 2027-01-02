@@ -8,13 +8,14 @@ const blockFrom=it=>({id:uid(),itemId:it.id,title:it.title,cat:it.cat||'Spielfor
 function touchPlan(p,delay=700){p.updated=Date.now();put('plans',p,delay)}
 function addToPlan(p,it){blocksOf(p).push(blockFrom(it));touchPlan(p,0);if(view==='training'&&curPlan===p.id){renderSum();renderBlocks();renderPlanList()}}
 function newPlan(blocks=[],extra={}){
+ if(aboSperre('plans',1,()=>newPlan(blocks,extra)))return null;
  const p={id:uid(),title:'Training am '+fmtDate(todayStr(),{day:'2-digit',month:'2-digit'}),date:todayStr(),start:'18:00',team:'',target:90,focus:'',notes:'',blocks,updated:Date.now(),...extra};
  put('plans',p);curPlan=p.id;ls.set('courtplan.curPlan',curPlan);
  if(view!=='training')location.hash='training';else renderTraining();
  return p;
 }
 function fromTemplate(){
- const blocks=TEMPLATE.blocks.map(([k,m,cat])=>{const it=SAMPLES.find(s=>s.id===k);return it?{...blockFrom(it),minutes:m}:{id:uid(),itemId:null,title:k,cat:cat||'Spielform',minutes:m,note:''}});
+ const blocks=TEMPLATE.blocks.map(([title,minutes,cat])=>({id:uid(),itemId:null,title,cat,minutes,note:''}));
  newPlan(blocks,{title:TEMPLATE.title,team:TEMPLATE.team,focus:TEMPLATE.focus});
 }
 function renderTraining(){
@@ -147,7 +148,7 @@ function copyPlan(){
  try{navigator.clipboard.writeText(text).then(()=>toast('Plan als Text kopiert'),()=>showCopyFallback(text))}catch(e){showCopyFallback(text)}
 }
 function sharePlan(){const p=planById(curPlan);if(p)expSave(expData({plans:[p.id]}),p.title||'Training')}
-function dupPlan(){const p=planById(curPlan);if(!p)return;const cp={...clone(p),id:uid(),title:(p.title||'Training')+' (Kopie)',date:todayStr(),updated:Date.now()};cp.blocks=blocksOf(cp).map(b=>({...b,id:uid()}));put('plans',cp);curPlan=cp.id;ls.set('courtplan.curPlan',curPlan);renderTraining();toast('Plan dupliziert')}
+function dupPlan(){const p=planById(curPlan);if(!p||aboSperre('plans',1,dupPlan))return;const cp={...clone(p),id:uid(),title:(p.title||'Training')+' (Kopie)',date:todayStr(),updated:Date.now()};cp.blocks=blocksOf(cp).map(b=>({...b,id:uid()}));put('plans',cp);curPlan=cp.id;ls.set('courtplan.curPlan',curPlan);renderTraining();toast('Plan dupliziert')}
 function delPlan(){const p=planById(curPlan);if(!p)return;drop('plans',p.id);curPlan=null;renderTraining();toast(`„${p.title||'Plan'}“ gelöscht`,{label:'Rückgängig',fn:()=>{put('plans',p);curPlan=p.id;if(view==='training')renderTraining()}})}
 let edDirty=false;
 function refresh(col){

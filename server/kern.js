@@ -20,7 +20,7 @@ class Kern{
    if(!old&&weg){add({rev:0});continue}
    if(!weg&&!darf){add({fehler:'abo'});continue}
    if(old&&old.rev!==(a.rev||0)){add({konflikt:pub(old)});continue}
-   if(!weg&&Buffer.byteLength(JSON.stringify(a.data))>1e6){add({fehler:'gross'});continue}
+   if(!weg&&new TextEncoder().encode(JSON.stringify(a.data)).length>1e6){add({fehler:'gross'});continue}
    if(!weg&&(!old||old.del)&&[...K.e.values()].filter(e=>!e.del).length>=5000){add({fehler:'voll'});continue}
    K.e.set(k,{col:a.col,id:a.id,rev:++K.stand,at:Math.min(Math.max(a.at||0,0),Date.now()+3e5),del:weg,data:weg?null:a.data});add({rev:K.stand})}
   return {ergebnis:out,stand:K.stand}}
@@ -30,4 +30,4 @@ class Kern{
   const old=this.a.get(u);if(!old||old.hash===hash||bis>=old.bis)this.a.set(u,{plan,status,bis,probe,hash});return 'ok'}
  weg(u){this.k.delete(u);this.a.delete(u)}
 }
-module.exports={Kern,canon};
+if(typeof module!=='undefined')module.exports={Kern,canon};

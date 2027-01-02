@@ -14,4 +14,14 @@ Das braucht Node 24, Java 21 und das Android-SDK (`ANDROID_HOME`). Ohne das alle
 - `test.js`: prüft die Test-App auf einem Gerät oder Emulator (`node test.js bilder`)
 - `store/`: Texte und Antworten für Google Play, Entwurf der Datenschutzseite, offene Punkte vor dem Start mit Konto und Abo
 
+## Mit Konto und Abo
+
+Die Version zum Ausprobieren braucht keinen Server und kein Google: Der Code ist immer 123456, Kaufen kostet nichts.
+
+```bash
+KONTO_DATEI=server/vorschau.json sh build.sh && cd mobil && COURTPLAN_WEB=../dist-vorschau npm run apk
+```
+
+Für Google Play baust du mit `server/echt.json` und `COURTPLAN_WEB=../dist-konto`. Der Bau bricht ab, solange das Konto fehlt oder eine Rechtsseite Lücken hat. `android/…/Abo.java` holt Preise und Käufe von Google Play.
+
 Die Test-App heißt „Courtplan Test“ und steht neben der aus dem Store. Ihre Daten sind getrennt.

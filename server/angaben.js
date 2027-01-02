@@ -8,4 +8,5 @@ if(!/^[\w.-]{6,}$/.test(k))die('key fehlt (der öffentliche Schlüssel, „anon�
 let role='';try{role=JSON.parse(Buffer.from(k.split('.')[1],'base64url')).role}catch(e){}
 if(/^sb_secret_/.test(k)||role==='service_role')die('Das ist der geheime Schlüssel. Er darf nie in die App. Nimm den öffentlichen („anon“ oder „publishable“).');
 const local=/localhost/.test(u);
-console.log(process.argv[3]==='url'?u:JSON.stringify({url:u,key:k,...(local?{uebung:true}:{})}));
+if(d.intern)console.log(process.argv[3]==='url'?'':JSON.stringify({url:u,key:k,uebung:true,intern:true}));
+else console.log(process.argv[3]==='url'?u:JSON.stringify({url:u,key:k,...(local?{uebung:true}:{})}));

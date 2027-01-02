@@ -7,6 +7,7 @@ function koSet(s){KO.s=s;if(s)ls.set(KO.key,s);else try{localStorage.removeItem(
 function koTell(){for(const f of KO.on)try{f()}catch(e){console.error(e)}}
 // one question to the server: {ok,st,d}; st 0 means no connection
 async function koAsk(path,body,o={}){
+ if(KONTO.intern)return ktUebung(path,body||{},o.token);   // the version to try out: the server is part of the page
  const c=new AbortController(),t=setTimeout(()=>c.abort(),o.ms||20000);
  try{const h={apikey:KONTO.key,'Content-Type':'application/json'};if(o.token)h.Authorization='Bearer '+o.token;
   const r=await fetch(KONTO.url+path,{method:'POST',headers:h,body:JSON.stringify(body||{}),signal:c.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
@@ -76,18 +77,25 @@ async function koStand(){
 }
 // runs until the end the server named; without a network for at most 30 days after the last answer
 const aboAktiv=()=>{const s=KO.s,a=s&&s.abo;return !!(a&&a.aktiv&&a.bis>Date.now()&&Date.now()-num(s.gefragt)<30*864e5)};
-// own entries; the samples of Courtplan do not count
-const aboZahl=()=>COLS.reduce((n,c)=>n+S[c].filter(o=>o&&!o.sample).length,0);
-const aboFrei=(n=1)=>!KONTO||aboAktiv()||aboZahl()+n<=FREI;
+// own entries; the playing systems (only with a subscription) do not count
+const aboZahl=()=>COLS.reduce((n,c)=>n+(c==='systems'?0:S[c].filter(o=>o&&!o.sample).length),0);
+const aboFrei=(n=1,col='items')=>!KONTO||aboAktiv()||(col!=='systems'&&aboZahl()+n<=FREI);
+// before something new is made: true = stop, the right page opens and „weiter“ goes on once that is settled
+function aboSperre(col,n,weiter){
+ if(!KONTO)return false;
+ if(!KO.s&&!KT.ohne){ktOpen('mail',{grund:col==='systems'?'system':'speichern',weiter});return true}
+ if(aboFrei(n,col))return false;
+ ktOpen('abo',{grund:col==='systems'?'system':'voll',weiter,n});return true;
+}
 // a purchase of the Android app goes to the server, which asks Google
 async function aboMelden(token){const r=await koCall('/functions/v1/abo-pruefen',{token},{ms:40000});
  if(!r.ok)return !r.st?'netz':r.st===401?'ende':KOM[r.d&&r.d.fehler]?r.d.fehler:'server';await koStand();abSoon(0);return ''}
 // prices, buying and finding earlier purchases: only where Google Play is there (mobil/…/Abo.java). Google shows its own window.
-const aboDa=()=>!!KONTO&&NATIVE;
+const aboDa=()=>!!KONTO&&!KONTO.intern&&NATIVE;
 async function koHash(t){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
-async function aboPreise(){if(!aboDa())return null;try{const r=await nat('preise',{},'Abo');return Array.isArray(r.plaene)?r.plaene.filter(p=>p.plan==='monat'||p.plan==='jahr'):null}catch(e){return null}}
+async function aboPreise(){if(KONTO.uebung&&!NATIVE||KONTO.intern)return [{plan:'jahr',preis:'119,99 €',betrag:119.99,waehrung:'EUR',probe:KO.s&&KO.s.abo?0:14},{plan:'monat',preis:'11,99 €',betrag:11.99,waehrung:'EUR',probe:0}];if(!aboDa())return null;try{const r=await nat('preise',{},'Abo');return Array.isArray(r.plaene)?r.plaene.filter(p=>p.plan==='monat'||p.plan==='jahr'):null}catch(e){return null}}
 // '' done, 'zu' closed by the person, 'offen' paid later (the purchase reports itself), else a message
-async function aboKaufen1(plan){if(!aboDa()||!KO.s)return 'server';let r;try{r=await nat('kaufen',{plan,konto:await koHash(KO.s.uid)},'Abo')}catch(e){return 'server'}
+async function aboKaufen1(plan){if(KONTO.intern&&KO.s)return aboMelden(`uebung-${plan==='jahr'&&!KO.s.abo?'probe':plan}-${uid()}`);if(!aboDa()||!KO.s)return 'server';let r;try{r=await nat('kaufen',{plan,konto:await koHash(KO.s.uid)},'Abo')}catch(e){return 'server'}
  return r.stand==='gekauft'?aboMelden(r.token):r.stand==='zu'?'zu':r.stand==='offen'?'offen':'server'}
 async function aboHolen(){if(!aboDa()||!KO.s)return 'kein_kauf';let r;try{r=await nat('kaeufe',{},'Abo')}catch(e){return 'server'}
  let e='kein_kauf';for(const t of r.token||[]){e=await aboMelden(t);if(!e)return ''}return e}

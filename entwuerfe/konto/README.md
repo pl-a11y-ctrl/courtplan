@@ -7,3 +7,5 @@ Bilder erzeugen, nach `sh build.sh`:
 ```bash
 node entwuerfe/konto/bilder.js bilder
 ```
+
+Gewählt: **B Karten**, ohne den Schritt „Zeichne deinen ersten Laufweg“. Ein Spielsystem anlegen geht nur mit Abo. Eingebaut in `src/k3.js` und `src/konto.html`.

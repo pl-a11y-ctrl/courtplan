@@ -116,7 +116,9 @@ async function job(br,d,q,preset,video){
   if(await tap('#b-save')){await check('Speichern-Fenster');await esc()}
   if(await tap('#tools .more')){await check('Menü Weitere');await esc()}
   if(await tap('#hud-open')){await check('Ansicht anpassen');await esc();if(await p.locator('#hud:not([hidden])').count())await tap('#hud-open')}
-  await go('bibliothek');await check('Bibliothek');
+  // empty at first, then with own entries
+  await go('bibliothek');if(theme==='light'){await check('Bibliothek leer');await p.evaluate(L=>{L.forEach(o=>put('items',o));renderLib()},require('./uebungen')());await p.waitForTimeout(150)}
+  await check('Bibliothek');
   // the storage window and the import preview (App task 5)
   if(await tap('#status')){await check('Speicher-Fenster');await esc()}
   if(await p.locator('#imp-file').count()){await p.setInputFiles('#imp-file',{name:'a.courtplan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({app:'courtplan',format:1,exported:'2026-12-18T10:00:00Z',items:[{id:'g1',kind:'play',title:'Geräte-Prüfung',diagram:{court:'half',frames:[{tokens:[],lines:[]}]},updated:1}],plans:[],videos:[]}))});
@@ -150,7 +152,7 @@ async function job(br,d,q,preset,video){
  if(!URL&&!fs.existsSync(FILE)){console.log('FAIL file missing '+FILE);process.exit(1)}
  const srv=URL?null:await serve(path.dirname(FILE));if(srv)URL=srv.url+encodeURIComponent(path.basename(FILE));
  console.log('file',srv?FILE:URL);if(SHOTS)fs.mkdirSync(SHOTS,{recursive:true});
- const br=introSeen(await chromium.launch()),video=await makeVideo(br).catch(()=>null);
+ const br=require('./uebungen').brett(introSeen(await chromium.launch())),video=await makeVideo(br).catch(()=>null);
  const jobs=[];
  for(const d of DEVICES){if(QUICK&&!QUICKSET.includes(d.name))continue;if(ONLY&&!d.name.toLowerCase().includes(ONLY.toLowerCase()))continue;
   for(const q of d.pc?[false]:[false,true])for(const preset of d.pc?['Standard']:['Standard','Spielfeldrand'])jobs.push([d,q,preset])}

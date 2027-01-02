@@ -105,13 +105,13 @@ async function connect(){
  for(const k of st.over.keys())schedule(k,0);
 }
 // ---------- export and import: one JSON file with the own entries, plans, video drawings and playing systems
-// (never the video files, never the samples of the app)
+// (never the video files, never the examples older versions had)
 const IOF=1,IO_MAX=20*1024*1024;
 const ioName=t=>String(t||'').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,80)||'courtplan';
 function expData(sel){
  const pick=c=>{const w=sel?(sel[c]||[]):null;return S[c].filter(o=>o&&!o.sample&&(!w||w.includes(o.id))).map(o=>clone(o))};
  const items=pick('items'),plans=pick('plans'),videos=pick('videos'),systems=pick('systems');
- if(sel){// a plan or a system takes along the own entries it uses; the samples are in every Courtplan
+ if(sel){// a plan or a system takes along the own entries it uses
   const need=new Set([...plans.flatMap(p=>(Array.isArray(p.blocks)?p.blocks:[]).map(b=>b&&b.itemId)),...systems.flatMap(syItems)]);
   for(const o of S.items)if(o&&!o.sample&&need.has(o.id)&&!items.some(i=>i.id===o.id))items.push(clone(o))}
  return {app:'courtplan',format:IOF,exported:new Date().toISOString(),items,plans,videos,systems};
@@ -150,7 +150,7 @@ const ioUpd=o=>ioNum(o.updated,0)||ioNum(o.updatedAt,0);
 // an entry: null = broken, false = a sample (dropped without a word)
 function ioItem(o){
  if(!ioObj(o)||!ioId(o.id))return null;
- if(o.sample||SAMPLES.some(s=>s.id===o.id))return false;
+ if(o.sample)return false;
  const film=o.kind==='video',vid=film?ioVid(o):null;if(film?!vid:!ioObj(o.diagram))return null;
  let dg;if(!film)try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
  const cov={};if(film&&ioObj(o.cover))try{cov.cover=vCover(normDiagram(clone(o.cover)))}catch(e){}
@@ -197,6 +197,8 @@ function impPlan(data){
 // merge: new ones come in, for the same id the newer state wins; copy: everything as new entries.
 // The message offers „Rückgängig“, which puts back every touched entry as it was.
 function impApply(data,mode){
+ {const neu=c=>mode==='copy'?data[c].length:data[c].filter(o=>!S[c].some(x=>x.id===o.id)).length,sy=neu('systems'),n=neu('items')+neu('plans')+neu('videos');
+  if((sy&&aboSperre('systems',sy,()=>impApply(data,mode)))||(n&&aboSperre('items',n,()=>impApply(data,mode))))return}
  const before={},touched=[],now=Date.now(),map={};
  for(const c of COLS)before[c]=new Map(S[c].map(o=>[o.id,clone(o)]));
  const ttl=(c,o)=>before[c].has(o.id)?(o.title||'')+' (Kopie)':o.title;
@@ -262,7 +264,7 @@ ioDlg.addEventListener('close',()=>{IO.data=null});
 {const d=$('#dsdlg');d.addEventListener('click',e=>{if(e.target===d||e.target.closest('#ds-x,[data-close-ds]'))d.close()});
  $$('[data-only]',d).forEach(el=>{el.hidden=!el.dataset.only.split(' ').includes(NATIVE?'native':APP_MODE)})}
 $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';impFile(f)});
-{const s=$('#status');s.addEventListener('click',()=>ioOpen('status'));s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ioOpen('status')}})}
+{const s=$('#status');const open=()=>KONTO?ktOpen('konto'):ioOpen('status');s.addEventListener('click',open);s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})}
 // a file dropped on the library is imported; a JSON file dropped anywhere else that nobody takes is imported as well,
 // any other file dropped outside a drop area is ignored instead of replacing the app in the window
 {const hasF=e=>!!(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files'));
@@ -273,7 +275,7 @@ $('#imp-file').addEventListener('change',e=>{const f=e.target.files&&e.target.fi
  addEventListener('dragover',e=>{if(hasF(e)&&!e.defaultPrevented)e.preventDefault()});
  addEventListener('drop',e=>{if(e.defaultPrevented||!hasF(e))return;e.preventDefault();const f=e.dataTransfer.files[0];if(f&&/\.json$/i.test(f.name))impFile(f)});
 }
-const findItem=id=>S.items.find(i=>i.id===id)||SAMPLES.find(i=>i.id===id);
+const findItem=id=>S.items.find(i=>i.id===id);
 const ptsArr=p=>(Array.isArray(p)?p:String(p||'').split('\n')).map(s=>String(s).trim()).filter(Boolean);
 
 // ---------- board
@@ -282,15 +284,15 @@ const HINT={sel:'Figuren ziehen, Linien antippen. Am + in der Mitte ziehen biegt
  move:'Von einer Spielerin zum Zielpunkt ziehen. Gerade gezogen wird der Pfeil gerade, im Bogen gezogen ein leichter Bogen. Danach antippen und am + fein anpassen.',dribble:'Von der Ballführerin aus ziehen. Der Ball geht mit.',pass:'Von der Passgeberin zur Mitspielerin oder ans Ende ihres Laufwegs ziehen.',screen:'Von der Blockstellerin zur Blockposition ziehen, gern bis an die Verteidigerin.',handoff:'Von der Ballführerin zur Mitspielerin ziehen: Sie holt sich den Ball ab. Auf ihrem Laufweg rastet die Übergabe ein, dort bekommt sie den Ball im Vorbeilaufen.',shot:'Von der Werferin Richtung Korb ziehen. Das Ende rastet am Korb ein.',free:'Frei zeichnen, zum Beispiel Räume oder Notizen. Am Ende kurz still halten: Der Strich wird gerade.'};
 const TOKEN_T=new Set(['o','d','b','k','c']);
 const META0=()=>({title:'',kind:'play',cat:'Angriff Mann-Mann',level:'U14',players:'5',minutes:10,desc:'',points:''});
-const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,sampleOf:null,link:null,meta:META0()});
+const blank=(court='half')=>({court,frames:[{tokens:[],lines:[]}],cur:0,editId:null,link:null,meta:META0()});
 function boardFromItem(it,own){
  const n=normDiagram(it.diagram);
- return {court:n.court,frames:clone(n.frames),cur:0,editId:own?it.id:null,sampleOf:it.sample?it.id:null,
+ return {court:n.court,frames:clone(n.frames),cur:0,editId:own?it.id:null,
   meta:{title:it.title||'',kind:normKind(it.kind),cat:catsFor(normKind(it.kind)).includes(it.cat)?it.cat:catsFor(normKind(it.kind))[0],level:LEVELS.includes(it.level)?it.level:'U12',players:it.players||'',minutes:num(it.minutes,10),desc:it.desc||'',points:ptsArr(it.points).join('\n')}};
 }
 function validBoard(b){
  if(!b||!Array.isArray(b.frames)||!b.frames.length||!b.frames.every(f=>f&&Array.isArray(f.tokens)&&Array.isArray(f.lines)))return null;
- return {court:b.court==='full'?'full':'half',frames:b.frames.map(normFrame),cur:Math.max(0,Math.min(num(b.cur),b.frames.length-1)),editId:b.editId||null,sampleOf:b.sampleOf||null,link:b.link||null,meta:{...META0(),...(b.meta||{})}};
+ return {court:b.court==='full'?'full':'half',frames:b.frames.map(normFrame),cur:Math.max(0,Math.min(num(b.cur),b.frames.length-1)),editId:b.editId||null,link:b.link||null,meta:{...META0(),...(b.meta||{})}};
 }
 let B=blank(),tool='sel',selId=null,undo=[],redo=[],drag=null,draft=null,stopPlay=null,playing=false,view='tafel';
 // the video area borrows this editor: while VX is set, B holds the video's scenes and drawing goes to the video
@@ -524,7 +526,7 @@ function setBall(t,on){const f=fr();mutate(()=>{
  b.holder=t.id;b.x=R(t.x+BOFF[0]);b.y=R(t.y+BOFF[1])})}
 function renderBoardInfo(){
  const own=B.editId&&S.items.some(i=>i.id===B.editId);
- $('#ed-info').textContent=B.editId?'Eigener Eintrag: „Änderungen speichern“ überschreibt ihn.':B.sampleOf?'Beispiel aus der Bibliothek: Speichern legt eine eigene Kopie an.':syLinkOf(B)?'Nach dem Speichern steht der Spielzug im Spielsystem.':'Neuer Entwurf: Titel eingeben und speichern.';
+ $('#ed-info').textContent=B.editId?'Eigener Eintrag: „Änderungen speichern“ überschreibt ihn.':syLinkOf(B)?'Nach dem Speichern steht der Spielzug im Spielsystem.':'Neuer Entwurf: Titel eingeben und speichern.';
  $('#f-save').textContent=B.editId?'Änderungen speichern':'In Bibliothek speichern';
  $('#f-copy').hidden=!(B.editId&&own);
 }
@@ -535,10 +537,11 @@ function fillForm(){fillCats();for(const [id,k] of Object.entries(FMAP)){const e
 function saveItem(copy){
  const m=B.meta,title=String(m.title||'').trim();
  if(!title){toast('Bitte zuerst einen Titel eingeben');$('#f-title').focus();return false}
+ if((copy||!B.editId)&&aboSperre('items',1,()=>{if(saveItem(copy))closeSave(true)}))return false;
  const id=B.editId&&!copy?B.editId:uid();
  const it={id,kind:normKind(m.kind),title:copy?title+' (Kopie)':title,cat:m.cat,level:m.level,players:m.players,minutes:Math.max(1,num(m.minutes,10)),desc:m.desc,points:ptsArr(m.points),diagram:{court:B.court,frames:clone(B.frames)},updated:Date.now()};
  if(JSON.stringify(it).length>240000){toast('Das Diagramm ist zu groß. Bitte Freihand-Linien reduzieren');return false}
- put('items',it);B.editId=id;B.sampleOf=null;
+ put('items',it);B.editId=id;
  if(copy){B.meta.title=it.title;fillForm()}
  const sy=sySaved(it);renderBoardInfo();saveDraft();
  if(sy)toast(`Gespeichert und im Spielsystem unter „${sy}“ eingetragen`,{label:'Zum Spielsystem',fn:()=>{location.hash='system'}});else toast(copy?'Als Kopie gespeichert':'In deiner Bibliothek gespeichert',{label:'Ansehen',fn:()=>{location.hash='bibliothek';setTimeout(()=>openItem(id),50)}});
@@ -554,6 +557,8 @@ function loadToBoard(it){const s=snap(true);B=boardFromItem(it,!it.sample);selId
 const OFF={'5-Out':[[75,96],[128,62],[22,62],[140,16],[10,16]],'4-Out 1-In':[[75,96],[128,62],[22,62],[140,16],[54,28]],'Horns':[[75,95],[8,14],[142,14],[52,60],[98,60]],'1-3-1':[[75,96],[24,62],[126,62],[75,58],[120,16]],'Box (Einwurf)':[[104,-4],[52,28],[98,28],[52,58],[98,58]]};
 const DEF={'Mann-Mann':null,'2-3-Zone':[[58,74],[92,74],[32,38],[118,38],[75,26]],'1-3-1-Zone':[[75,86],[30,58],[120,58],[75,24],[75,52]],'1-2-2-Zone':[[75,84],[44,70],[106,70],[46,32],[104,32]]};
 const toCourt=p=>B.court==='full'?[280-p[1],p[0]]:p;
+// what the board shows on the very first start: five players and the ball, nothing drawn yet
+const boardStart=()=>{const b=blank();b.frames[0].tokens=[...OFF['5-Out'].map(([x,y],i)=>O(i+1,x,y)),BL(75,96,'o1')];return b};
 function applyOff(name){const Pp=OFF[name];if(!Pp)return;mutate(()=>{const f=fr();f.tokens=f.tokens.filter(t=>t.t!=='o'&&t.t!=='b');
  Pp.forEach((p,i)=>{const q=toCourt(p);f.tokens.push({id:'o'+(i+1),t:'o',n:String(i+1),x:q[0],y:q[1]})});
  const box=name.startsWith('Box'),q=toCourt([Pp[0][0]+(box?-5.5:3.6),Pp[0][1]+(box?0:-3.6)]);f.tokens.push({id:'b',t:'b',n:'',x:R(q[0]),y:R(q[1]),holder:'o1'})})}

@@ -87,7 +87,8 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `csp-test.js`: die Content-Security-Policy – nur das eigene Skript läuft, nichts geht an andere Adressen, und die App selbst stößt nirgends an die Regel
 - `datenschutz-test.js`: der Datenschutzhinweis im Speicher-Fenster, am Computer, am Handy und in der Claude-Version
 - `onboarding-test.js`: die Einführung beim ersten Start – genau einmal, nie für bisherige Nutzer:innen, Datei beim Start, ohne Speicher, Wischen, Tastatur, weniger Bewegung, 8 Geräte hell und dunkel
-- `beispiele-test.js`: die mitgelieferten Beispiele lassen sich unter „Ansicht anpassen“ → „Bibliothek“ dauerhaft ausblenden – Bibliothek, Übungsauswahl und Video zeigen dann nur eigene Einträge, Pläne mit Beispielen öffnen sie weiter, Voreinstellungen behalten die Wahl, „Auf Standard zurücksetzen“ bringt sie zurück
+- `ohne-beispiele-test.js`: Courtplan bringt keine eigenen Übungen mit – leere Bibliothek, Startaufstellung, Vorlage in Worten, alte Pläne und Systeme behalten die Namen
+- `konto-test.js`, `nutzerfehler-test.js`, `konto-seiten-test.js`, `recht-test.js`: Konto, Abo, Abgleich und Rechtsseiten (`server/README.md`)
 - `glas-test.js`: die Glasflächen, das Lichtband, der Lichtbogen an aktiven Knöpfen und das gläserne Spielfeld als Standard – hell und dunkel, deckend bei mehr Kontrast oder weniger Transparenz, ohne Bewegung bei „Bewegung reduzieren“
 - `videobibliothek-test.js`: die Videobibliothek – Videodatei oder Link anlegen, zuschneiden, ändern, löschen und zurückholen, Abspielen nach dem Neuladen, im Trainingsplan und im Timer, Export ohne Datei, Import mit Prüfung, kaputte Dateien, ohne Speicher, am Computer und am Handy
 - `vorschaubild-test.js`: das Vorschaubild eines Videos auf der Taktiktafel zeichnen – Link und noch nicht gespeicherte Datei, ändern, abbrechen, Zurück-Taste, entfernen, der eigene Tafel-Entwurf bleibt, hell und dunkel, Export und Import, am Computer und am Handy
