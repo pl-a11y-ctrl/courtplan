@@ -194,9 +194,8 @@ $('#lf-level').insertAdjacentHTML('beforeend',LEVELS.map(c=>`<option value="${c}
 $('#lf-q').addEventListener('input',e=>{LF.q=e.target.value;renderLib()});
 $('#lf-cat').addEventListener('change',e=>{LF.cat=e.target.value;renderLib()});
 $('#lf-level').addEventListener('change',e=>{LF.level=e.target.value;renderLib()});
-$('#lf-mine').addEventListener('change',e=>{LF.mine=e.target.checked;renderLib()});
 $('#lf-kind').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;libKind(b.dataset.k);renderLib()});
-$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-vid')openVForm();else if(b.id==='lf-samples'){HUD.lib.samples=true;hudChanged();if(!$('#hud').hidden)hudPanel()}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:'',mine:false});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$('#lf-mine').checked=false;$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
+$('#lib-grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openItem(b.dataset.open);else if(b.id==='lf-vid')openVForm();else if(b.id==='lf-board'){location.hash='tafel'}else if(b.id==='lf-reset'){Object.assign(LF,{q:'',kind:'all',cat:'',level:''});$('#lf-q').value='';$('#lf-cat').value='';$('#lf-level').value='';$$('#lf-kind [data-k]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k==='all'));fillLibCats();renderLib()}});
 $('#lib-new').addEventListener('click',()=>{location.hash='tafel';newBoard()});
 $('#lib-vid').addEventListener('click',()=>openVForm());
 $('#lib-exp').addEventListener('click',expAll);$('#lib-imp').addEventListener('click',impPick);
@@ -223,7 +222,7 @@ $('#tr').addEventListener('change',e=>{if(e.target.dataset.sf)subInput(e.target,
 $('#tr').addEventListener('focusout',()=>{setTimeout(()=>{const ed=$('#p-ed');if(edDirty&&ed&&!ed.contains(document.activeElement)){edDirty=false;renderEditor()}},0)});
 // keyboard
 document.addEventListener('keydown',e=>{
- if($('#intro').open)return;
+ if($('#intro').open||(KONTO&&$('#kto').open))return;
  if(PR.solo){prKeyS(e);return}
  if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key===','){e.preventDefault();$('#hud').hidden?hudOpen():hudClose();return}
  if(!$('#hud').hidden&&$('#hud').contains(e.target))return;
@@ -292,7 +291,7 @@ $('#upd-go').addEventListener('click',updGo);
 $('#upd-x').addEventListener('click',()=>{$('#upd').hidden=true});
 // the back button (Android, browser): opening a window, a sheet, a menu or the settings adds a history entry with the same
 // address (state.cpLayer = how many are open); Zurück closes the top one first. Closed on screen, the entry is taken back.
-const LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
+const KTL=KONTO?['#kto']:[],LAY=[],LAYDEF=[...['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro',...KTL].map(s=>({k:s,open:()=>$(s).open,close:()=>$(s).close()})),
  {k:'sheet',open:()=>sheetOpen(),close:()=>sideSheet(false)},{k:'tmore',open:()=>!$('#tmore').hidden,close:()=>tmClose()},
  {k:'hud',open:()=>!$('#hud').hidden,close:()=>hudClose()},{k:'live',open:()=>!$('#live').hidden,close:()=>closeLive()},{k:'sysheet',open:()=>!$('#sysheet').hidden,close:()=>syBlatt(false)},
  {k:'solo',open:()=>PR.solo,close:()=>prSolo(false)}];
@@ -307,7 +306,7 @@ function layInit(){
  // the layers step through history in place: the browser must not scroll back to a position it kept for the entry
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  const mo=new MutationObserver(laySync);
- for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro'])mo.observe($(s),{attributes:true,attributeFilter:['open']});
+ for(const s of ['#dlg','#savedlg','#iodlg','#instdlg','#dsdlg','#intro',...KTL])mo.observe($(s),{attributes:true,attributeFilter:['open']});
  for(const s of ['#side-tafel','#side-video'])mo.observe($(s),{attributes:true,attributeFilter:['data-sheet']});
  for(const s of ['#tmore','#hud','#live','#out','#sysheet'])mo.observe($(s),{attributes:true,attributeFilter:['hidden']});
  addEventListener('popstate',e=>{
@@ -325,11 +324,11 @@ function fileLaunch(){
   try{const f=await h.getFile();location.hash='bibliothek';impFile(f)}catch(e){}});
 }
 function start(data){
- B=validBoard(data&&data.board)||validBoard(ls.get('courtplan.board',null))||boardFromItem(SAMPLES.find(s=>s.id==='s-horns'),false);
+ B=validBoard(data&&data.board)||validBoard(ls.get('courtplan.board',null))||boardStart();
  icons();setTool('sel',true);resetPlayBtn();
  const go=()=>{addEventListener('hashchange',route);route()};
  // the app draws its pages once the device storage is open (a few milliseconds), so no old list flashes up
- if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{prInit();swInit();layInit();fileLaunch();vfClean();splashRun().then(introMaybe)});return}
+ if(APP_MODE==='app'){setStatus('device');dev.ready=deviceStore();dev.ready.then(go,go).then(()=>{prInit();swInit();layInit();fileLaunch();vfClean();abStart();splashRun().then(introMaybe)});return}
  setStatus('connecting');go();splashRun();
  try{const H=window.claude&&window.claude.hot;H&&H.snapshot&&H.snapshot(()=>({board:boardB()}))}catch(e){}
  connect();

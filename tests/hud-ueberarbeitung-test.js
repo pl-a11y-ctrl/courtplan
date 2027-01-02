@@ -207,7 +207,7 @@ async function panel(br){
 
 (async()=>{
  const srv=await serve();URL=srv.url+'index.html';
- const br=require('./intro-seen')(await chromium.launch());
+ const br=require('./uebungen').brett(require('./intro-seen')(await chromium.launch()));
  try{await saveDlg(br);await toolIcons(br);await hint(br);await phone(br);await panel(br)}
  catch(e){ok(false,'crash: '+e.message)}
  await br.close();srv.close();

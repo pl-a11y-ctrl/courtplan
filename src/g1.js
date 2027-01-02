@@ -43,28 +43,31 @@ function syGet(id){const i=syRaw(id);if(i<0)return null;const y=S.systems[i];if(
 const SYSEEN=new WeakSet();
 const syList=()=>S.systems.map(y=>syGet(y.id)).sort((a,b)=>b.active-a.active||b.updated-a.updated);
 const syCur=()=>SY.cur?syGet(SY.cur):null;
-const syTitle=e=>{const it=e.itemId&&findItem(e.itemId);return it?it.title||'Ohne Titel':e.title};
+const syTitle=e=>{const it=e.itemId&&findItem(e.itemId);return it?it.title||'Ohne Titel':e.title||SYOLD[e.itemId]||''};
+// the examples older versions had: a system that used them keeps their names
+const SYOLD={'s-horns':'Horns – Pick & Roll','s-5out':'5-Out Pass und Schnitt','s-zone':'Gegen die 2-3-Zone: Hoch-Tief','s-box':'Box – Einwurf von der Grundlinie','a-drag':'Drag Screen – Block im Übergang'};
 function touchSys(y,delay=700){
  for(const e of y.entries)if(e.itemId)e.title=syTitle(e);
  y.updated=Date.now();if(JSON.stringify(y).length>240000){toast('Das Spielsystem ist zu groß. Bitte Texte kürzen');return}
  SYSEEN.add(y);put('systems',y,delay);
 }
 const sySystem=(x={})=>sySafe({id:uid(),title:'Spielsystem '+new Date().getFullYear(),active:S.systems.length?0:Date.now(),...x});
-function newSystem(x){const y=sySystem(x);touchSys(y,0);SY.cur=y.id;SY.tab=x?'o':'g';renderSystem();if(!x){const t=$('#sy-title');t.focus();t.select()}return y}
+function newSystem(x){if(aboSperre('systems',1,()=>newSystem(x)))return null;const y=sySystem(x);touchSys(y,0);SY.cur=y.id;SY.tab=x?'o':'g';renderSystem();if(!x){const t=$('#sy-title');t.focus();t.select()}return y}
 function sampleSystem(){
+ if(aboSperre('systems',1,sampleSystem))return;
  const e=(side,grp,itemId,title,call,stat,trig=[],note='')=>({id:uid(),side,grp,itemId,title,call,stat,note,trig:trig.map(([w,t,ref])=>({id:uid(),w,t,ref:ref?'i:'+ref:''}))});
  const y=newSystem({title:'Beispiel: U14',team:'U14',level:'U14',principles:['Tempo nach jedem Ballgewinn','Erst Zone, dann Dreier','Ball nicht länger als 2 Sekunden halten'],
   roles:[['Aufbau, sagt an','Druck auf den Ball'],['Ecke, Schnitte zum Korb','nimmt den Flügel'],['Ecke, Schnitte zum Korb','nimmt den Flügel'],['Block und Kurzpass','Hilfe von der ballfernen Seite'],['Block und Abrollen','schützt den Korb']].map(([o,d])=>({o,d})),
-  entries:[e('o','mann','s-horns','','Horns',2,[['Verteidigung wechselt','Slip, früh zum Korb','a-slip'],['zwei gehen auf den Ball','Short Roll zur Freiwurflinie','a-shortroll'],['Pass zur Großen ist zu','Hand-off auf dem Flügel','a-handoff']]),
-   e('o','mann','s-5out','','Fünf',1,[['Pass wird verhindert','Backdoor','a-backdoor']]),e('o','zone','s-zone','','Zwei-Drei',0,[['Mitte ist offen','Wurf von der Freiwurflinie']]),
-   e('o','fast','a-drag','','Schnell',1,[['kein schneller Abschluss','in Horns aufstellen','s-horns']]),e('o','base','s-box','','Box',2),
+  entries:[e('o','mann',null,'Horns: Pick & Roll an der Spitze','Horns',2,[['Verteidigung wechselt','Slip, früh zum Korb'],['zwei gehen auf den Ball','Short Roll zur Freiwurflinie'],['Pass zur Großen ist zu','Hand-off auf dem Flügel']]),
+   e('o','mann',null,'Alle fünf außen: passen und schneiden','Fünf',1,[['Pass wird verhindert','Backdoor']]),e('o','zone',null,'Gegen die Zone: Ball in die Mitte','Zwei-Drei',0,[['Mitte ist offen','Wurf von der Freiwurflinie']]),
+   e('o','fast',null,'Früher Block im Schnellangriff','Schnell',1,[['kein schneller Abschluss','in Horns aufstellen']]),e('o','base',null,'Einwurf von der Grundlinie aus der Box','Box',2),
    e('d','form',null,'Mann-Mann ab der Mittellinie','Mann',2,[],'Druck auf den Ball, ein Pass entfernt im Passweg.'),
    e('d','pnr',null,'Seitlicher Pick & Roll: nach außen drängen','Außen',1,[['Block am Ball in der Mitte','kurz heraustreten und zurück']],'Nicht in die Mitte lassen.'),
    e('d','help',null,'Hilfe kommt von der ballfernen Seite','Hilfe',1,[['Ball in der Zone','unterste Helferin stoppt, alle rücken nach']]),e('d','back',null,'Erst Korb, dann Ball','Zurück',2,[['Wurf geht weg','zwei laufen sofort zurück']])],
   trig:{o:[{w:'Ballgewinn',t:'zuerst Schnellangriff'}],d:[]}});
  toast(`„${y.title}“ angelegt. Alles lässt sich ändern`);
 }
-function dupSystem(){const y=syCur();if(!y)return;newSystem({...clone(y),id:uid(),title:(y.title||'Spielsystem')+' (Kopie)',active:0});toast('Spielsystem dupliziert')}
+function dupSystem(){const y=syCur();if(!y)return;if(newSystem({...clone(y),id:uid(),title:(y.title||'Spielsystem')+' (Kopie)',active:0}))toast('Spielsystem dupliziert')}
 function delSystem(){
  const y=syCur();if(!y)return;const was=syList()[0]===y;drop('systems',y.id);SY.cur=null;
  const n=syList()[0];if(was&&n){n.active=Date.now();touchSys(n,0)}
@@ -134,7 +137,7 @@ function renderSystem(){
   <ul class="syprin" aria-label="Prinzipien">${syPrin(y)}</ul><div class="seg sytabs" role="group" aria-label="Teile des Systems">${Object.entries(SYT).map(([t,n])=>`<button data-tab="${t}" data-k="b${t}" aria-pressed="${t===SY.tab}">${n}</button>`).join('')}</div>
   ${SY.tab==='t'?syTabT(y):SY.tab==='g'?syTabG(y):sySide(y,SY.tab)}
   <div class="pact">${L[0]===y?'':'<button class="btn" id="sy-act">Als aktuelles System</button>'}<button class="btn" id="sy-copy" data-ic="copy">Als Text kopieren</button><button class="btn" id="sy-share" data-ic="share">Als Datei teilen</button><button class="btn" id="sy-dup">Duplizieren</button><button class="btn ghost danger" id="sy-del" data-ic="trash">System löschen</button></div></div>`
-  :`<div class="empty"><div><h2>Noch kein Spielsystem</h2><p>Sammle an einem Ort, was deine Mannschaft spielt: Spielzüge aus der Bibliothek, Ansagen, Trigger und Regeln für die Verteidigung. Für die Bank gibt es daraus ein Spielblatt.</p><div class="row"><button class="btn pri" id="sy-new2" data-ic="plus">Neues System</button><button class="btn" id="sy-smp">Beispiel ansehen</button></div></div></div>`);
+  :`<div class="empty"><div><h2>Noch kein Spielsystem</h2><p>Sammle an einem Ort, was deine Mannschaft spielt: Spielzüge aus der Bibliothek, Ansagen, Trigger und Regeln für die Verteidigung. Für die Bank gibt es daraus ein Spielblatt.</p>${KONTO&&!aboFrei(1,'systems')?'<p><b>Ein Spielsystem anlegen gehört zum Abo.</b></p>':''}<div class="row"><button class="btn pri" id="sy-new2" data-ic="plus">Neues System</button><button class="btn" id="sy-smp">Beispiel ansehen</button></div></div></div>`);
  icons(el);
  if(k){const f=k[0]==='#'?k.length>1&&$(k):$(`[data-k="${CSS.escape(k)}"]`,el);if(f)f.focus({preventScroll:true})}
 }
@@ -149,7 +152,7 @@ const syFlip=()=>flip(()=>$('#sy'),'.sye[data-e]','e',renderSystem);
 // ---------- the window of an entry, and of the triggers for the whole system (SY.edit = {y,e} or {y,s})
 const syEd=()=>{const x=SY.edit,y=x&&syGet(x.y);if(!y)return null;if(x.s)return {y,L:y.trig[x.s],s:x.s};const e=y.entries.find(z=>z.id===x.e);return e?{y,e,L:e.trig,s:e.side}:null};
 function syTrigRows(x){
- const own=x.y.entries.filter(e=>e!==x.e&&(e.title||e.itemId)),lib=[...S.items,...libSamples()].filter(i=>i.kind!=='drill');
+ const own=x.y.entries.filter(e=>e!==x.e&&(e.title||e.itemId)),lib=[...S.items].filter(i=>i.kind!=='drill');
  return x.L.map((t,i)=>{const op=(v,n)=>`<option value="${esc(v)}"${v===t.ref?' selected':''}>${esc(n)}</option>`,lost=t.ref&&![...own.map(e=>'e:'+e.id),...lib.map(l=>'i:'+l.id)].includes(t.ref),r=lost&&syRef(x.y,t);
   return `<li data-t="${i}" role="group" aria-label="Trigger ${i+1}"><label>Wenn<input data-tf="w" maxlength="300" value="${esc(t.w)}" autocomplete="off"></label><label>Dann<input data-tf="t" maxlength="300" value="${esc(t.t)}" autocomplete="off"></label><label>Dazu öffnen<select data-tf="ref"><option value="">Nichts</option>${lost?op(t.ref,r?r.title:'Nicht mehr vorhanden'):''}${own.length?`<optgroup label="Aus diesem System">${own.map(e=>op('e:'+e.id,syTitle(e))).join('')}</optgroup>`:''}<optgroup label="Aus der Bibliothek">${lib.map(l=>op('i:'+l.id,l.title||'Ohne Titel')).join('')}</optgroup></select></label><button class="btn icon ghost danger" data-tdel="${i}" aria-label="Trigger ${i+1} entfernen">${ic('x',18)}</button></li>`}).join('');
 }
@@ -203,7 +206,7 @@ dlg.addEventListener('close',()=>{
 // the library, to choose from: what goes with the group first
 function syPick(side,grp){
  const y=syCur();if(!y)return;stopM();VF=null;vpOff(dlg);SY.edit=null;
- const cat=SYC[grp],rank=i=>i.cat===cat?0:1,all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0)),...libSamples()].filter(i=>i.kind!=='drill').sort((a,b)=>rank(a)-rank(b));
+ const cat=SYC[grp],rank=i=>i.cat===cat?0:1,all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0))].filter(i=>i.kind!=='drill').sort((a,b)=>rank(a)-rank(b));
  dlg.setAttribute('aria-label','Zum Spielsystem hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><p class="kick">${SYN[side]}</p><h2>${esc(SYG[side][grp])}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><div class="row sypk"><button class="btn" id="sy-prule">${ic('plus')}Regel in Worten</button><button class="btn" id="sy-pdraw">${ic('plus')}Neu zeichnen</button></div><input type="search" id="pk-q" placeholder="Suchen: Titel oder Kategorie" aria-label="Spielzüge durchsuchen"><ul class="pick" id="pk-list"></ul></div>`;
  const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(i=>!q||(i.title+' '+i.cat+' '+KIND[i.kind]).toLowerCase().includes(q)).map(pickRow).join('')||`<li>${all.length?'Keine Treffer.':'Noch keine eigenen Spielzüge. Zeichne einen neuen oder schreib eine Regel.'}</li>`};

@@ -1,0 +1,22 @@
+<h1>Courtplan-Konto löschen</h1>
+<p>Das geht hier ohne die App. Du bestätigst mit einem Code, den wir dir per E-Mail schicken.</p>
+<h2>Was gelöscht wird</h2>
+<p>Dein Konto und alle Inhalte auf unserem Server: Spielzüge, Übungen, Pläne, Spielsysteme, Video-Zeichnungen und Einstellungen. Aus den Sicherungskopien verschwinden sie spätestens nach 30 Tagen. Behalten müssen wir nur die Kaufbelege (Bestellnummer, Art des Abos, Datum), ohne deine E-Mail-Adresse. Was auf deinen Geräten liegt, bleibt dort.</p>
+<p><strong>Ein laufendes Abo endet dadurch nicht.</strong> Kündige es zuerst bei Google Play unter „Zahlungen und Abos“.</p>
+<form id="f1"><label for="m">Deine E-Mail-Adresse</label><input id="m" type="email" autocomplete="email" required><button>Code schicken</button></form>
+<form id="f2" hidden><label for="c">Der Code aus der E-Mail (6 Ziffern)</label><input id="c" inputmode="numeric" autocomplete="one-time-code" required>
+<label class="k"><input id="s" type="checkbox" required> Ja, mein Konto und alle Inhalte auf dem Server endgültig löschen</label><button>Konto löschen</button></form>
+<p id="e" role="status"></p>
+<p>Klappt das nicht? Schreib an {{E-MAIL}}, wir löschen dein Konto dann für dich.</p>
+<script>
+const Z=ZIEL,$=i=>document.getElementById(i),say=t=>{$('e').textContent=t};let mail='';
+const ask=async(p,b,t)=>{try{const r=await fetch(Z.url+p,{method:'POST',headers:{apikey:Z.key,'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b),credentials:'omit'});return {ok:r.ok,d:await r.json().catch(()=>null)}}catch(e){return {ok:false,netz:true}}};
+const fail=(r,t)=>say(r.netz?'Keine Verbindung. Versuch es gleich noch einmal.':t);
+const run=(f,fn)=>f.addEventListener('submit',async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;say('Einen Moment …');try{await fn()}finally{b.disabled=false}});
+run($('f1'),async()=>{mail=$('m').value.replace(/\s/g,'').toLowerCase();const r=await ask('/auth/v1/otp',{email:mail,create_user:false});
+ // the same words whether there is an account or not
+ if(r.netz){fail(r);return}$('f2').hidden=false;$('c').focus();say('Gibt es zu dieser Adresse ein Konto, ist der Code unterwegs. Er gilt zehn Minuten.')});
+run($('f2'),async()=>{const r=await ask('/auth/v1/verify',{type:'email',email:mail,token:$('c').value.replace(/\D/g,'')});if(!r.ok||!r.d||!r.d.access_token){fail(r,'Der Code stimmt nicht oder ist abgelaufen.');return}
+ const d=await ask('/functions/v1/konto-loeschen',{sicher:true},r.d.access_token);if(!d.ok){fail(d,'Das hat nicht geklappt. Fordere einen neuen Code an oder schreib uns.');return}
+ $('f1').hidden=$('f2').hidden=true;say('Dein Konto ist gelöscht.')});
+</script>

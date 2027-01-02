@@ -89,6 +89,6 @@ async function calm(br){
  ok(n1+n2+n3===0,`reduced motion: nothing moves (${n1}, ${n2}, ${n3})`);ok((await titles(p))[1]===a[0],'reduced motion: the grip works all the same');
  ok(!errs.length,'reduced motion: no page errors '+errs.join(' | '));await ctx.close();
 }
-(async()=>{const br=introSeen(await chromium.launch());
+(async()=>{const br=require('./uebungen').brett(introSeen(await chromium.launch()));
  for(const [n,f] of [['full',full],['gliding',gliding],['calm',calm]])try{await f(br)}catch(e){ok(false,n+': '+e.message.split('\n')[0])}
  await br.close();console.log(fails?fails+' FAILED':'ALL MOTION CHECKS PASSED');process.exit(fails?1:0)})();

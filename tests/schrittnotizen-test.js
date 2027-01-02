@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),fs=require('fs'),introSeen=require('./int
 let fails=0;const ok=(c,m)=>{console.log(c?'ok  ':'FAIL',m);if(!c)fails++};
 // the page as built, with the state of the board readable from the test
 const open=(p,url)=>p.route('**/index.html',async r=>{const a=await r.fetch(),b=await a.text(),k='const fr=()=>B.frames[B.cur];';if(b.split(k).length!==2)throw new Error('board state not found');
- await r.fulfill({response:a,body:b.replace(k,()=>k+"window.fr=fr;for(const [n,g] of Object.entries({B:()=>B,S:()=>S,curPlan:()=>curPlan,planById:()=>planById,libSamples:()=>libSamples,isVid:()=>isVid}))Object.defineProperty(window,n,{get:g});")})}).then(()=>p.goto(url));
+ await r.fulfill({response:a,body:b.replace(k,()=>k+"window.fr=fr;for(const [n,g] of Object.entries({B:()=>B,S:()=>S,curPlan:()=>curPlan,planById:()=>planById,isVid:()=>isVid}))Object.defineProperty(window,n,{get:g});")})}).then(()=>p.goto(url));
 (async()=>{
  const srv=await serve(),br=introSeen(await chromium.launch());
  await Promise.all([['computer',{viewport:{width:1366,height:860}}],['phone',{viewport:{width:390,height:844},hasTouch:true,isMobile:true}]].map(async([name,opts])=>{
@@ -37,7 +37,7 @@ const open=(p,url)=>p.route('**/index.html',async r=>{const a=await r.fetch(),b=
   await p.locator('#lib-grid .card',{hasText:'Notizübung'}).click();const m=()=>p.textContent('#m-note');
   T(await m()==='Tief stehen\nBall sehen?','library: the note under the drawing');await p.click('#m-next');T(await m()==='Endposition halten','library: it goes along with the step');
   T(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'library: nothing sticks out');await p.keyboard.press('Escape');
-  await p.evaluate(()=>openItem(libSamples().find(i=>!isVid(i)).id));T(await p.$$eval('#m-note',e=>e.length)===0,'library: no empty field without notes');await p.keyboard.press('Escape');
+  await p.evaluate(L=>L.forEach(o=>put('items',o)),require('./uebungen')());await p.evaluate(()=>openItem('t-horns'));T(await p.$$eval('#m-note',e=>e.length)===0,'library: no empty field without notes');await p.keyboard.press('Escape');
   // the timer view
   await p.evaluate(()=>{location.hash='training'});await p.waitForTimeout(300);await p.evaluate(()=>{newPlan();addToPlan(planById(curPlan),S.items.find(i=>i.title==='Notizübung'));startLive()});await p.waitForTimeout(400);
   T(await p.isVisible('#l-snote')&&await p.textContent('#l-snote')==='Tief stehen\nBall sehen?','timer view: the note of the first step');
