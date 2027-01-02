@@ -68,6 +68,7 @@ const I={
  crop:'<path d="M7 2.5V17h14.5M2.5 7H17v14.5"/>',
  pause:'<path d="M8 5v14M16 5v14" stroke-width="3"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',
+ ok:'<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.6"/>',
  save:'<path d="M5 4h11.5L20 7.5V20H5z"/><path d="M8.5 4v5h7V4M8.5 20v-6h8v6"/>',
  prev:'<path d="M15 5l-7 7 7 7"/>',next:'<path d="M9 5l7 7-7 7"/>',
  up:'<path d="M12 19V5M6 11l6-6 6 6"/>',down:'<path d="M12 5v14M6 13l6 6 6-6"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',
@@ -257,7 +258,7 @@ const NOTE_MAX=1000,stepNote=f=>f&&typeof f.note==='string'&&f.note.trim()?f.not
 function normFrame(f){
  f=f&&typeof f==='object'?f:{};
  const toks=(Array.isArray(f.tokens)?f.tokens:[]).filter(t=>t&&typeof t==='object'&&t.id!=null)
-  .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkcs'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)})).map(t=>{if(t.t==='s')t.n=clockSec(t.n);if(typeof t.a==='number'&&isFinite(t.a))t.a=Math.round(t.a*10)/10;else delete t.a;return t});
+  .map(t=>({...t,id:String(t.id),t:typeof t.t==='string'&&t.t.length===1&&'odbkcs'.includes(t.t)?t.t:'o',x:num(t.x),y:num(t.y)})).map(t=>{if(t.t==='s')t.n=clockSec(t.n);if('col' in t&&!pCol(t))delete t.col;if(typeof t.a==='number'&&isFinite(t.a))t.a=Math.round(t.a*10)/10;else delete t.a;return t});
  for(const t of toks)if(t.z!=='f'&&t.z!=='b')delete t.z;
  const T=new Map(toks.map(t=>[t.id,t]));
  const nearP=(p,r,ex)=>{let best=null,bd=r;for(const t of toks)if(PEOPLE(t)&&t.id!==ex){const dd=dist(tokPos(t),p);if(dd<=bd){bd=dd;best=t}}return best};
@@ -420,6 +421,10 @@ const hasFace=t=>typeof t.a==='number'&&isFinite(t.a);
 // the arrow the user turns a figure with: sits outside the rim, points where the figure looks
 const rotHandle=a=>`<g class="rh" data-rot="1" transform="rotate(${R(a)})"><path d="M6 0H11" class="rhh"/><path d="M6.6 0H11" class="rhs"/><path d="M10.6-2.6L15 0L10.6 2.6Z" class="rha"/></g>`;
 const faceWedge=a=>`<path class="fc" d="M4.9 0L6.7-1.8V1.8Z" transform="rotate(${R(a)})"/>`;
+// a player can have a colour of her own, for example the one of her jersey (token.col). Only these names are kept; the
+// colours themselves are in the stylesheet (.pc-*), one for light and one for dark courts.
+const PCOL={r:'Rot',b:'Blau',g:'Grün',t:'Türkis',v:'Violett',y:'Gelb',w:'Weiß',s:'Schwarz'};
+const pCol=t=>(t.t==='o'||t.t==='d')&&typeof t.col==='string'&&Object.hasOwn(PCOL,t.col)?t.col:'';
 const TNAME={o:'Angreifer:in',d:'Verteidiger:in',b:'Ball',k:'Hütchen',c:'Trainer:in',s:'Shotclock'};
 // a defender: a crescent whose back looks at the basket, with a small disc for the number in its hollow.
 // rot: degrees; 0 is the back up, as in the half court below the basket.
@@ -441,7 +446,7 @@ function clockMarkup(n){
 }
 function tokenMarkup(t,sel,rot=0,o={}){
  const ty=typeof t.t==='string'&&t.t.length===1&&'odbkcs'.includes(t.t)?t.t:'o';
- const a=`class="tk ${ty}${sel?' on':''}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
+ const pc=pCol(t),a=`class="tk ${ty}${pc?' pc pc-'+pc:''}${sel?' on':''}" data-tk="${esc(t.id)}" transform="translate(${R(t.x)} ${R(t.y)})"`;
  if(ty==='b')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.2" class="ring"/>':''}<circle r="2.2" class="bl"/><circle r="2.2" class="lt"/><path d="M-2.2 0H2.2M0-2.2V2.2M-1.5-1.6Q-.4 0-1.5 1.6M1.5-1.6Q.4 0 1.5 1.6" class="sm"/></g></g>`;
  if(ty==='k')return `<g ${a}><g class="tki"><circle r="5" class="hc"/>${sel?'<circle r="4.6" class="ring"/>':''}<path d="M0-3.2L2.7 2.4H-2.7Z" class="cn"/><path d="M-1.2-.4H1.2" class="cs"/><rect x="-3.4" y="2.2" width="6.8" height="1" rx=".3" class="cn"/></g></g>`;
  if(ty==='s')return `<g ${a}><g class="tki${clockSec(t.n)?'':' zero'}"><rect x="-7.4" y="-6" width="14.8" height="12" class="hc"/>${sel?'<rect x="-8.1" y="-6.4" width="16.2" height="12.8" rx="3.6" class="ring"/>':''}${clockMarkup(t.n)}</g></g>`;
