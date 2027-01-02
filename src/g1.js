@@ -152,7 +152,7 @@ const syFlip=()=>flip(()=>$('#sy'),'.sye[data-e]','e',renderSystem);
 // ---------- the window of an entry, and of the triggers for the whole system (SY.edit = {y,e} or {y,s})
 const syEd=()=>{const x=SY.edit,y=x&&syGet(x.y);if(!y)return null;if(x.s)return {y,L:y.trig[x.s],s:x.s};const e=y.entries.find(z=>z.id===x.e);return e?{y,e,L:e.trig,s:e.side}:null};
 function syTrigRows(x){
- const own=x.y.entries.filter(e=>e!==x.e&&(e.title||e.itemId)),lib=[...S.items].filter(i=>i.kind!=='drill');
+ const own=x.y.entries.filter(e=>e!==x.e&&(e.title||e.itemId)),lib=S.items.filter(i=>i.kind!=='drill'&&!isRule(i));
  return x.L.map((t,i)=>{const op=(v,n)=>`<option value="${esc(v)}"${v===t.ref?' selected':''}>${esc(n)}</option>`,lost=t.ref&&![...own.map(e=>'e:'+e.id),...lib.map(l=>'i:'+l.id)].includes(t.ref),r=lost&&syRef(x.y,t);
   return `<li data-t="${i}" role="group" aria-label="Trigger ${i+1}"><label>Wenn<input data-tf="w" maxlength="300" value="${esc(t.w)}" autocomplete="off"></label><label>Dann<input data-tf="t" maxlength="300" value="${esc(t.t)}" autocomplete="off"></label><label>Dazu öffnen<select data-tf="ref"><option value="">Nichts</option>${lost?op(t.ref,r?r.title:'Nicht mehr vorhanden'):''}${own.length?`<optgroup label="Aus diesem System">${own.map(e=>op('e:'+e.id,syTitle(e))).join('')}</optgroup>`:''}<optgroup label="Aus der Bibliothek">${lib.map(l=>op('i:'+l.id,l.title||'Ohne Titel')).join('')}</optgroup></select></label><button class="btn icon ghost danger" data-tdel="${i}" aria-label="Trigger ${i+1} entfernen">${ic('x',18)}</button></li>`}).join('');
 }
@@ -206,7 +206,7 @@ dlg.addEventListener('close',()=>{
 // the library, to choose from: what goes with the group first
 function syPick(side,grp){
  const y=syCur();if(!y)return;stopM();VF=null;vpOff(dlg);SY.edit=null;
- const cat=SYC[grp],rank=i=>i.cat===cat?0:1,all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0))].filter(i=>i.kind!=='drill').sort((a,b)=>rank(a)-rank(b));
+ const cat=SYC[grp],rank=i=>i.cat===cat?0:1,all=[...[...S.items].sort((a,b)=>(b.updated||0)-(a.updated||0))].filter(i=>i.kind!=='drill'&&!isRule(i)).sort((a,b)=>rank(a)-rank(b));
  dlg.setAttribute('aria-label','Zum Spielsystem hinzufügen');
  dlg.innerHTML=`<div class="mh"><div><p class="kick">${SYN[side]}</p><h2>${esc(SYG[side][grp])}</h2></div><button class="btn icon ghost" data-close aria-label="Schließen">${ic('x')}</button></div><div class="mb"><div class="row sypk"><button class="btn" id="sy-prule">${ic('plus')}Regel in Worten</button><button class="btn" id="sy-pdraw">${ic('plus')}Neu zeichnen</button></div><input type="search" id="pk-q" placeholder="Suchen: Titel oder Kategorie" aria-label="Spielzüge durchsuchen"><ul class="pick" id="pk-list"></ul></div>`;
  const list=()=>{const q=$('#pk-q').value.trim().toLowerCase();$('#pk-list').innerHTML=all.filter(i=>!q||(i.title+' '+i.cat+' '+KIND[i.kind]).toLowerCase().includes(q)).map(pickRow).join('')||`<li>${all.length?'Keine Treffer.':'Noch keine eigenen Spielzüge. Zeichne einen neuen oder schreib eine Regel.'}</li>`};

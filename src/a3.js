@@ -151,11 +151,11 @@ const ioUpd=o=>ioNum(o.updated,0)||ioNum(o.updatedAt,0);
 function ioItem(o){
  if(!ioObj(o)||!ioId(o.id))return null;
  if(o.sample)return false;
- const film=o.kind==='video',vid=film?ioVid(o):null;if(film?!vid:!ioObj(o.diagram))return null;
- let dg;if(!film)try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
+ const film=o.kind==='video',rule=o.kind==='rule',vid=film?ioVid(o):null;if(film?!vid:!rule&&!ioObj(o.diagram))return null;
+ let dg;if(!film&&!rule)try{dg=clone(normDiagram(clone(o.diagram)))}catch(e){return null}
  const cov={};if(film&&ioObj(o.cover))try{cov.cover=vCover(normDiagram(clone(o.cover)))}catch(e){}
  const it={id:o.id,kind:normKind(o.kind),title:ioStr(o.title,200),cat:ioStr(o.cat,80),level:ioStr(o.level,40),players:ioStr(o.players,40),minutes:Math.max(1,num(o.minutes,10)),desc:ioStr(o.desc,20000),
-  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),...cov,vid}:{diagram:dg}),...(ioStr(o.von,40)?{von:ioStr(o.von,40),...(ioId(o.vonId)?{vonId:o.vonId}:{})}:{}),updated:ioNum(o.updated,0)};
+  points:ptsArr(Array.isArray(o.points)?o.points.map(x=>ioStr(x,500)):ioStr(o.points,20000)),...(film?{thumb:vThumbOk(o.thumb),...cov,vid}:rule?{}:{diagram:dg}),...(ioStr(o.von,40)?{von:ioStr(o.von,40),...(ioId(o.vonId)?{vonId:o.vonId}:{})}:{}),updated:ioNum(o.updated,0)};
  return JSON.stringify(it).length>240000?null:it;
 }
 function ioPlan(o){
@@ -163,7 +163,7 @@ function ioPlan(o){
  const bl=Array.isArray(o.blocks)?o.blocks:[];if(bl.length>300)return null;
  return {id:o.id,title:ioStr(o.title,200),date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:todayStr(),start:/^\d{2}:\d{2}$/.test(o.start)?o.start:'18:00',team:ioStr(o.team,120),
   target:Math.min(300,Math.max(10,num(o.target,90))),focus:ioStr(o.focus,200),notes:ioStr(o.notes,20000),
-  blocks:bl.filter(ioObj).map(b=>({id:ioId(b.id)||uid(),itemId:ioId(b.itemId),title:ioStr(b.title,200),cat:ioStr(b.cat,80)||'Spielform',minutes:Math.max(0,Math.min(600,num(b.minutes,10))),note:ioStr(b.note,2000),lines:normLines(b.lines),subs:normSubs(b.subs)})).map(b=>{if(!b.lines.length)delete b.lines;if(!b.subs.length)delete b.subs;return b}),
+  blocks:bl.filter(ioObj).map(b=>({id:ioId(b.id)||uid(),itemId:ioId(b.itemId),title:ioStr(b.title,200),cat:ioStr(b.cat,80)||'Spielform',minutes:Math.max(0,Math.min(600,num(b.minutes,10))),note:ioStr(b.note,2000),lines:normLines(b.lines),subs:normSubs(b.subs),rules:normRules(b.rules)})).map(b=>{if(!b.rules.length)delete b.rules;if(!b.lines.length)delete b.lines;if(!b.subs.length)delete b.subs;return b}),
   updated:ioNum(o.updated,0)};
 }
 function ioVideo(o){

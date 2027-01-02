@@ -30,6 +30,8 @@ Was sich nicht zeichnen lässt (Wurftechnik, Beinarbeit, Ballhandling …), komm
 
 ## Spielsystem
 
+Constraints sind Regeln, die eine Übung verändern (höchstens zwei Dribblings, Überzahl, kleineres Feld). Eigene stehen in der Bibliothek (Einträge mit `kind:'rule'`, ohne Zeichnung), im Training hängt man sie an einen Block, dazu gibt es fertige Vorschläge. Der Block behält eine Kopie (`rules`), ein alter Plan ändert sich also nicht mit. Sie stehen auch in der Timer-Ansicht und im kopierten Text. Das Programm ist `src/r1.js`.
+
 Im Bereich „Spielsystem“ steht, was eine Mannschaft spielt: Spielzüge, Actions und Videos aus der Bibliothek und Regeln in Worten, geordnet nach Spiellagen in Angriff und Verteidigung, jeweils mit Ansage, Stand (Geplant, Im Aufbau, Sitzt) und Triggern („Wenn … dann …“). Dazu kommen Prinzipien und die Rollen der Positionen 1 bis 5. Einträge aus der Bibliothek sind verknüpft, nicht kopiert. „Spielblatt“ zeigt alles kompakt für die Bank und druckt es auf A4. Das Programm ist `src/g1.js`, gespeichert wird in der eigenen Liste `systems`; Export, Import und „Als Datei teilen“ nehmen sie mit.
 
 ## Präsentieren
@@ -82,6 +84,7 @@ Prüfprogramme, die die Seite neu laden, öffnen den Build nicht als Datei, sond
 - `steal-test.js`: Laufweg einer Verteidigerin durch einen Pass – im Auswahl-Fenster „Steal: Ja / Nein“; bei Ja bekommt sie den Ball dort, wo sie den Pass kreuzt, und er läuft mit ihr weiter
 - `uebergabe-test.js`: Übergabe auf den Laufweg – das Ende rastet auf dem Laufweg ein, der Ball wechselt dort im Vorbeilaufen die Hand und bleibt dran, wenn der Laufweg verschoben wird
 - `ebenen-test.js`: Hintergrund oder Vordergrund für jede Figur und jede Linie – Auswahl-Fenster, Zeichenreihenfolge, Speichern und Rückgängig
+- `constraints-test.js`: Constraints – eigene schreiben, im Training an einen Block hängen, Bibliothek, Timer, Textexport, Datei, kaputte Werte
 - `spielerfarben-test.js`: eigene Farben für Angriff und Verteidigung – wählen, in allen Schritten, ganzes Team, Rückgängig, neue Figuren und Aufstellungen, kaputte Werte, Kontrast hell und dunkel
 - `shotclock-test.js`: die Shotclock auf der Tafel – setzen, Sekunden eingeben oder wählen, Grenzen, Rückgängig, herunterlaufen beim Abspielen, kaputte Werte, am Computer und am Handy
 - `spielsystem-test.js`: das Spielsystem – alte Datenbank ohne Verlust erweitern, Spielzüge verknüpfen, Regeln, Trigger, Stand, Reihenfolge, für eine Lage zeichnen, Spielblatt und Druck, Teilen, Import und Kopie, gelöschte Bibliothekseinträge, Claude-Version

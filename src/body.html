@@ -74,10 +74,10 @@
 
 <section id="v-bibliothek" class="view">
  <div class="wrap">
-  <div class="lhead"><div><h1>Bibliothek</h1><p class="sub" id="lib-sub"></p></div><div class="row lact"><button class="btn" id="lib-imp" data-ic="upload">Importieren</button><button class="btn" id="lib-exp" data-ic="download">Exportieren</button><button class="btn" id="lib-vid" data-ic="film">Video hinzufügen</button><button class="btn pri" id="lib-new" data-ic="plus">Neu zeichnen</button></div></div>
+  <div class="lhead"><div><h1>Bibliothek</h1><p class="sub" id="lib-sub"></p></div><div class="row lact"><button class="btn" id="lib-imp" data-ic="upload">Importieren</button><button class="btn" id="lib-exp" data-ic="download">Exportieren</button><button class="btn" id="lib-vid" data-ic="film">Video hinzufügen</button><button class="btn" id="lib-rule" data-ic="plus">Constraint erstellen</button><button class="btn pri" id="lib-new" data-ic="plus">Neu zeichnen</button></div></div>
   <div class="filters">
    <input type="search" id="lf-q" placeholder="Suchen: Titel, Beschreibung, Coaching-Punkte" aria-label="Bibliothek durchsuchen">
-   <div class="seg" id="lf-kind" role="group" aria-label="Typ"><button data-k="all" aria-pressed="true">Alle</button><button data-k="drill" aria-pressed="false">Übungen</button><button data-k="play" aria-pressed="false">Spielzüge</button><button data-k="action" aria-pressed="false">Actions</button><button data-k="video" aria-pressed="false">Videos</button></div>
+   <div class="seg" id="lf-kind" role="group" aria-label="Typ"><button data-k="all" aria-pressed="true">Alle</button><button data-k="drill" aria-pressed="false">Übungen</button><button data-k="play" aria-pressed="false">Spielzüge</button><button data-k="action" aria-pressed="false">Actions</button><button data-k="video" aria-pressed="false">Videos</button><button data-k="rule" aria-pressed="false">Constraints</button></div>
    <select id="lf-cat" aria-label="Kategorie"><option value="">Alle Kategorien</option></select>
    <select id="lf-level" aria-label="Altersstufe"><option value="">Alle Altersstufen</option></select>
   </div>
@@ -256,7 +256,7 @@
 </dialog>
 
 <div id="live" class="live" hidden role="dialog" aria-modal="true" aria-labelledby="l-title">
- <div class="lh"><div><p id="l-plan"></p><h2 id="l-title"></h2><div class="lnote" id="l-note"></div></div><button class="btn" id="l-close">Beenden</button></div>
+ <div class="lh"><div><p id="l-plan"></p><h2 id="l-title"></h2><div class="lnote" id="l-note"></div><ul class="lrules" id="l-rules" aria-label="Constraints" hidden></ul></div><button class="btn" id="l-close">Beenden</button></div>
  <div class="lg">
   <div>
    <p class="lsub" id="l-sub" aria-live="polite" hidden></p>

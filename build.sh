@@ -1,9 +1,9 @@
 #!/bin/sh
 # Builds from src/: index.html (one file, for Claude) and dist/ (the installable app: own fonts, no Claude parts).
 # Scripts: v1-v5 video area (v4 pipette, v5 court lines and scene analysis), a8 court colours,
-# l1 video library, g1 playing system, m1 motion, a7 view settings (HUD), p1 presenting on a second screen, n1 the store app (mobil/), k1 account and subscription, k2 syncing, k3 its pages, k4 the exchange, k0 instead of these in the build without an account, a6 boots the app and comes last. APP_MODE tells the program which of the two it is.
+# l1 video library, r1 constraints, g1 playing system, m1 motion, a7 view settings (HUD), p1 presenting on a second screen, n1 the store app (mobil/), k1 account and subscription, k2 syncing, k3 its pages, k4 the exchange, k0 instead of these in the build without an account, a6 boots the app and comes last. APP_MODE tells the program which of the two it is.
 cd "$(dirname "$0")" || exit 1
-JS="src/a1.js src/n1.js src/m1.js src/a2.js src/a3.js src/a4.js src/l1.js src/a5.js src/g1.js src/v1.js src/v2.js src/v3.js src/v4.js src/v5.js src/a8.js src/a7.js src/s1.js src/p1.js src/k1.js src/k2.js src/k3.js src/k4.js src/a6.js"
+JS="src/a1.js src/n1.js src/m1.js src/a2.js src/a3.js src/a4.js src/l1.js src/a5.js src/r1.js src/g1.js src/v1.js src/v2.js src/v3.js src/v4.js src/v5.js src/a8.js src/a7.js src/s1.js src/p1.js src/k1.js src/k2.js src/k3.js src/k4.js src/a6.js"
 # a few lines in the head run before the first paint (src/early.js): light or dark, and the loading screen (s1).
 # the program: one script at the end of the page. Both checksums go into the app's Content-Security-Policy, so the browser runs
 # these two and nothing else (no other script, no inline handlers, no eval); nothing may be loaded from or sent to

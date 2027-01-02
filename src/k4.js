@@ -11,7 +11,7 @@ async function auCall(f,p){
 }
 // a drill of another coach, cleaned; null when nothing usable is left
 function auDrill(d){
- if(!ioObj(d)||!ioId(d.id)||!ioObj(d.daten))return null;const it=ioItem({...d.daten,id:d.id,sample:false});if(!it||isVid(it)||!String(it.title).trim())return null;
+ if(!ioObj(d)||!ioId(d.id)||!ioObj(d.daten))return null;const it=ioItem({...d.daten,id:d.id,sample:false});if(!it||isVid(it)||isRule(it)||!String(it.title).trim())return null;
  return {id:d.id,name:ioStr(d.name,40)||'Unbekannt',mein:d.mein===true,geholt:num(d.geholt),am:num(d.am),stand:['neu','offen','gesperrt'].includes(d.stand)?d.stand:'',quelle:ioId(d.quelle),it};
 }
 const auList=L=>(Array.isArray(L)?L:[]).map(auDrill).filter(Boolean);
@@ -24,7 +24,7 @@ const auNehmen=id=>koOnce('au'+id,async()=>{
  const it={...d.it,id:uid(),von:d.name,vonId:d.id,updated:Date.now()};put('items',it);refresh('items');return {ok:true,it}});
 // what would go up, for the page that shows it before; else why not
 function auPruefen(it){
- if(!it||isVid(it))return {ok:false,art:'video',msg:AUM.video};if(it.von)return {ok:false,art:'fremd',msg:`Diese Übung ist von ${it.von}. Teile nur, was du selbst gezeichnet hast.`};if(!String(it.title||'').trim())return {ok:false,art:'ungueltig',msg:AUM.ungueltig};
+ if(!it||isVid(it)||isRule(it))return {ok:false,art:'video',msg:AUM.video};if(it.von)return {ok:false,art:'fremd',msg:`Diese Übung ist von ${it.von}. Teile nur, was du selbst gezeichnet hast.`};if(!String(it.title||'').trim())return {ok:false,art:'ungueltig',msg:AUM.ungueltig};
  const g=clone(normDiagram(clone(it.diagram)));if(!g.frames.some(f=>f.tokens.length||f.lines.length))return {ok:false,art:'leer',msg:AUM.leer};
  return {ok:true,daten:{kind:normKind(it.kind),title:it.title,cat:it.cat||'',level:it.level||'',players:it.players||'',minutes:num(it.minutes,10),desc:it.desc||'',points:ptsArr(it.points),diagram:g}};
 }
@@ -45,7 +45,7 @@ const auCard=d=>`<button class="card" data-open="au-${esc(d.id)}" data-au="${esc
 function auSeite(an){
  if(AU.an===an)return;AU.an=an;AU.was=null;$('#v-bibliothek').classList.toggle('au',an);$$('#lf-wo button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.wo==='au')===an));
  const q=$('#lf-q');AU.q0=AU.q0||q.placeholder;q.placeholder=an?'Suchen: Übung, Kategorie, Name':AU.q0;q.setAttribute('aria-label',an?'Austausch durchsuchen':'Bibliothek durchsuchen');
- if(an&&LF.kind==='video')libKind('all');else fillLibCats();renderLib();
+ if(an&&(LF.kind==='video'||LF.kind==='rule'))libKind('all');else fillLibCats();renderLib();
 }
 const auF=ab=>({suche:LF.q,art:LF.kind==='all'?'':LF.kind,kat:LF.cat,...(LF.level?{stufen:['',...LEVELS.slice(0,LEVELS.indexOf(LF.level)+1)]}:{}),sort:AU.sort,ab,anzahl:24});
 // called by drawLib: shows what is there, and asks the server when the filters have changed

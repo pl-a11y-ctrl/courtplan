@@ -52,7 +52,7 @@ const vLen=v=>{const [f,t]=vSpan(v);return Math.max(0,t-f)};
 const vTime=s=>{const n=Math.round(s*10);return Math.floor(n/600)+':'+pad(Math.floor(n/10)%60)+','+n%10};
 
 // the small picture of any entry: the diagram, or the video's picture: drawn on the board, or a frame of the file
-const thumbHTML=it=>{if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{};
+const thumbHTML=it=>{if(isRule(it))return ruleThumb(it);if(!isVid(it))return diagramSVG(it.diagram,0,true);const v=it.vid||{};
  return `<span class="vthm${it.cover?' vd':''}">${it.cover?diagramSVG(it.cover,0,true):it.thumb?`<img src="${esc(it.thumb)}" alt="" decoding="async">`:`<span class="vthp">${ic('film',28)}<small>${esc(v.src==='link'?vHost(v.url):'Video')}</small></span>`}<i>${ic('play',18)}</i>${vLen(v)?`<b>${mmss(Math.round(vLen(v)))}</b>`:it.cover&&v.src==='link'?`<b>${esc(vHost(v.url))}</b>`:''}</span>`};
 
 // plays one part of a video: from the start again, or a stop at the end. The clock of the browser is too coarse for
