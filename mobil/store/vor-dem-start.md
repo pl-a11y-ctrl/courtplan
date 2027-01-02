@@ -4,8 +4,9 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 
 ## Entschieden
 
-- Kostenlos: Tafel, Trainingsplan, bis zu 10 eigene Einträge. Mit Konto auch: Übungen aus dem Austausch übernehmen. Im Abo: beliebig viele Einträge, Spielsysteme, Abgleich und eigene Übungen teilen.
-- 119,99 € im Jahr mit 14 Tagen Probe, 11,99 € im Monat.
+- Kostenlos: Tafel, Trainingsplan, bis zu 10 eigene Einträge. Mit Konto auch: Übungen aus dem Austausch übernehmen. Mit jedem Abo: beliebig viele Einträge und Spielsysteme. Nur mit „Auf allen Geräten“: Abgleich und eigene Übungen teilen.
+- „Nur auf diesem Gerät“, ohne Konto: 59,99 € im Jahr mit 14 Tagen Probe, 5,99 € im Monat.
+- „Auf allen Geräten“, mit Konto: 119,99 € im Jahr mit 14 Tagen Probe, 11,99 € im Monat.
 - Ausprobieren ohne Konto. Anmelden mit E-Mail und Code, ohne Passwort.
 - Nach dem Abo bleibt alles lesbar und exportierbar.
 - Vorbereitet für Supabase, Speicherort Frankfurt.
@@ -21,9 +22,9 @@ Stand: Januar 2027. Das ist eine Arbeitsliste, keine Rechtsberatung.
 - [x] Löschseite ohne App, Datenschutz, Impressum, Nutzungsbedingungen: `recht/`
 - [x] Sperre: Solange in `recht/angaben.json` etwas fehlt, entsteht keine Fassung für Google Play
 
-## Noch zu bauen
+## Noch zu prüfen
 
-- [ ] Abo „Nur auf diesem Gerät“, sobald Design und Preis freigegeben sind
+- [ ] Echte Testkäufe auf einem Handy mit Google Play: beide Abos, der Wechsel in beide Richtungen, Kündigen, neues Handy
 
 ## Austausch
 

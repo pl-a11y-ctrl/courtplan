@@ -135,4 +135,4 @@ function abStart(){
  abLoad().then(()=>{if(abAn())abSync()});
 }
 // the checks and the practice server reach in here; a build for a real server has no such door
-if(KONTO&&KONTO.uebung)window.courtplanUebung={KO,AB,S,koMail,koTipp,koZiffern,abFremd,HUD:()=>HUD,put,drop,koCode,koLogin,koLogout,koDelete,koStand,aboAktiv,aboZahl,aboFrei,aboMelden,aboPreise,aboKaufen,aboHolen,abSync,abLogin,abOffen,ktOpen,ktIntro,hudSet:f=>{f(HUD);hudChanged()}};
+if(KONTO&&KONTO.uebung)window.courtplanUebung={KO,AB,S,koMail,koTipp,koZiffern,abFremd,HUD:()=>HUD,put,drop,koCode,koLogin,koLogout,koDelete,koStand,aboAktiv,aboZahl,aboFrei,aboVoll,aboMelden,LO,lokAktiv,lokPruefen,aboPreise,aboKaufen,aboHolen,abSync,abLogin,abOffen,ktOpen,ktIntro,hudSet:f=>{f(HUD);hudChanged()}};

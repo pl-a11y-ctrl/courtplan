@@ -30,14 +30,19 @@ PRÄSENTIEREN
 Zeig das Feld und die Notiz bildschirmfüllend.
 
 AUF ALLEN DEINEN GERÄTEN
-Mit Konto und Abo hast du deine Spielzüge auf Handy und Tablet. In der Halle arbeitest du auch ohne Internet weiter, abgeglichen wird später. Videodateien bleiben auf deinem Gerät.
+Mit Konto und dem Abo „Auf allen Geräten“ hast du deine Spielzüge auf Handy und Tablet. In der Halle arbeitest du auch ohne Internet weiter, abgeglichen wird später. Videodateien bleiben auf deinem Gerät.
+
+AUSTAUSCH MIT ANDEREN TRAINERN
+Übernimm Übungen anderer Trainerinnen und Trainer in deine Bibliothek. Mit dem Abo „Auf allen Geräten“ teilst du auch eigene.
 
 OHNE WERBUNG
 Keine Werbung, kein Verkauf deiner Daten.
 
 ABO
 Kostenlos: die Tafel, der Trainingsplan und bis zu 10 eigene Einträge.
-Mit Abo: beliebig viele Einträge, eigene Spielsysteme und der Abgleich zwischen deinen Geräten. 119,99 € im Jahr, die ersten 14 Tage kostenlos, oder 11,99 € im Monat. Das Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
+Nur auf diesem Gerät: beliebig viele Einträge und eigene Spielsysteme, ganz ohne Konto. 59,99 € im Jahr, die ersten 14 Tage kostenlos, oder 5,99 € im Monat.
+Auf allen Geräten: dazu der Abgleich zwischen deinen Geräten und das Teilen im Austausch. 119,99 € im Jahr, die ersten 14 Tage kostenlos, oder 11,99 € im Monat.
+Ein Abo verlängert sich automatisch, bis du es bei Google Play kündigst.
 
 **Kategorie:** Sport · **Sprache:** Deutsch · **Preis:** kostenlos laden, Abo in der App
 
@@ -56,7 +61,7 @@ Mit Abo: beliebig viele Einträge, eigene Spielsysteme und der Abgleich zwischen
 | Bei der Übertragung verschlüsselt? | Ja | muss so gebaut werden |
 | Löschen möglich? | Ja, mit Adresse der Löschseite | Google verlangt den Weg in der App und im Web |
 | Zielgruppe | 16 bis 17 und ab 18 | passt zum Mindestalter für das Konto |
-| Altersfreigabe (Fragebogen) | keine Gewalt, kein Glücksspiel, digitale Käufe: ja, Austausch zwischen Nutzern: nein | |
+| Altersfreigabe (Fragebogen) | keine Gewalt, kein Glücksspiel, digitale Käufe: ja, Austausch zwischen Nutzern: ja | Übungen im Austausch sehen alle mit Konto; melden und ausblenden geht in der App |
 | Nachrichten, Gesundheit, Finanzen, Behörde | Nein | |
 
 Die Antworten gelten für die geplante App mit Konto. Gleiche sie mit der fertigen App ab. Prüfe sie vor dem Absenden selbst: Du bestätigst sie gegenüber Google.

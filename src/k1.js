@@ -58,7 +58,7 @@ function koZiffern(c){const s=String(c||'').normalize('NFKC'),m=s.match(/(?<!\d)
 const koEin={};
 const koOnce=(k,f)=>koEin[k]||(koEin[k]=f().finally(()=>{delete koEin[k]}));
 const koCode=email=>koOnce('code'+koMail(email),()=>koCode1(email)),koLogin=(email,code)=>koOnce('login',()=>koLogin1(email,code)),koDelete=keep=>koOnce('weg',()=>koDelete1(keep)),
- koLogout=keep=>koOnce('ab',()=>koLogout1(keep)),aboKaufen=plan=>koOnce('kauf',()=>aboKaufen1(plan));
+ koLogout=keep=>koOnce('ab',()=>koLogout1(keep)),aboKaufen=(plan,art)=>koOnce('kauf',()=>art==='lokal'?lokKaufen1(plan):aboKaufen1(plan));
 async function koCode1(email){
  email=koMail(email);if(!koMailOk(email))return 'mail';
  const r=await koAsk('/auth/v1/otp',{email,create_user:true});return r.ok?'':!r.st?'netz':r.st===429?'oft':r.st===422||r.st===400?'mail':'server';
@@ -77,15 +77,36 @@ async function koStand(){
 }
 // runs until the end the server named; without a network for at most 30 days after the last answer
 const aboAktiv=()=>{const s=KO.s,a=s&&s.abo;return !!(a&&a.aktiv&&a.bis>Date.now()&&Date.now()-num(s.gefragt)<30*864e5)};
+// „Nur auf diesem Gerät“: a subscription without an account. No server knows of it: Google Play says on the device whether it
+// runs, and the app remembers that for at most 30 days without a network. Nothing is uploaded, so there is no syncing either
+const LO={key:'courtplan.lokal',s:null,t:0};if(KONTO)LO.s=ls.get(LO.key,null);
+const lokGeht=()=>!!KONTO&&(NATIVE||!!KONTO.uebung||!!KONTO.intern);   // elsewhere there is no way to buy it
+const lokAktiv=()=>{const s=LO.s;return !!(KONTO&&s&&num(s.am)>0&&Math.abs(Date.now()-num(s.am))<30*864e5)};
+function lokSet(s){LO.s=s;if(s)ls.set(LO.key,s);else try{localStorage.removeItem(LO.key)}catch(e){}koTell()}
+async function lokKaufen1(plan){
+ if(!NATIVE){if(!lokGeht())return 'server';lokSet({am:Date.now(),weiter:true});return ''}
+ let r;try{r=await nat('kaufen',{plan,art:'lokal'},'Abo')}catch(e){return 'server'}
+ if(r.stand!=='gekauft')return r.stand==='zu'?'zu':r.stand==='offen'?'offen':'server';
+ lokSet({am:Date.now(),weiter:true});if(KO.s)koStand();return ''}
+// what Google Play knows: at the start, when the app comes back to the front, and for „Käufe wiederherstellen“. Also finds a
+// purchase „Auf allen Geräten“ that has not reached the server yet (paid later, or the connection broke off)
+const lokPruefen=()=>koOnce('lok',async()=>{
+ if(!aboDa())return lokAktiv();LO.t=Date.now();let r;try{r=await nat('kaeufe',{},'Abo')}catch(e){return lokAktiv()}
+ const t=Array.isArray(r&&r.token)?r.token:[];
+ if(r&&ioObj(r.lokal))lokSet({am:Date.now(),weiter:r.lokal.weiter!==false});else if(r&&LO.s&&(!t.length||aboAktiv()))lokSet(null);
+ if(t.length&&KO.s&&!KO.s.ende&&!aboAktiv())for(const x of t)if(!await aboMelden(x))break;
+ return lokAktiv()});
+// either of the two: no limit on this device. Syncing and sharing ask for aboAktiv
+const aboVoll=()=>aboAktiv()||lokAktiv();
 // own entries; the playing systems (only with a subscription) do not count
 const aboZahl=()=>COLS.reduce((n,c)=>n+(c==='systems'?0:S[c].filter(o=>o&&!o.sample).length),0);
-const aboFrei=(n=1,col='items')=>!KONTO||aboAktiv()||(col!=='systems'&&aboZahl()+n<=FREI);
+const aboFrei=(n=1,col='items')=>!KONTO||aboVoll()||(col!=='systems'&&aboZahl()+n<=FREI);
 // before something new is made: true = stop, the right page opens and „weiter“ goes on once that is settled
 function aboSperre(col,n,weiter){
- if(!KONTO)return false;
- if(!KO.s&&!KT.ohne){ktOpen('mail',{grund:col==='systems'?'system':'speichern',weiter});return true}
+ if(!KONTO||aboVoll())return false;
+ if(!KO.s&&!KT.ohne&&!(col==='systems'&&lokGeht())){ktOpen('mail',{grund:col==='systems'?'system':'speichern',weiter});return true}
  if(aboFrei(n,col))return false;
- ktOpen('abo',{grund:col==='systems'?'system':'voll',weiter,n});return true;
+ ktOpen(aboStart(),{grund:col==='systems'?'system':'voll',weiter,n});return true;
 }
 // a purchase of the Android app goes to the server, which asks Google
 async function aboMelden(token){const r=await koCall('/functions/v1/abo-pruefen',{token},{ms:40000});
@@ -93,9 +114,9 @@ async function aboMelden(token){const r=await koCall('/functions/v1/abo-pruefen'
 // prices, buying and finding earlier purchases: only where Google Play is there (mobil/…/Abo.java). Google shows its own window.
 const aboDa=()=>!!KONTO&&!KONTO.intern&&NATIVE;
 async function koHash(t){return [...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('')}
-async function aboPreise(){if(KONTO.uebung&&!NATIVE||KONTO.intern)return [{plan:'jahr',preis:'119,99 €',betrag:119.99,waehrung:'EUR',probe:KO.s&&KO.s.abo?0:14},{plan:'monat',preis:'11,99 €',betrag:11.99,waehrung:'EUR',probe:0}];if(!aboDa())return null;try{const r=await nat('preise',{},'Abo');return Array.isArray(r.plaene)?r.plaene.filter(p=>p.plan==='monat'||p.plan==='jahr'):null}catch(e){return null}}
+async function aboPreise(){if(KONTO.uebung&&!NATIVE||KONTO.intern)return [['alle','jahr',119.99,KO.s&&KO.s.abo?0:14],['alle','monat',11.99,0],['lokal','jahr',59.99,LO.s?0:14],['lokal','monat',5.99,0]].map(([art,plan,betrag,probe])=>({art,plan,betrag,probe,waehrung:'EUR',preis:String(betrag).replace('.',',')+' €'}));if(!aboDa())return null;try{const r=await nat('preise',{},'Abo');return Array.isArray(r.plaene)?r.plaene.filter(p=>p.plan==='monat'||p.plan==='jahr').map(p=>({...p,art:p.art==='lokal'?'lokal':'alle'})):null}catch(e){return null}}
 // '' done, 'zu' closed by the person, 'offen' paid later (the purchase reports itself), else a message
-async function aboKaufen1(plan){if(KONTO.intern&&KO.s)return aboMelden(`uebung-${plan==='jahr'&&!KO.s.abo?'probe':plan}-${uid()}`);if(!aboDa()||!KO.s)return 'server';let r;try{r=await nat('kaufen',{plan,konto:await koHash(KO.s.uid)},'Abo')}catch(e){return 'server'}
+async function aboKaufen1(plan){if(KONTO.intern&&KO.s)return aboMelden(`uebung-${plan==='jahr'&&!KO.s.abo?'probe':plan}-${uid()}`);if(!aboDa()||!KO.s)return 'server';let r;try{r=await nat('kaufen',{plan,art:'alle',konto:await koHash(KO.s.uid)},'Abo')}catch(e){return 'server'}
  return r.stand==='gekauft'?aboMelden(r.token):r.stand==='zu'?'zu':r.stand==='offen'?'offen':'server'}
 async function aboHolen(){if(!aboDa()||!KO.s)return 'kein_kauf';let r;try{r=await nat('kaeufe',{},'Abo')}catch(e){return 'server'}
  let e='kein_kauf';for(const t of r.token||[]){e=await aboMelden(t);if(!e)return ''}return e}

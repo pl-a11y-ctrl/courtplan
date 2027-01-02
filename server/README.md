@@ -51,12 +51,20 @@ npx supabase secrets set --env-file .env
 
 ## Das Abo bei Google Play
 
-1. In der Play Console ein Abo mit der Kennung `courtplan_plus` anlegen.
-2. Zwei Basis-Abos dazu: `jahr` (119,99 €, jährlich) und `monat` (11,99 €, monatlich), beide mit automatischer Verlängerung.
-3. Beim Jahr ein Angebot `probe14`: 14 Tage kostenlos, nur für neue Abonnenten.
+1. In der Play Console zwei Abos anlegen, jedes mit zwei Basis-Abos `jahr` und `monat` und automatischer Verlängerung:
+
+   | Kennung | Name | `jahr` | `monat` |
+   |---|---|---|---|
+   | `courtplan_plus` | Auf allen Geräten | 119,99 € | 11,99 € |
+   | `courtplan_lokal` | Nur auf diesem Gerät | 59,99 € | 5,99 € |
+
+2. Legst du `courtplan_lokal` nicht an, zeigt die App die Auswahl nicht und verkauft nur das andere.
+3. Bei beiden Jahres-Abos ein Angebot `probe14`: 14 Tage kostenlos, nur für neue Abonnenten.
 4. In der Google Cloud ein Dienstkonto anlegen, die Android Publisher API einschalten und das Konto in der Play Console zulassen (Bestellungen und Abos ansehen und verwalten). Seine JSON-Datei kommt in einer Zeile nach `GOOGLE_DIENSTKONTO`.
 5. Ein Pub/Sub-Thema anlegen und in der Play Console für Echtzeit-Meldungen eintragen. Dazu ein Push-Abo mit Anmeldung an die Adresse `https://DEIN-PROJEKT.supabase.co/functions/v1/abo-google`. Diese Adresse ist `GOOGLE_MELDUNG_FUER`, die E-Mail-Adresse des Absenderkontos ist `GOOGLE_MELDUNG_VON`.
 6. `ERLAUBTE_HERKUNFT`: die Adresse, unter der die Löschseite im Internet steht, ohne Pfad.
+
+Das Abo „Nur auf diesem Gerät“ läuft ohne Server: Die App fragt Google Play auf dem Handy und bestätigt den Kauf selbst. Ohne Internet gilt die letzte Antwort 30 Tage. Meldungen von Google dazu beachtet der Server nicht. Wie die Grenze von 10 Einträgen prüft das nur die App, wer sie umbaut, kann es umgehen.
 
 ## Was wo liegt
 
